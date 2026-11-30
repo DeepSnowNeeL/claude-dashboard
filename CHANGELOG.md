@@ -8,11 +8,33 @@ What changed for people who use the dashboard, newest first. The commit history 
 - `/mcp` window: a **Reload the session** button, so an MCP server added after the session started shows up
   (same conversation, Claude Code reads its configuration again). Only the server list scrolls now: the ✕, the
   search and the button stay at the top.
+- In the app on Windows, the window's title bar takes the colours of the dashboard (light or dark, with the theme)
+  instead of the default Windows bar. It shows where the sessions stand (blocked, waiting, working, unread); a click
+  on one of these opens the first session concerned. The minimise, maximise and close buttons stay those of Windows.
 
 ## 2026-11-27
 
 - ⚙ Options → General has a **Text size** setting (90% to 140%, kept in each browser): the conversation and the
   text you type follow it fully, the rest of the page grows half as much, and buttons only grow with their text.
+- New **Review** tab in the right panel: what the session produced as one diff, its branch compared with its base
+  (uncommitted changes included), so the work can be read before any merge request exists. The merge requests /
+  pull requests of the session (GitHub through `gh`, GitLab through `glab`) show there with their state, CI and a
+  link to the forge; a click on a file opens the diff of the whole branch or merge request in the editor. Read only.
+- Review tab: it follows where the session really worked. A session started in a repository that created a worktree
+  and edited there is reviewed in that worktree (its branch, its merge request), not in the folder it was started in.
+- Review tab: a guide already written shows at once, when its tab is opened and when coming back to its session,
+  instead of after a few seconds; reading the diff itself is more than twice as fast. "In short" has more room:
+  the scope lines and the doubts are spaced out, lists are real lists, code between backticks is shown as code.
+- Review tab, **reading guide**: "Prepare the guide" asks the session to explain what it produced: what was asked,
+  what was done, what it changed on top, what it did not do, its doubts, then the changes grouped by topic in reading
+  order, each with what to check. From a step, the editor follows that path (step recalled above the diff, lines
+  marked, "Step read, continue"); files the guide forgot are listed apart. The guide is marked outdated when the
+  diff changes.
+- Projects in WSL (opened as `\\wsl.localhost\<distro>\…`): their sessions now show under their project instead of
+  "Terminal sessions", whatever the case of the path. Git runs there with the distribution's own git: the worktrees
+  created from the terminal in WSL show with usable paths (opening a branch that has one no longer fails with
+  "folder not found"), and a worktree created from the dashboard works from both Windows and WSL.
+- A worktree or branch switch that fails is written with git's whole message to `~/.claude-dashboard/errors.log`.
 
 ## 2026-11-26
 
