@@ -167,7 +167,12 @@ and the design of what is about to be built in visual form, with all the availab
   another repository only has its state and link. Routes `GET /api/review/targets`, `GET /api/review/range` (the
   server chooses the refs, the page never sends a ref name), `/api/git/diff?base=&head=&from=`. URL parsing shared by
   page, server and engine: `public/core/mr-url.js`. Read every 10 s while displayed, repainted only when the answer
-  changed.
+  changed. **Speed**: the page keeps the last reading of each session (`readings` of `side/review.js`) and shows it
+  at once on the way back, reading again behind; a session with a guide or merge requests is read as soon as it is
+  displayed, whatever the tab (`preloadReview`, once a minute at most); a guide shows before any reading, from the
+  session JSON, its files as the guide names them until the diff is there. On the server the git processes of a
+  reading are started together where they can (each one costs about 0.2 s to start on Windows) and a forge answer
+  older than a minute is still given at once, up to ten minutes, and read again behind.
   **Reading guide**: on request ("Prepare the guide", `POST /api/sessions/:slug/review-guide` with the diff as
   displayed, checked by `reviewRequest()`; a paused session is resumed), the session receives a `[Dashboard]` message
   (`s.requestReviewGuide` of `driver/mcp-tools.mjs`, a ✨ line in the feed) and answers with the MCP tool

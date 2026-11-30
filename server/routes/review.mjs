@@ -4,16 +4,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sendJson } from '../../common.mjs';
 import { isPathAllowed } from '../paths.mjs';
-import { git, topLevel, reviewBase, gitRange, fetchMr } from '../git.mjs';
+import { git, reviewBase, gitRange, fetchMr } from '../git.mjs';
+import { fromGit } from '../../git-exec.mjs';
 import { forgeRemotes, mrOfBranch, mrStatus } from '../forge.mjs';
 import { cleanMrUrls, parseMrUrl } from '../../public/core/mr-url.js';
 import { t } from '../../public/i18n/index.js';
 
-/** Repo of the folder: root, current branch (empty when detached) and forge remotes. */
+/** Repo of the folder: root, current branch (empty when detached) and forge remotes, read together. */
 async function repoOf(dir) {
-  const root = await topLevel(dir);
-  const branch = (await git(root, ['symbolic-ref', '--quiet', '--short', 'HEAD']).catch(() => '')).trim();
-  return { root, branch, remotes: await forgeRemotes(root) };
+  const [out, remotes] = await Promise.all([git(dir, ['rev-parse', '--show-toplevel', '--abbrev-ref', 'HEAD']), forgeRemotes(dir)]);
+  const [top, branch = ''] = out.trim().split('\n').map(l => l.trim());
+  return { root: fromGit(dir, top), branch: branch === 'HEAD' ? '' : branch, remotes };
 }
 
 /** The folder of the request, checked: null (answer sent) when it is refused. */
@@ -53,7 +54,7 @@ export default {
         const { mr } = await mrOfBranch(root, branch, remotes);
         const base = await reviewBase(root, { wanted: mr?.base, remote: mr?.remote, branch });
         if (!base) return sendJson(res, 200, { noBase: true });
-        return sendJson(res, 200, { ...(await gitRange(dir, { base: base.sha })), baseName: base.name, headName: branch });
+        return sendJson(res, 200, { ...(await gitRange(dir, { base: base.sha, root })), baseName: base.name, headName: branch });
       }
       if (!parseMrUrl(target)) return sendJson(res, 400, { error: t('server.review.invalidTarget') });
       const mr = await mrStatus(target, remotes);
@@ -62,7 +63,7 @@ export default {
       const head = await fetchMr(root, mr);
       const base = await reviewBase(root, { wanted: mr.base, remote: mr.remote });
       if (!head || !base) return sendJson(res, 200, { noBase: true });
-      return sendJson(res, 200, { ...(await gitRange(dir, { base: base.sha, head })), baseName: base.name, headName: mr.branch });
+      return sendJson(res, 200, { ...(await gitRange(dir, { base: base.sha, head, root })), baseName: base.name, headName: mr.branch });
     } catch (e) { return sendJson(res, 200, { notGit: true, error: e.message }); }
   },
 };

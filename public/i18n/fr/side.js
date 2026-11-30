@@ -42,6 +42,8 @@ export default {
       redoTitle: 'Refaire le guide',
       askFailed: 'Demande impossible : {message}',
       stale: 'Le diff a changé depuis ce guide',
+      doubts: "Doutes de Claude",
+      reading: "Lecture du diff…",
       inShort: 'En bref',
       scope: { asked: 'Demandé', done: 'Fait', extra: 'En plus', notDone: 'Pas fait' },
       path: 'Parcours de lecture',

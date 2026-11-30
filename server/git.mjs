@@ -198,29 +198,43 @@ const MAIN_BRANCHES = ['develop', 'main', 'master', 'dev', 'trunk'];
  * one may be behind). A main branch itself is compared with its upstream: what it has not pushed.
  */
 export async function reviewBase(root, { wanted, remote = 'origin', branch } = {}) {
-  const candidates = [];
-  if (wanted) candidates.push(`${remote}/${wanted}`, `origin/${wanted}`, wanted);
-  if (MAIN_BRANCHES.includes(branch)) candidates.push(`${branch}@{u}`);
-  const head = (await git(root, ['symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD']).catch(() => '')).trim();
-  if (head) candidates.push(head);
-  candidates.push(...MAIN_BRANCHES.map(b => `origin/${b}`), ...MAIN_BRANCHES);
-  for (const name of candidates) {
-    const sha = await commitOf(root, name);
-    if (sha) return { name: name.endsWith('@{u}') ? (await git(root, ['rev-parse', '--abbrev-ref', name]).catch(() => name)).trim() : name, sha };
-  }
-  return null;
+  const first = [];
+  if (wanted) first.push(`${remote}/${wanted}`, `origin/${wanted}`, wanted);
+  if (MAIN_BRANCHES.includes(branch)) first.push(`${branch}@{u}`);
+  const found = async names => {
+    for (const name of names) {
+      const sha = await commitOf(root, name);
+      if (sha) return { name: name.endsWith('@{u}') ? (await git(root, ['rev-parse', '--abbrev-ref', name]).catch(() => name)).trim() : name, sha };
+    }
+    return null;
+  };
+  // The usual cases cost one git process: the target of the merge request, or the default branch of origin
+  const known = await found(first);
+  if (known) return known;
+  const [head, sha] = await Promise.all([
+    git(root, ['symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD']).then(o => o.trim(), () => ''),
+    commitOf(root, 'refs/remotes/origin/HEAD'),
+  ]);
+  if (head && sha) return { name: head, sha };
+  return found([...MAIN_BRANCHES.map(b => `origin/${b}`), ...MAIN_BRANCHES]);
 }
 
 /**
  * The diff to review: from the merge base of `base` and `head` to `head`, or to the working tree when `head` is empty
  * (uncommitted and untracked files included: the work of a session is judged before it is committed). Returns
  * `{ root, mergeBase, head, headSha, commits, fingerprint, files }`; `fingerprint` changes as soon as the diff does.
+ * `root`: the root of the repo when the caller already knows it. The git processes are started together where they
+ * do not depend on each other: starting one costs about 0.2 s on Windows, whatever it does.
  */
-export async function gitRange(dir, { base, head = '' }) {
+export async function gitRange(dir, { base, head = '', root: known }) {
   if (!COMMIT_ID.test(base) || (head && !COMMIT_ID.test(head))) throw new Error(t('server.git.invalidCommit'));
-  const root = await topLevel(dir), tip = head || 'HEAD';
-  const headSha = await commitOf(root, tip);
-  const mergeBase = (await git(root, ['merge-base', base, tip]).catch(() => base)).trim() || base;
+  const root = known || await topLevel(dir), tip = head || 'HEAD';
+  const [headSha, merged, others] = await Promise.all([
+    commitOf(root, tip),
+    git(root, ['merge-base', base, tip]).catch(() => base),
+    head ? '' : git(root, ['ls-files', '--others', '--exclude-standard', '-z']),
+  ]);
+  const mergeBase = merged.trim() || base;
   const range = head ? [mergeBase, head] : [mergeBase];
   const [nameStatus, numstat, count] = await Promise.all([
     git(root, ['diff', '-M', '--name-status', '-z', ...range]),
@@ -230,7 +244,7 @@ export async function gitRange(dir, { base, head = '' }) {
   const files = parseRangeFiles(nameStatus, numstat);
   let untracked = '';
   if (!head) {
-    for (const rel of (await git(root, ['ls-files', '--others', '--exclude-standard', '-z'])).split('\0').filter(Boolean)) {
+    for (const rel of others.split('\0').filter(Boolean)) {
       const st = fs.statSync(path.join(root, rel), { throwIfNoEntry: false });
       if (!st?.isFile()) continue;
       untracked += `${rel}:${st.size}:${st.mtimeMs}\n`;

@@ -9,7 +9,7 @@ import { renderExplorer } from '../explorer/explorer.js';
 import { renderCommits, expandedCommit } from './commits.js';
 import { paintFiles } from './files.js';
 import { filesLayout } from '../git-files.js';
-import { review, reviewCount, renderReview, refreshReview } from './review.js';
+import { review, reviewCount, renderReview, refreshReview, preloadReview } from './review.js';
 import { processes, processCount, renderProcesses, refreshProcesses } from './processes.js';
 import { onPc } from '../../services/processes.js';
 import { t } from '../../i18n/index.js';
@@ -114,6 +114,7 @@ export function mountSide(el, renderTracker) {
       if (changed) { countGitFiles(d); refreshReview(d); }
       return;
     }
+    if (changed) preloadReview(d); // a session with a guide: its Review tab is ready before it is asked for
     const rb = el.querySelector('[data-right-tab="review"]');
     if (rb) rb.innerHTML = reviewLabel(d);
     // Only the git state changed outside the files tab: update the count, without repainting

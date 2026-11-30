@@ -25,12 +25,16 @@ export const review = signal(null);
 const chosen = new Map();   // slug -> target displayed (a folder: 'branch' / 'branch:<dir>', or a merge request URL)
 const asking = new Map();   // slug -> { target, at }: guide asked, not received yet
 const unfolded = new Map(); // `slug|target|step` -> true / false: a step opened or folded by hand
-let reading = null, lastRead = { key: '', at: 0 }, lastJson = '';
+const readings = new Map(); // slug -> { reading, json, at }: the last reading of each session, shown at once on the way back
+let reading = null, lastRead = { key: '', at: 0 };
+
+/** What the tab shows for a session: the reading in progress, otherwise the last one kept for it. */
+const readingOf = d => (review()?.slug === d.slug ? review() : readings.get(d.slug)?.reading || null);
 
 /** Merge requests known for the displayed session (count of the tab), 0 before the first reading. */
 export function reviewCount(d) {
-  const r = review();
-  return r?.slug === d.slug && r.targets && !r.targets.notGit ? r.targets.folders.filter(f => f.branchMr).length + r.targets.mrs.length : 0;
+  const r = readingOf(d);
+  return r?.targets && !r.targets.notGit ? r.targets.folders.filter(f => f.branchMr).length + r.targets.mrs.length : 0;
 }
 
 /**
@@ -78,10 +82,22 @@ export function refreshReview(d, force = false) {
     (folder ? readRange(folder.dir, 'branch') : readRange(folders[0].dir, target)).catch(e => ({ error: e.message })),
   ]).then(([targets, range]) => {
     if (chosen.get(d.slug) !== wanted) return; // answer for a target left in the meantime
-    const next = { slug: d.slug, target, targets, range }, json = JSON.stringify(next);
-    if (json !== lastJson) { lastJson = json; review.set(next); }
+    const next = { slug: d.slug, target, targets, range }, json = JSON.stringify(next), same = readings.get(d.slug)?.json === json;
+    readings.set(d.slug, { reading: next, json, at: Date.now() });
+    // The signal follows the displayed session only: a reading that ends after a change of session is just kept
+    if (detail()?.slug === d.slug && (!same || review()?.slug !== d.slug)) review.set(next);
   }).finally(() => { reading = null; });
   return reading;
+}
+
+/**
+ * Reads the review of a session that has a guide or merge requests before its tab is asked for (the session was just
+ * opened on another tab), so that the tab shows at once. At most once a minute per session.
+ */
+export function preloadReview(d) {
+  if (!d.cwd || !(Object.keys(d.reviews || {}).length || cleanMrUrls(d.mrs).length)) return;
+  if (Date.now() - (readings.get(d.slug)?.at || 0) < 60_000) return;
+  refreshReview(d);
 }
 
 // --- Steps read: kept in the browser, per session and target, for one version of the guide -------------------------
@@ -97,11 +113,14 @@ export function toggleRead(slug, target, guide, step) {
   const steps = readSteps(slug, target, guide);
   if (!steps.delete(step)) steps.add(step);
   write(readKey(slug), { ...read(readKey(slug), {}), [target]: { at: guide.createdAt, steps: [...steps] } });
-  if (review()) review.set({ ...review() });
+  review.set({ ...(review() || {}) });
   return steps.has(step);
 }
 
 // --- Rendering ------------------------------------------------------------------------------------------------------
+
+/** A text of the guide: escaped, what Claude wrote between backticks shown as code. */
+const prose = s => esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>');
 
 const pill = (cls, text) => `<span class="rv-pill ${cls}">${esc(text)}</span>`;
 const statePills = mr => (mr.problem ? '' : pill(mr.state === 'open' && mr.draft ? 'draft' : mr.state, t(`side.review.state.${mr.state === 'open' && mr.draft ? 'draft' : mr.state}`))
@@ -149,6 +168,8 @@ function headHtml(d, targets, target, range) {
 /** A file of the reading path: its lines and the note of the guide; `entry` is its rank in the reading order. */
 function pathFile(f) {
   if (f.missing) return `<div class="rv-file gone" title="${t('side.review.goneTitle')}"><span class="letter">·</span><span class="name">${esc(f.rel)}</span></div>`;
+  // The diff is not read yet (the guide is shown first): the file as the guide names it, opened once the diff is there
+  if (f.pending) return `<div class="rv-file pending" title="${esc(f.rel)}"><span class="letter"></span><span class="name"><b>${esc(f.rel.split('/').pop())}</b>${f.lines ? ` <span class="rv-lines">L${esc(f.lines)}</span>` : ''} <span class="m">${esc(f.note || '')}</span></span></div>`;
   const [letter] = GIT_STATES[f.state] || ['M'];
   const name = f.rel.split('/').pop(), folder = f.rel.slice(0, -name.length);
   return `<button class="git-file rv-file e-${esc(f.state)}" data-review-entry="${f.entry}" title="${esc(f.rel)}">
@@ -161,15 +182,16 @@ const isPending = (d, target, guide) => {
   return !!a && a.target === target && Date.now() - a.at < 15 * 60_000 && (!guide || Date.parse(guide.createdAt) < a.at);
 };
 
-function guideHtml(d, target, range, guide, path) {
-  const pending = isPending(d, target, guide);
+/** `early`: the guide alone, before the diff is read (no stale mark, nothing to ask again yet). */
+function guideHtml(d, target, range, guide, path, early = false) {
+  const pending = early || isPending(d, target, guide);
   const askButton = label => `<button class="btn ${guide ? '' : 'primary'}" data-review-ask ${pending ? 'disabled' : ''}>${pending ? t('side.review.guide.pending') : label}</button>`;
   if (!guide) return `<div class="rv-empty"><p>${t('side.review.guide.offer')}</p>${askButton(t('side.review.guide.ask'))}</div>`;
   const done = readSteps(d.slug, target, guide);
   const stale = guide.fingerprint && range.fingerprint && guide.fingerprint !== range.fingerprint;
-  const list = (items, cls = '') => items.map(x => `<span class="${cls}">${esc(x)}</span>`).join('<br>');
+  const list = items => (items.length > 1 ? `<ul>${items.map(x => `<li>${prose(x)}</li>`).join('')}</ul>` : prose(items[0]));
   const scope = guide.scope || {};
-  const rows = [['asked', scope.asked && esc(scope.asked), ''], ['done', scope.done && esc(scope.done), ''],
+  const rows = [['asked', scope.asked && prose(scope.asked), ''], ['done', scope.done && prose(scope.done), ''],
     ['extra', scope.extra?.length && list(scope.extra), 'extra'], ['notDone', scope.notDone?.length && list(scope.notDone), '']].filter(r => r[1]);
   const steps = path.steps.map((s, k) => {
     const isRead = done.has(k), files = s.files.filter(f => !f.missing).length;
@@ -178,15 +200,15 @@ function guideHtml(d, target, range, guide, path) {
       <div class="rv-step-head" data-review-step="${k}"><span class="n">${k + 1}</span><span class="t">${esc(s.title)}</span>
         <span class="rv-att ${esc(s.attention)}">${t(`side.review.guide.attention.${s.attention}`)}${open ? '' : ` · ${t('side.review.files', { n: files })}`}</span>
         <button class="rv-check" data-review-read="${k}" title="${t(isRead ? 'side.review.guide.unreadTitle' : 'side.review.guide.readTitle')}">${isRead ? '✓' : ''}</button></div>
-      ${open ? `<div class="rv-step-body">${s.why ? `<p class="rv-why">${esc(s.why)}</p>` : ''}
-        ${s.check ? `<p class="rv-look">${t('side.review.guide.check', { text: esc(s.check) })}</p>` : ''}${s.files.map(pathFile).join('')}</div>` : ''}
+      ${open ? `<div class="rv-step-body">${s.why ? `<p class="rv-why">${prose(s.why)}</p>` : ''}
+        ${s.check ? `<p class="rv-look">${t('side.review.guide.check', { text: prose(s.check) })}</p>` : ''}${s.files.map(pathFile).join('')}</div>` : ''}
     </div>`;
   }).join('');
   return `${stale ? `<div class="rv-stale"><span>⚠ ${t('side.review.guide.stale')}</span><span class="sp"></span>${askButton(t('side.review.guide.update'))}</div>` : ''}
-    <div class="rv-section">${t('side.review.guide.inShort')}${stale ? '' : `<span class="sp"></span>${pending ? `<span class="m">${t('side.review.guide.pending')}</span>` : `<button class="rv-redo" data-review-ask title="${t('side.review.guide.redoTitle')}">↻</button>`}`}</div>
-    <p class="rv-summary">${esc(guide.summary)}</p>
+    <div class="rv-section">${t('side.review.guide.inShort')}${stale ? '' : `<span class="sp"></span>${early ? '' : pending ? `<span class="m">${t('side.review.guide.pending')}</span>` : `<button class="rv-redo" data-review-ask title="${t('side.review.guide.redoTitle')}">↻</button>`}`}</div>
+    <p class="rv-summary">${prose(guide.summary)}</p>
     ${rows.length ? `<dl class="rv-scope">${rows.map(([k, html, cls]) => `<dt class="${cls}">${t(`side.review.guide.scope.${k}`)}</dt><dd class="${cls}">${html}</dd>`).join('')}</dl>` : ''}
-    ${guide.doubts?.length ? `<ul class="rv-doubts">${guide.doubts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${guide.doubts?.length ? `<div class="rv-doubts"><b>${t('side.review.guide.doubts')}</b><ul>${guide.doubts.map(x => `<li>${prose(x)}</li>`).join('')}</ul></div>` : ''}
     <div class="rv-section">${t('side.review.guide.path')}<span class="sp"></span><span class="m">${t('side.review.guide.progress', { done: done.size, n: path.steps.length })}</span>
       <span class="rv-progress"><i style="width:${Math.round((done.size * 100) / path.steps.length)}%"></i></span></div>
     ${steps}
@@ -211,19 +233,26 @@ function bodyHtml(d, target, range, guide, path) {
  */
 export function renderReview(d, bar) {
   if (sideTab() !== 'review' || detail()?.slug !== d.slug) return;
-  const el = $('#right'), r = review()?.slug === d.slug ? review() : null, scroll = el.scrollTop;
+  const el = $('#right'), r = readingOf(d), scroll = el.scrollTop;
   el.classList.remove('mode-git');
   const targets = r?.targets, range = r?.range, files = range?.files || [];
-  const guide = r && files.length ? d.reviews?.[r.target] || null : null;
-  const path = guide ? readingPath(files, guide) : null;
-  el.innerHTML = `${bar}<div id="review">${!targets ? skeleton('lines', 6)
+  const target = r?.target || chosen.get(d.slug) || workFolders(d)[0].id;
+  // Nothing read yet (first display of this session since the page loaded): the guide is already in the session, it
+  // shows at once, its files as the guide names them; the header and the diff follow
+  const early = !r && d.reviews?.[target] ? d.reviews[target] : null;
+  const guide = early || (r && files.length ? d.reviews?.[r.target] || null : null);
+  const path = early ? readingPath([...new Set(early.steps.flatMap(s => s.files.map(f => f.path)))].map(rel => ({ rel, state: 'modified', pending: true })), early)
+    : guide ? readingPath(files, guide) : null;
+  el.innerHTML = `${bar}<div id="review">${early ? `<p class="m rv-reading">${t('side.review.guide.reading')}</p>` + guideHtml(d, target, {}, early, path, true)
+    : !targets ? skeleton('lines', 6)
     : targets.notGit ? `<p class="m">${t('side.review.notGit')}</p>`
     : problemsHtml(targets) + targetsHtml(targets, r.target) + headHtml(d, targets, r.target, range) + bodyHtml(d, r.target, range, guide, path)}</div>`;
   el.scrollTop = scroll;
-  const repaint = () => review.set({ ...review() });
+  const repaint = () => review.set({ ...(review() || {}) });
   el.querySelectorAll('[data-review-target]').forEach(b => b.addEventListener('click', () => {
     chosen.set(d.slug, b.dataset.reviewTarget);
     // The diff of the other target is not read yet: its header shows at once, the files as a skeleton
+    readings.delete(d.slug); // the reading kept is that of the target left
     review.set({ ...r, target: b.dataset.reviewTarget, range: null });
     refreshReview(d, true);
   }));
@@ -246,11 +275,11 @@ export function renderReview(d, bar) {
   });
   el.querySelectorAll('[data-review-read]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
-    unfolded.delete(`${d.slug}|${r.target}|${b.dataset.reviewRead}`); // back to the default: a read step folds
-    toggleRead(d.slug, r.target, guide, +b.dataset.reviewRead);
+    unfolded.delete(`${d.slug}|${target}|${b.dataset.reviewRead}`); // back to the default: a read step folds
+    toggleRead(d.slug, target, guide, +b.dataset.reviewRead);
   }));
   el.querySelectorAll('[data-review-step]').forEach(h => h.addEventListener('click', () => {
-    const key = `${d.slug}|${r.target}|${h.dataset.reviewStep}`;
+    const key = `${d.slug}|${target}|${h.dataset.reviewStep}`;
     unfolded.set(key, !h.parentElement.querySelector('.rv-step-body'));
     repaint();
   }));

@@ -42,6 +42,8 @@ export default {
       redoTitle: 'Write the guide again',
       askFailed: 'Request failed: {message}',
       stale: 'The diff changed since this guide',
+      doubts: "Claude's doubts",
+      reading: "Reading the diff…",
       inShort: 'In short',
       scope: { asked: 'Asked', done: 'Done', extra: 'Extra', notDone: 'Not done' },
       path: 'Reading path',

@@ -74,19 +74,28 @@ const run = (tool, args) => new Promise(ok => execFile(tool, args, {
   ok({ json: jsonOf(stdout) });
 }));
 
-// Answers kept a minute: the tab is read every 10 s, the forges are not
-const CACHE_MS = 60_000, cache = new Map();
+// Answers kept a minute: the tab is read every 10 s, the forges are not. An older answer (up to ten minutes) is still
+// given at once, and read again behind: a forge CLI takes seconds, the tab must not wait for it each time it opens
+const CACHE_MS = 60_000, STALE_MS = 600_000, cache = new Map();
 function cached(key, compute) {
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
+  const hit = cache.get(key), age = hit ? Date.now() - hit.at : Infinity;
+  if (age < CACHE_MS) return hit.value;
+  if (age < STALE_MS) {
+    if (!hit.refreshing) {
+      hit.refreshing = true;
+      Promise.resolve().then(compute).then(v => cache.set(key, { at: Date.now(), value: Promise.resolve(v) }), () => { hit.refreshing = false; });
+    }
+    return hit.value;
+  }
   const value = compute();
   cache.set(key, { at: Date.now(), value });
-  if (cache.size > 200) for (const [k, v] of cache) if (Date.now() - v.at >= CACHE_MS) cache.delete(k);
+  if (cache.size > 200) for (const [k, v] of cache) if (Date.now() - v.at >= STALE_MS) cache.delete(k);
   return value;
 }
 
-/** The remotes of a repo that are on a forge: `[{ name, host, repo }]`, `origin` first, each repo once. */
-export async function forgeRemotes(root) {
+/** The remotes of a repo that are on a forge: `[{ name, host, repo }]`, `origin` first, each repo once (kept a minute). */
+export const forgeRemotes = root => cached(`remotes:${root}`, () => readRemotes(root));
+async function readRemotes(root) {
   const out = await execGit(root, ['remote', '-v'], { timeout: 15_000 }).catch(() => '');
   const seen = new Set(), remotes = [];
   for (const line of out.split('\n')) {
