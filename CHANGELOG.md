@@ -4,6 +4,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-11-27
 
+- ⚙ Options → General has a **Text size** setting (90% to 140%, kept in each browser): the conversation and the
+  text you type follow it fully, the rest of the page grows half as much, and buttons only grow with their text.
 - New **Review** tab in the right panel: what the session produced as one diff, its branch compared with its base
   (uncommitted changes included), so the work can be read before any merge request exists. The merge requests /
   pull requests of the session (GitHub through `gh`, GitLab through `glab`) show there with their state, CI and a
