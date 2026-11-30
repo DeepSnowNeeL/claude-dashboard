@@ -104,6 +104,8 @@
 .kids > .kid:last-child::before { bottom: auto; height: 22px; }
 .kids > .kid:last-child:has(> .sess.compact)::before { height: 17px; }
 .kids .sess { position: relative; margin: 0; }
+/* Nested level: its parent row has no bottom margin, so no pull-up (it glued the rows) nor bottom margin (it broke the rail) */
+.kid > .kids { margin: 0 0 0 10px; }
 .kids .sess::before { content: ''; position: absolute; left: -12px; top: 16px; width: 10px; border-top: 2px solid var(--rail); }
 .sess .kids-count { font-size: calc(10px * var(--fs)); font-weight: 700; color: #a855f7; margin-left: 6px; }
 .sess .parent { display: block; font-size: calc(11px * var(--fs)); color: #a855f7; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }

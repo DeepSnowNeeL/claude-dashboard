@@ -4,6 +4,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-11-30
 
+- Session list: a session launched by a launched session (second level under its parent) is no longer glued to the
+  row above it.
 - Explorer tab and editor tree: a folder that holds files next to a single subfolder no longer merges with it on one
   line, so its files show again.
 - Modified files, tree layout: folders you fold stay folded when the list refreshes every 10 seconds.
