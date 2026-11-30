@@ -393,6 +393,16 @@ function rememberPlacement() {
     fs.writeFileSync(WINDOW_FILE, JSON.stringify({ bounds: win.getNormalBounds(), maximized: win.isMaximized() }, null, 2));
   }, 500);
 }
+// Windows: the page draws the title bar in its own colours (public/components/title-bar.js); the window has no
+// native one, only its three buttons laid over the top right corner, recoloured by the page with the theme
+const TITLE_BAR = process.platform === 'win32';
+const TITLE_BAR_HEIGHT = 36;
+// A page that does not draw the bar (login page, a server running an older version, an error page): a strip to
+// move the window is laid over it, otherwise nothing could. The rules give way as soon as the page has its own bar
+// (body.has-title-bar), which it mounts after this style is inserted
+const TITLE_BAR_FALLBACK = `html:not(:has(body.has-title-bar))::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: ${TITLE_BAR_HEIGHT}px; z-index: 2147483647; -webkit-app-region: drag; }
+  body:not(.has-title-bar) { padding-top: ${TITLE_BAR_HEIGHT}px !important; box-sizing: border-box; }`;
+
 let toMaximize = false; // launched at Windows startup, window hidden: maximised when first opened
 
 function createWindow() {
@@ -400,10 +410,11 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1600, height: 960, ...placement.bounds, title: t('electron.appName'), icon: APP_ICON, autoHideMenuBar: true, show: false,
     backgroundColor: '#0f1115',
+    ...(TITLE_BAR ? { titleBarStyle: 'hidden', titleBarOverlay: { color: '#0f1115', symbolColor: '#e6e6e9', height: TITLE_BAR_HEIGHT } } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true,
       // Read by preload.cjs: in remote mode, the actions on this computer are not offered to the page
-      additionalArguments: remote() ? ['--dash-remote'] : [],
+      additionalArguments: [...(remote() ? ['--dash-remote'] : []), ...(TITLE_BAR ? ['--dash-title-bar'] : [])],
     },
   });
   if (placement.maximized && AT_STARTUP) toMaximize = true;
@@ -411,6 +422,7 @@ function createWindow() {
   else if (!AT_STARTUP) win.show();
   for (const ev of ['resize', 'move', 'maximize', 'unmaximize']) win.on(ev, rememberPlacement);
   win.loadURL(base());
+  if (TITLE_BAR) win.webContents.on('dom-ready', () => { win.webContents.insertCSS(TITLE_BAR_FALLBACK).catch(() => {}); });
   // Links leaving the app (external URLs, files to open) go to the default browser
   // Only http(s) leaves for the browser: another scheme (file:, ms-settings:, a custom protocol…) could run something
   const openOutside = url => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); };
@@ -446,6 +458,12 @@ ipcMain.handle('restore-focus', () => {
   win.blur();
   win.focus();
   win.webContents.focus();
+});
+// Colours of the window buttons, sent by the page when its theme changes
+ipcMain.handle('title-bar-colors', (_, c) => {
+  const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  if (!TITLE_BAR || !win || win.isDestroyed() || !hex(c?.color) || !hex(c?.symbolColor)) return;
+  win.setTitleBarOverlay({ color: c.color, symbolColor: c.symbolColor, height: TITLE_BAR_HEIGHT });
 });
 // Native Windows folder picker to add a project (handier than typing a path)
 ipcMain.handle('choose-folder', async () => {

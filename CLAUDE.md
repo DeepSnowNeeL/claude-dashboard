@@ -453,6 +453,15 @@ backward-compatibility code: its French names are recognised on purpose. Tests: 
   the wifi"; "Restart the engine": deferred engine stop, as `restart-engine --deferred`, and page restarted). It starts the page and the engine (embedded Node, detached processes) but holds nothing: quitting it
   cuts no session. Closing the window hides it. The page finds `window.desktop` there (explorer and browser in the
   foreground, which a background server cannot do on Windows).
+  **Title bar** (Windows only): the window has no native one (`titleBarStyle: 'hidden'`), the page draws it
+  (`components/title-bar.js`, `css/title-bar.css`, mounted only when `window.desktop.titleBar`; 36 px,
+  `--title-bar`, `body.has-title-bar`) in the colours of the theme: app name, then where the sessions stand (blocked,
+  waiting, working, unread: `barCounts()`; a click opens the first session concerned). It moves the window
+  (`-webkit-app-region: drag`, the pills `no-drag`). The three window buttons stay those of Windows, laid over the
+  top right corner (`titleBarOverlay`) and recoloured by the page when the theme changes (`setTitleBarColors`, IPC
+  `title-bar-colors`). The windows over the page (editor, full view) start below the bar. A page that does not draw
+  the bar (login page, an older server in remote mode, an error page) gets a strip to move the window, inserted by
+  `main.cjs` (`TITLE_BAR_FALLBACK`), which gives way to `body.has-title-bar`.
   Icon: the control tower (`electron/icons/source.png`; the gpt-image proposals in `electron/icons/proposals/` are not
   versioned). After an image change, `node_modules\electron\dist\electron.exe electron\make-icons.cjs` redoes
   `app.ico`, `app.png` and the notification icons (`notif-alert`: blocked or unread, `notif-idle`: idle); a badge is

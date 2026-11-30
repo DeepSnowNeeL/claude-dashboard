@@ -2,6 +2,13 @@
 export default {
   appTitle: 'Claude Dashboard',
   appTitleUnread: '({n}) Claude Dashboard',
+  titleBar: {
+    blocked: '❗ {n} blocked',
+    waiting: '⏳ {n} waiting',
+    working: '⚙ {n} working',
+    unread: '● {n} unread',
+    open: 'Open the first session concerned',
+  },
   closeEsc: 'Close (Esc)',
   updateBanner: {
     engine: 'The engine runs an older version of the code (update pulled).',

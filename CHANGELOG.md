@@ -2,6 +2,12 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-11-30
+
+- In the app on Windows, the window's title bar takes the colours of the dashboard (light or dark, with the theme)
+  instead of the default Windows bar. It shows where the sessions stand (blocked, waiting, working, unread); a click
+  on one of these opens the first session concerned. The minimise, maximise and close buttons stay those of Windows.
+
 ## 2026-11-27
 
 - ⚙ Options → General has a **Text size** setting (90% to 140%, kept in each browser): the conversation and the

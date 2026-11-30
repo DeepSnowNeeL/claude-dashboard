@@ -8,6 +8,10 @@ const REMOTE = process.argv.includes('--dash-remote');
 
 contextBridge.exposeInMainWorld('desktop', {
   remote: REMOTE,
+  // Windows: the window has no native title bar, the page draws it (components/title-bar.js) and gives the colours
+  // of the three window buttons
+  titleBar: process.argv.includes('--dash-title-bar'),
+  setTitleBarColors: colors => ipcRenderer.invoke('title-bar-colors', colors),
   openExternal: url => ipcRenderer.invoke('open-external', url),
   // After a native dialog (alert, confirm) on Windows, the page no longer gets the keyboard: the window takes the focus again
   restoreFocus: () => ipcRenderer.invoke('restore-focus'),
