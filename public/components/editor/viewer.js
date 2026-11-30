@@ -95,7 +95,7 @@ export async function openViewer(path, list = null, index = 0, options = {}) {
     const render = (n, prefix = '') => [...n.dirs.keys()].sort((a, b) => a.localeCompare(b)).map(name => {
       let r = prefix + name, child = n.dirs.get(name), label = name;
       // Open folders with a single subfolder and no file: a single line (src/main/java/fr/…), like VS Code
-      while (visOpen.has(r) && child.loaded && !child.files.size && child.dirs.size === 1) {
+      while (visOpen.has(r) && child.loaded && !child.files.length && child.dirs.size === 1) {
         const [next] = child.dirs.keys();
         label += `/${next}`; r += `/${next}`; child = child.dirs.get(next);
       }
@@ -128,7 +128,7 @@ export async function openViewer(path, list = null, index = 0, options = {}) {
     for (let k = 0; k < 30; k++) {
       await ensureOpenLoaded(visOpen);
       const n = r.split('/').reduce((x, part) => x?.dirs.get(part), explorerState.tree);
-      if (!n?.loaded || n.files.size || n.dirs.size !== 1) break;
+      if (!n?.loaded || n.files.length || n.dirs.size !== 1) break;
       r += `/${[...n.dirs.keys()][0]}`;
       visOpen.add(r);
     }

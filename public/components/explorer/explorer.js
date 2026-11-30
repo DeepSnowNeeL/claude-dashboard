@@ -18,7 +18,7 @@ function treeHtml(n, prefix = '') {
   return dirs.map(name => {
     let rel = prefix + name, child = n.dirs.get(name), label = name;
     // Open folders with a single subfolder and no file: a single line (src/main/java/fr/…), like VS Code
-    while (explorerState.openDirs.has(rel) && child.loaded && !child.files.size && child.dirs.size === 1) {
+    while (explorerState.openDirs.has(rel) && child.loaded && !child.files.length && child.dirs.size === 1) {
       const [next] = child.dirs.keys();
       label += `/${next}`; rel += `/${next}`; child = child.dirs.get(next);
     }
@@ -88,7 +88,7 @@ export async function renderExplorer(d, bar) {
       for (let k = 0; k < 30; k++) {
         await ensureOpenLoaded();
         const n = rel.split('/').reduce((x, part) => x?.dirs.get(part), explorerState.tree);
-        if (!n?.loaded || n.files.size || n.dirs.size !== 1) break;
+        if (!n?.loaded || n.files.length || n.dirs.size !== 1) break;
         rel += `/${[...n.dirs.keys()][0]}`;
         explorerState.openDirs.add(rel);
       }
