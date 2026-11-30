@@ -26,6 +26,8 @@ function layoutMenu() {
 // index): a 1st click arms it for a few seconds, the 2nd acts. The arming (key: kind and path) survives the 10 s
 // repaint.
 let armed = null, armedTimer = null;
+// Folders folded by hand in the tree layout, per session folder: the 10 s repaint keeps them folded
+const closedFolders = new Map();
 const CLICK_AGAIN = { delete: 'clickAgainDelete', head: 'clickAgainRevert', index: 'clickAgainIndex', folder: 'clickAgainFolder' };
 async function revertClick(d, span, path) {
   const kind = span.dataset.cancel, key = `${kind}:${path}`;
@@ -54,6 +56,8 @@ export function paintFiles(d, bar, commitsZone) {
   if (sideTab() !== 'files' || detail()?.slug !== d.slug) return;
   const s = gitStatus().dir === d.cwd ? gitStatus() : null;
   const list = s?.files || [];
+  if (!closedFolders.has(d.cwd)) closedFolders.set(d.cwd, new Set());
+  const closed = closedFolders.get(d.cwd);
   $('#right').classList.add('mode-git'); // files on top (scrolling), commits fixed at the bottom
   // The 10 s repaint keeps the positions: the commits zone, taken out of the document during the repaint, loses
   // its own
@@ -62,7 +66,7 @@ export function paintFiles(d, bar, commitsZone) {
   $('#right').innerHTML = bar + '<div class="git-top">' + (!s ? skeleton('lines', 5)
     : s.notGit ? `<p class="m">${t('side.files.notGit')}</p>`
     : `<div class="git-head"><span class="m">⎇ ${esc(s.branch || '?')} · ${esc(s.root)} · ${t('side.files.summary', { n: list.length })}</span>${layoutMenu()}</div>
-      ${list.length ? filesHtml(list, '', { revert: true }) : `<p class="m">${t('side.files.nothing')}</p>`}`) + '</div>';
+      ${list.length ? filesHtml(list, '', { revert: true, closed }) : `<p class="m">${t('side.files.nothing')}</p>`}`) + '</div>';
   // The commits follow, below the list; their zone is kept as is from one repaint to the next (expanded commit)
   const zone = commitsZone || Object.assign(document.createElement('div'), { id: 'commits-zone' });
   zone.dataset.slug = d.slug;
@@ -84,6 +88,9 @@ export function paintFiles(d, bar, commitsZone) {
     const files = list.filter(x => !x.dir);
     if (!del) return openViewer(path, files.map(x => x.path), files.indexOf(f), { files });
     revertClick(d, del, path);
+  }));
+  $('#right').querySelectorAll('.git-top .git-folder').forEach(f => f.addEventListener('toggle', () => {
+    f.open ? closed.delete(f.dataset.rel) : closed.add(f.dataset.rel);
   }));
   // 🗑 of a folder of new files (tree layout): in its summary, without folding it
   $('#right').querySelectorAll('.git-folder > summary [data-cancel="folder"]').forEach(s => s.addEventListener('click', e => {

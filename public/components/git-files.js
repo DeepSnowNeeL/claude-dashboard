@@ -25,9 +25,10 @@ function fileButton(f, i, attrs, withFolder, revert) {
 /**
  * Files as a list (name then folder) or as a tree: collapsible folders, chains of single-child folders
  * merged ("src/main/java/fr"), as in editors. `revert`: 🗑 / ↶ / ↩ to delete a new file (or a folder of new
- * files), go back to the last commit or to the index.
+ * files), go back to the last commit or to the index. `closed`: the folders folded by hand (their `rel`), drawn
+ * folded so that a repaint keeps them so.
  */
-export function filesHtml(files, attrs, { revert = false } = {}) {
+export function filesHtml(files, attrs, { revert = false, closed = null } = {}) {
   if (filesLayout() !== 'tree') return files.map((f, i) => fileButton(f, i, attrs, true, revert)).join('');
   const root = { dirs: new Map(), files: [], rel: '' };
   files.forEach((f, i) => {
@@ -48,7 +49,7 @@ export function filesHtml(files, attrs, { revert = false } = {}) {
     const isNew = revert && inside.every(f => !f.dir && (f.state === 'untracked' || f.state === 'added'))
       && !!inside[0].newDir && sub.rel.startsWith(inside[0].newDir);
     const del = !isNew ? '' : `<span class="git-revert" data-cancel="folder" data-path="${esc(inside[0].path.slice(0, -inside[0].rel.length) + sub.rel.slice(0, -1))}" title="${t('side.gitFiles.deleteFolderTitle')}">🗑</span>`;
-    return `<details class="git-folder" open><summary><span class="ic-folder">▾</span> ${esc(label)} <span class="m">${inside.length}</span>${del}</summary>
+    return `<details class="git-folder" data-rel="${esc(sub.rel)}"${closed?.has(sub.rel) ? '' : ' open'}><summary><span class="ic-folder">▾</span> ${esc(label)} <span class="m">${inside.length}</span>${del}</summary>
       <div class="folder-content">${render(sub)}</div></details>`;
   }).join('') + n.files.map(([f, i]) => fileButton(f, i, attrs, false, revert)).join('');
   return `<div class="git-tree">${render(root)}</div>`;

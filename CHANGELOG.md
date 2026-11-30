@@ -2,6 +2,10 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-11-30
+
+- Modified files, tree layout: folders you fold stay folded when the list refreshes every 10 seconds.
+
 ## 2026-11-27
 
 - ⚙ Options → General has a **Text size** setting (90% to 140%, kept in each browser): the conversation and the
