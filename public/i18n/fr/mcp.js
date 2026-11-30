@@ -25,4 +25,7 @@ export default {
   reconnected: '✓ reconnecté',
   stillNotAuthenticated: 'Toujours pas authentifié : passe d\'abord par 🔑 S\'authentifier.',
   reconnection: 'Reconnexion : {state}',
+  reloadHint: "Un serveur ajouté n'apparaît pas ? Recharge la session (même conversation).",
+  reload: '🔄 Recharger la session',
+  reloading: '🔄 Rechargement…',
 };

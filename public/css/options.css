@@ -34,9 +34,11 @@
 .gauge.critical b { color: var(--red); }
 
 /* /mcp: one block per server, state as a pill, actions on the right */
-.modal.mcp-view { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
-.mcp-list { display: flex; flex-direction: column; gap: 8px; }
-.mcp-search { position: sticky; top: -4px; z-index: 1; width: 100%; box-sizing: border-box; margin-bottom: 10px; font: inherit; font-size: calc(13px * var(--fs)); padding: 6px 10px; border: 1px solid var(--line-light); border-radius: 6px; background: var(--card); color: inherit; }
+.modal.mcp-view { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+/* Only the list scrolls: title, ✕, reload and search stay in place */
+.mcp-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; flex: 1; }
+.mcp-reload { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: calc(12px * var(--fs)); }
+.mcp-search { width: 100%; box-sizing: border-box; flex-shrink: 0; font: inherit; font-size: calc(13px * var(--fs)); padding: 6px 10px; border: 1px solid var(--line-light); border-radius: 6px; background: var(--card); color: inherit; }
 .mcp-view mark { background: var(--yellow-pill); color: var(--yellow-txt); border-radius: 2px; }
 .mcp-srv { border: 1px solid var(--line-light); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: calc(13px * var(--fs)); }
 .mcp-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

@@ -5,6 +5,9 @@ What changed for people who use the dashboard, newest first. The commit history 
 ## 2026-11-30
 
 - Modified files, tree layout: folders you fold stay folded when the list refreshes every 10 seconds.
+- `/mcp` window: a **Reload the session** button, so an MCP server added after the session started shows up
+  (same conversation, Claude Code reads its configuration again). Only the server list scrolls now: the ✕, the
+  search and the button stay at the top.
 
 ## 2026-11-27
 

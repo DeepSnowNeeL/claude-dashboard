@@ -25,4 +25,7 @@ export default {
   reconnected: '✓ reconnected',
   stillNotAuthenticated: 'Still not authenticated: go through 🔑 Authenticate first.',
   reconnection: 'Reconnection: {state}',
+  reloadHint: 'A server you added is missing? Reload the session (same conversation).',
+  reload: '🔄 Reload the session',
+  reloading: '🔄 Reloading…',
 };

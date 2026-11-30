@@ -1,9 +1,9 @@
 // /mcp window: MCP servers of the session.
 import { esc, toast, skeleton } from '../core/dom.js';
-import { readMcp, mcpAction } from '../services/sessions.js';
+import { readMcp, mcpAction, reload } from '../services/sessions.js';
 import { openMcpAuth } from '../services/commands.js';
 import { t } from '../i18n/index.js';
-import { serverMode } from '../core/state.js';
+import { serverMode, sessions } from '../core/state.js';
 
 /** /mcp: MCP servers of the session, like in Claude Code (state, tools, reconnect, enable, authenticate). */
 const MCP_STATES = { connected: ['✓', 'connected', 'ok'], failed: ['✗', 'failed', 'ko'], 'needs-auth': ['🔑', 'needsAuth', 'auth'], pending: ['⏳', 'pending', 'pending'], disabled: ['○', 'disabled', 'off'] };
@@ -14,6 +14,7 @@ export async function openMcp(d) {
   backdrop.className = 'modal-backdrop';
   backdrop.innerHTML = `<div class="modal mcp-view" role="dialog"><button class="close-x" title="${t('common.closeEsc')}">×</button>
     <h3>${t('mcp.title')} <span class="m">· ${esc(d.title || d.slug)}</span></h3>
+    <div class="mcp-reload"><span class="m">${t('mcp.reloadHint')}</span><button class="btn" data-reload>${t('mcp.reload')}</button></div>
     <input type="search" class="mcp-search" placeholder="${t('mcp.searchPlaceholder')}" autocomplete="off" spellcheck="false">
     <div class="mcp-list">${skeleton('lines', 5)}</div></div>`;
   const close = () => backdrop.remove();
@@ -70,6 +71,21 @@ export async function openMcp(d) {
   };
   const load = async () => {
     try { paint(await readMcp(d.slug)); } catch (e) { z.innerHTML = `<p class="m">${esc(e.message)}</p>`; }
+  };
+  // A server added after the session started (claude mcp add, .mcp.json…) only shows once Claude Code reads its
+  // configuration again: reload the session (same conversation), then read the list again
+  const reloadBtn = backdrop.querySelector('[data-reload]');
+  reloadBtn.onclick = async () => {
+    const sum = sessions().find(x => x.slug === d.slug); // running subagents and shells are counted in the list
+    if ((sum?.busy || sum?.runningAgents || sum?.runningShells) && !confirm(t('conversation.header.confirmReload'))) return;
+    reloadBtn.disabled = true;
+    reloadBtn.textContent = t('mcp.reloading');
+    z.innerHTML = skeleton('lines', 5);
+    try { await reload(d.slug); toast(t('conversation.header.reloaded')); } catch (err) { toast(err.message); }
+    reloadBtn.disabled = false;
+    reloadBtn.textContent = t('mcp.reload');
+    notes.clear();
+    load();
   };
   z.addEventListener('click', async e => {
     const b = e.target.closest('[data-mcp], [data-mcp-auth]');
