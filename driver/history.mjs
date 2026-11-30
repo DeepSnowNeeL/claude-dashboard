@@ -26,6 +26,8 @@ const ts = m => (m?.timestamp ? Date.parse(m.timestamp) : undefined); // time of
 // Messages the dashboard sends to Claude start with "[Dashboard] " ("[Tableau de bord] " in the French build,
 // still recognised for backward compatibility).
 const PREFIX = /^\[(?:Dashboard|Tableau de bord)\] /;
+// Request for the reading guide of the Review tab (s.requestReviewGuide of mcp-tools.mjs): its feed line, not its text
+const GUIDE_REQUEST = /^\[Dashboard\] The developer asks for the reading guide of /;
 const MESSAGE_TO_AGENT = /^\[(?:Dashboard\] Developer message for subagent|Tableau de bord\] Message du développeur pour le sous-agent) « (.*?) » \(id /;
 // Tail of the wake-up after background agents ("Prends en compte…" in the French build)
 const WAKE_UP_TAIL = / (?:Take (?:its result|their results) into account and continue\.|Prends en compte.*)$/s;
@@ -71,6 +73,7 @@ export async function feedFromHistory(slug, sessionId, cwd) {
       const { text: clean, attachments } = extractAttachments(rest, file => attachmentUrl(slug, file));
       const toAgent = clean.match(MESSAGE_TO_AGENT);
       if (toAgent) feed.push({ id: id(), t: 'auto', text: t('driver.feed.messageToSubagent', { name: toAgent[1] }) });
+      else if (GUIDE_REQUEST.test(clean)) feed.push({ id: id(), t: 'auto', text: t('driver.feed.reviewGuideAsked') });
       else if (PREFIX.test(clean)) feed.push({ id: id(), t: 'auto', text: `🔔 ${clean.replace(PREFIX, '').replace(WAKE_UP_TAIL, '')}` }); // wake-up after agents
       // Tagged texts are Claude Code's own (commands, reminders), except the messages between sessions (shown as such)
       else if ((clean.trim() || attachments.length) && (!clean.startsWith('<') || clean.startsWith('<session-message '))) feed.push({ id: id(), t: 'user', text: clean, attachments, at: ts(m) });

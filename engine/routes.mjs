@@ -10,7 +10,7 @@ import { feedFromHistory, agentFeedFromHistory, MODES, FILES_DIR, attachmentUrl 
 import { sendJson, readBody, readBinary, serveFile, applyLanguage, norm, logError } from '../common.mjs';
 import { t, LANGUAGES } from '../public/i18n/index.js';
 import * as trackers from '../trackers.mjs';
-import { sessions, drivers, resumable, newSession, resume, endSession, reloadSession, summarize, workInProgress } from './sessions.mjs';
+import { sessions, drivers, resumable, newSession, resume, backfillWorkDirs, endSession, reloadSession, summarize, workInProgress } from './sessions.mjs';
 import { sseClients, broadcast, broadcastRestarting } from './broadcast.mjs';
 import { SESSIONS_DIR, updateBoard, count, markSeen } from './board.mjs';
 import { ARCHIVE_DIR, readOptions, OPTIONS_FILE, archiveSession, archiveOf, autoArchive } from './archives.mjs';
@@ -23,6 +23,8 @@ import { progressView, markAchievementsSeen, announcementsSince } from './progre
 import { originOf, onDevMessage, onOrigin, onCreate, onInterrupt, onWorktree, onSeen } from './achievement-counters.mjs';
 import { headCommit } from '../server/updates.mjs';
 import * as push from './push.mjs';
+import { reviewRequest } from '../public/core/review-guide.js';
+import { parseMrUrl } from '../public/core/mr-url.js';
 import { subscriptionUsage, availableModels } from '../driver.mjs';
 const ENGINE_COMMIT = headCommit(); // read at startup: the code this engine runs
 
@@ -261,6 +263,19 @@ async function schemaError(req, res, { params: { slug } }) {
   return sendJson(res, 200, { reported: true });
 }
 
+// Reading guide of the Review tab asked by the developer: { target, baseName, headName, mergeBase, head, fingerprint,
+// files } as the page shows the diff; a paused session is resumed, Claude answers with set_review_guide
+async function reviewGuide(req, res, { params: { slug } }) {
+  const data = sessions.get(slug)?.data;
+  if (!drivers.has(slug) && !resumable(data)) return sendJson(res, 409, err('cannotResume'));
+  let body;
+  try { body = JSON.parse(await readBody(req)); } catch { return sendJson(res, 400, err('invalidJson')); }
+  const request = reviewRequest(body, target => parseMrUrl(target)?.url === target);
+  if (!request) return sendJson(res, 400, err('invalidJson'));
+  const s = await resume(slug);
+  return sendJson(res, 200, { asked: s.requestReviewGuide(request) });
+}
+
 // Rename: { title } pins the name (Claude no longer changes it); an empty title restores the automatic name
 async function rename(req, res, { params: { slug } }) {
   const s = sessions.get(slug);
@@ -329,7 +344,9 @@ const action = name => async (req, res, { params: { slug } }) => {
   const data = sessions.get(slug)?.data;
   if (name === 'feed') {
     if (drivers.has(slug)) return sendJson(res, 200, drivers.get(slug).feed);
-    return sendJson(res, 200, resumable(data) && data.sessionId ? await feedFromHistory(slug, data.sessionId, data.cwd) : []);
+    const feed = resumable(data) && data.sessionId ? await feedFromHistory(slug, data.sessionId, data.cwd) : [];
+    backfillWorkDirs(slug, feed);
+    return sendJson(res, 200, feed);
   }
   if (req.method !== 'POST') { res.writeHead(405); res.end(); return; }
   if (!drivers.has(slug) && !resumable(data)) return sendJson(res, 409, err('cannotResume'));
@@ -528,6 +545,7 @@ export default {
   'POST /api/sessions/:slug/push-queue': valid(pushQueue),
   'POST /api/sessions/:slug/rename': valid(rename),
   'POST /api/sessions/:slug/schema-error': valid(schemaError),
+  'POST /api/sessions/:slug/review-guide': valid(reviewGuide),
   'POST /api/sessions/:slug/release': valid(release),
   'POST /api/sessions/:slug/end': valid(end),
   'POST /api/sessions/:slug/reload': valid(reload),
