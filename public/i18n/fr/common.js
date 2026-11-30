@@ -2,6 +2,13 @@
 export default {
   appTitle: 'Tableau de bord Claude',
   appTitleUnread: '({n}) Tableau de bord Claude',
+  titleBar: {
+    blocked: { one: '❗ {n} bloquée', other: '❗ {n} bloquées' },
+    waiting: '⏳ {n} en attente',
+    working: '⚙ {n} au travail',
+    unread: { one: '● {n} non lu', other: '● {n} non lus' },
+    open: 'Ouvrir la première session concernée',
+  },
   closeEsc: 'Fermer (Échap)',
   updateBanner: {
     engine: 'Le moteur tourne avec une ancienne version du code (mise à jour récupérée).',

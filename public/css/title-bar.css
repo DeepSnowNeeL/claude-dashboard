@@ -1,0 +1,21 @@
+/* Title bar of the app window on Windows (components/title-bar.js): the page draws it, Windows lays its three
+   buttons over the right end. The bar moves the window (app-region: drag), its pills stay clickable. */
+:root { --title-bar: 0px; }
+body.has-title-bar { --title-bar: 36px; }
+.title-bar { height: var(--title-bar); display: flex; align-items: center; gap: 8px; padding: 0 150px 0 12px; background: var(--bg); color: var(--text); user-select: none; -webkit-app-region: drag; overflow: hidden; white-space: nowrap; }
+.tb-icon { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
+.tb-name { font-weight: 600; font-size: calc(12.5px * var(--fs)); margin-right: 6px; }
+.tb-pill { font: inherit; font-size: calc(11.5px * var(--fs)); line-height: 20px; border: 0; border-radius: 10px; padding: 0 9px; cursor: pointer; background: var(--chip); color: var(--muted); -webkit-app-region: no-drag; }
+.tb-pill:hover { filter: brightness(1.12); }
+.tb-pill.blocked { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); font-weight: 600; }
+.tb-pill.waiting { background: color-mix(in srgb, var(--accent) 20%, transparent); color: color-mix(in srgb, var(--accent) 70%, var(--text)); }
+.tb-pill.unread { background: color-mix(in srgb, var(--link) 18%, transparent); color: var(--link); }
+/* The page gives its height to the bar; its top padding goes (the bar already separates it from the edge) */
+body.has-title-bar .app { height: calc(100vh - var(--title-bar)); padding-top: 0; }
+/* Windows over the page: below the bar, their buttons would sit under those of Windows */
+body.has-title-bar .viewer { top: calc(var(--title-bar) + 4px); }
+body.has-title-bar .full { top: calc(var(--title-bar) + 4px); }
+@media (max-width: 900px) {
+  body.has-title-bar .app { height: calc(100dvh - 58px - env(safe-area-inset-bottom) - var(--title-bar)); }
+  body.has-title-bar .viewer { top: var(--title-bar); }
+}

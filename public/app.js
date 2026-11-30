@@ -31,6 +31,7 @@ import { mountInput } from './components/conversation/input.js';
 import { mountActivity } from './components/conversation/activity.js';
 import { mountTabs } from './components/conversation/tabs.js';
 import { mountLaunchedCards } from './components/cards/launched.js';
+import { mountTitleBar } from './components/title-bar.js';
 
 // Interface language, before anything is drawn: the setting of the PC (options.json), `auto` follows the browser.
 // The same call says whether the dashboard runs in server mode (no desktop actions).
@@ -50,6 +51,7 @@ if (window.desktop?.restoreFocus) {
   }
 }
 
+mountTitleBar(); // app on Windows: the title bar of the window, with where the sessions stand
 mountPathMenu();
 mountCopy(); // Ctrl+C: the formatting without the colors of the application
 mountTree($('#list'));
