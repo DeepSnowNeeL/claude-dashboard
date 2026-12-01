@@ -63,7 +63,8 @@ and the design of what is about to be built in visual form, with all the availab
   shows ❗ n in red. **Unread**: a blue dot in the corner counts the new items (Claude text block, agent or shell
   finished, API error) since your last visit (`stats.newItems` and `seen: { n, id }` in the session JSON, `unread` in
   the list); collapsed, the node shows ● n in blue, the tab `(n) Claude Dashboard`. Read = session displayed, window
-  visible and in the foreground (`POST /api/sessions/:slug/seen`); on opening or coming back to the window, a blue
+  visible and in the foreground (`POST /api/sessions/:slug/seen`), or session ended (`endSession` marks it seen, an
+  ended one counts 0); on opening or coming back to the window, a blue
   separator "n new items since your last visit" is placed in the feed after the last seen event. Above the projects,
   **groups** (created by hand, or taken from Orca by `POST /api/import-orca`, no button: ask a session; projects sorted
   by drag and drop: onto a group to put it there, onto another project to go above or below it, in a group as outside

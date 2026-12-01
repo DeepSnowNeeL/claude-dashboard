@@ -7,7 +7,7 @@ import { t } from '../public/i18n/index.js';
 import { tree, readGroups } from '../projects.mjs';
 import { sessions, drivers } from './registry.mjs';
 import { broadcast, broadcastFeed } from './broadcast.mjs';
-import { updateBoard, count, clearBoard } from './board.mjs';
+import { updateBoard, count, clearBoard, markSeen } from './board.mjs';
 import { sessionAchievements } from './progress.mjs';
 import { onRateLimit } from './plan-achievements.mjs';
 import { onLaunch, recordParallel } from './achievement-counters.mjs';
@@ -68,6 +68,7 @@ export async function endSession(slug) {
   const s = drivers.get(slug);
   drivers.delete(slug);
   await s?.close();
+  markSeen(slug); // an ended session has nothing left to read: the title bar, tray and tree stop counting it
   updateBoard(slug, { status: 'done', statusSummary: t('engine.status.ended'), endedAt: new Date().toISOString() });
   return null;
 }
@@ -148,8 +149,8 @@ export function summarize(slug, { data, receivedAt }) {
     slug, title, ticket, ticketUrl, description, status, step, statusSummary, project, cwd, sessionId, parent, model, updatedAt: data.updatedAt || receivedAt,
     driven: !!p || resumable(data), busy: !!p?.busy, runningAgents: p?.runningAgents() || 0, runningShells: p?.runningShells?.() || 0,
     blocked: p?.blocked?.() || null,
-    // New items (Claude's text, agent or shell done, error) since the developer looked at the session
-    unread: Math.max(0, (data.stats?.newItems || 0) - (data.seen?.n || 0)),
+    // New items (Claude's text, agent or shell done, error) since the developer looked at the session; none once ended
+    unread: status === 'done' ? 0 : Math.max(0, (data.stats?.newItems || 0) - (data.seen?.n || 0)),
   };
 }
 

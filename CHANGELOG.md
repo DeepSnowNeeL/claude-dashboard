@@ -2,6 +2,11 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-01
+
+- An ended session no longer counts as unread: the title bar, the tray icon, the taskbar badge and the session list
+  stop showing its new messages.
+
 ## 2026-11-30
 
 - Session list: a session launched by a launched session (second level under its parent) is no longer glued to the
