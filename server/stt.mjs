@@ -105,7 +105,7 @@ export function transcribe(wav, prompt = '') {
     try {
       const threads = String(Math.max(1, Math.min(8, Math.floor(os.cpus().length / 2))));
       const args = ['-m', MODEL, '-f', file, '-l', language(), '-nt', '-np', '-t', threads];
-      if (prompt) args.push('--prompt', prompt.slice(0, 500));
+      if (prompt) args.push('--prompt', prompt.slice(0, 800));
       const out = await run(cli, args, { cwd: path.dirname(cli) });
       // Whisper writes [Musique], (silence)… on what is not speech
       return out.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^[[(].*[\])]$/.test(l)).join(' ');

@@ -149,3 +149,4 @@
 .options-group .err { color: var(--red, #dc2626); margin-bottom: 4px; }
 .options-group #opt-tts-piper .btn { margin-left: 6px; }
 .options-group > .btn { align-self: flex-start; }
+.options-group textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-size: calc(13px * var(--fs)); background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; resize: vertical; }

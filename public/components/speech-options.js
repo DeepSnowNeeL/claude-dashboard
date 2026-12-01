@@ -53,15 +53,19 @@ async function renderPiper(box, onPc) {
 // --- 🎤 Dictation (PC only): microphone of this device and Whisper's state ---------------------------------------
 export async function renderDictationOptions(el, onPc) {
   if (!dictationSupported()) { el.innerHTML = ''; return; }
-  const { mic } = dictationSettings();
+  const { mic, words } = dictationSettings();
   const mics = await microphones().catch(() => []);
   el.innerHTML = `<h4>🎤 ${t('options.dictation.title')}</h4>
     <div class="m">${t('options.dictation.help')}</div>
     <label>${t('options.dictation.mic')}
       <select id="opt-stt-mic"><option value="">${t('options.dictation.micDefault')}</option>
         ${mics.filter(d => d.deviceId && d.deviceId !== 'default').map(d => `<option value="${esc(d.deviceId)}" ${mic === d.deviceId ? 'selected' : ''}>${esc(d.label || d.deviceId.slice(0, 8))}</option>`).join('')}</select></label>
+    <label>${t('options.dictation.words')}
+      <textarea id="opt-stt-words" rows="3" placeholder="${esc(t('options.dictation.wordsPlaceholder'))}">${esc(words)}</textarea></label>
+    <div class="m">${t('options.dictation.wordsHelp')}</div>
     <div class="m" id="opt-stt-state">…</div>`;
   el.querySelector('#opt-stt-mic').onchange = e => saveDictationSettings({ mic: e.target.value });
+  el.querySelector('#opt-stt-words').onchange = e => saveDictationSettings({ words: e.target.value });
   renderWhisper(el.querySelector('#opt-stt-state'), onPc);
 }
 

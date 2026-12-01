@@ -9,7 +9,7 @@ export const dictation = signal(null);
 
 export const sttStatus = () => api('/api/stt');
 export const installWhisper = () => api('/api/stt/install', {});
-export const dictationSettings = () => ({ mic: '', ...read('dash-stt', {}) });
+export const dictationSettings = () => ({ mic: '', words: '', ...read('dash-stt', {}) });
 export const saveDictationSettings = patch => write('dash-stt', { ...dictationSettings(), ...patch });
 export const dictationSupported = () => Boolean(navigator.mediaDevices?.getUserMedia);
 

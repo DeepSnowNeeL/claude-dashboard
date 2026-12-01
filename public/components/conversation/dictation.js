@@ -3,18 +3,19 @@
 import { $, esc, toast } from '../../core/dom.js';
 import { effect } from '../../core/signals.js';
 import { current, detail } from '../../core/state.js';
-import { dictation, dictationSupported, sttStatus, start, finish, cancel } from '../../services/dictation.js';
+import { dictation, dictationSupported, dictationSettings, sttStatus, start, finish, cancel } from '../../services/dictation.js';
 import { readDraft, writeDraft } from '../../services/draft.js';
 import { openOptions } from '../options.js';
 import { t } from '../../i18n/index.js';
 
 const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-/** Words Whisper should spell right: the usual ones plus the project and the session. */
+/** Words Whisper should spell right: yours first (⚙ Options), then the usual ones, the project and the session. */
 function vocabulary() {
   const d = detail();
   const project = d?.cwd ? d.cwd.split(/[\\/]/).filter(Boolean).pop() : '';
-  return ['commit', 'push', 'merge request', 'worktree', 'Claude', project, d?.title].filter(Boolean).join(', ');
+  const mine = dictationSettings().words.split(/[,;\n]+/).map(w => w.trim());
+  return [...new Set([...mine, 'commit', 'push', 'merge request', 'worktree', 'Claude', project, d?.title, d?.ticket].filter(Boolean))].join(', ');
 }
 
 /** Puts `text` at the cursor of the input of `slug`, or at the end of its draft if another session is displayed. */
