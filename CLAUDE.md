@@ -238,7 +238,8 @@ and the design of what is about to be built in visual form, with all the availab
   again ends, ✕ or Escape cancels; the text lands at the cursor of the input, selected, never sent by itself (in the
   draft of the session it started in if another one is displayed). `services/dictation.js` records 16 kHz mono PCM
   (AudioContext + AudioWorklet) and posts a WAV to `POST /api/stt?prompt=` (raw body, `x-dash: 1`); the prompt gives
-  Whisper the usual words plus the project and session names. `server/stt.mjs`: whisper.cpp `b5907` in
+  Whisper your words first (⚙ Options, `words` of `dash-stt`), then the usual ones, the project, the session title
+  and ticket (`vocabulary()`; a hint, not a guarantee: a word pronounced far from its spelling still comes out wrong). `server/stt.mjs`: whisper.cpp `b5907` in
   `DASH_DIR/whisper` (CUDA 12.4 build when `nvidia-smi` answers, CPU otherwise; a first run on silence at install
   compiles the CUDA kernels for the card), model large-v3-turbo q5, language of the interface, one transcription at a
   time. ⚙ Options → General, 🎤 Dictation (PC only): microphone (`dash-stt`), state, `POST /api/stt/install` (PC
