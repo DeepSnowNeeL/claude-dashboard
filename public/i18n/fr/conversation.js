@@ -24,6 +24,17 @@ export default {
     nothingYet: '(rien pour l\'instant)',
     noOutputYet: '(sortie pas encore disponible)',
   },
+  dictation: {
+    start: 'Dicter (Ctrl+Maj+Espace)',
+    end: 'Terminer et transcrire (Ctrl+Maj+Espace)',
+    cancel: 'Annuler (Échap)',
+    transcribing: 'Transcription de {duration}…',
+    nothing: 'Rien entendu',
+    toDraft: 'Dictée ajoutée au brouillon de la session où elle a commencé',
+    notInstalled: "Whisper n'est pas installé : à installer dans ⚙ Options → Général",
+    micError: 'Micro indisponible : {message}',
+    error: 'Transcription impossible : {message}',
+  },
   speech: {
     play: 'Écouter la réponse',
     stop: 'Arrêter la lecture',

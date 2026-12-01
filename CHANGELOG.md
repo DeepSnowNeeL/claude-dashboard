@@ -4,6 +4,9 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-12-01
 
+- Dictation on the PC: a 🎤 left of Send (or Ctrl+Shift+Space) records your voice and Whisper, installed on the PC
+  from ⚙ Options, turns it into text at the cursor, ready to read over before sending. Free and offline; about two
+  seconds for a minute of speech on an NVIDIA graphics card, a few more on the processor.
 - Listen to Claude's answers: a ▶ button next to ⧉ reads an answer aloud, the passage being read is highlighted and
   a small bar above the input pauses it, stops it or speeds it up (up to 2.5×). Free: the phone's or computer's own voice by default, or Piper, an
   open source voice installed on the PC from ⚙ Options (it keeps reading with the phone screen locked). Engine, voice

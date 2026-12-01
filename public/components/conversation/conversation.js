@@ -14,6 +14,7 @@ import { replaceFeed, forgetAgents, placeSeparator } from './feed.js';
 import { attachInput } from './input.js';
 import { renderActivity } from './activity.js';
 import { renderSpeechBar } from './speech.js';
+import { renderDictation } from './dictation.js';
 import { t } from '../../i18n/index.js';
 
 let lastRevealed = null; // last session expanded in the tree (once per opening, not on every refresh)
@@ -77,12 +78,14 @@ function renderCenter(d) {
       <textarea id="input" placeholder="${driven ? (matchMedia('(max-width: 900px)').matches ? t('conversation.center.placeholderMobile') : t('conversation.center.placeholder')) : t('conversation.center.placeholderTerminal')}"></textarea>
       <div class="bar">
         <div class="choices">${driven ? `<button class="btn" id="attach" title="${t('conversation.center.attach')}">📎</button><button class="btn mobile-only" id="take-photo" title="${t('conversation.center.photo')}">📷</button><input type="file" id="attach-file" multiple hidden><input type="file" id="attach-photo" accept="image/*" capture="environment" hidden>` : ''}${shortcuts.map(r => `<button class="btn" data-shortcut="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+        <div class="dictation" id="dictation"></div>
         <div class="actions" id="actions"></div>
       </div>
     </div>
     <div class="tabs" id="tabs"></div>`;
   renderHeader(d);
   renderSpeechBar();
+  renderDictation();
   $('#input').value = driven ? readDraft(d.slug).text : syncDraft(d.slug, d.decisions);
   if (!driven) attachDecisions($('#feed'));
   highlight();

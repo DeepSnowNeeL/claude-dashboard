@@ -233,6 +233,16 @@ and the design of what is about to be built in visual form, with all the availab
   of the interface language in `DASH_DIR/piper`, diphthongs dropped from the voice map, which this binary refuses;
   `GET` / `POST /api/tts` from everywhere, `POST /api/tts/install` PC only), one WAV per chunk, the next one fetched
   while the current one plays, in one `<audio>` unlocked inside the click (iOS) with Media Session controls.
+- **Dictation** (spec `docs/specs/2026-12-01-dictation.md`): 🎤 left of Send (`#dictation`, its own slot since
+  `#actions` is redrawn often; `components/conversation/dictation.js`) or Ctrl+Shift+Space records, ■ or the shortcut
+  again ends, ✕ or Escape cancels; the text lands at the cursor of the input, selected, never sent by itself (in the
+  draft of the session it started in if another one is displayed). `services/dictation.js` records 16 kHz mono PCM
+  (AudioContext + AudioWorklet) and posts a WAV to `POST /api/stt?prompt=` (raw body, `x-dash: 1`); the prompt gives
+  Whisper the usual words plus the project and session names. `server/stt.mjs`: whisper.cpp `b5907` in
+  `DASH_DIR/whisper` (CUDA 12.4 build when `nvidia-smi` answers, CPU otherwise; a first run on silence at install
+  compiles the CUDA kernels for the card), model large-v3-turbo q5, language of the interface, one transcription at a
+  time. ⚙ Options → General, 🎤 Dictation (PC only): microphone (`dash-stt`), state, `POST /api/stt/install` (PC
+  only). Hidden under 900 px: the phone keyboard dictates.
 - **Skeleton loading**: what loads is shown right away in its animated grey form (`skeleton()` /
   `sessionSkeleton()` of `core/dom.js`: feed, panel, lines, code), never a frozen page. Resuming a session or creating
   one opens its skeleton view at once, title included, while the engine answers.
