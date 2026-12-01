@@ -261,6 +261,7 @@ a.path:hover { color: var(--link); }
 .speech-bar { display: flex; align-items: center; gap: 8px; margin: 0 10px 6px; padding: 5px 10px; background: var(--card); border: 1px solid var(--link); border-radius: 10px; font-size: calc(13px * var(--fs)); }
 .speech-bar[hidden] { display: none; }
 .speech-bar .where { flex: 1; text-align: left; color: var(--muted); text-decoration: none; }
+.speech-bar .rate { min-width: 52px; font-variant-numeric: tabular-nums; }
 .speech-bar .where b { color: var(--text); font-weight: 600; }
 /* Where the developer left off (new items since their last visit) */
 .sep-new { display: flex; align-items: center; gap: 8px; color: var(--link); font-size: calc(12px * var(--fs)); font-weight: 600; margin: 12px 0; }

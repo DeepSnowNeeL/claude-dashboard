@@ -28,6 +28,7 @@ export default {
     play: 'Écouter la réponse',
     stop: 'Arrêter la lecture',
     pause: 'Pause',
+    rate: 'Vitesse (clic : plus vite, puis retour au début)',
     resume: 'Reprendre',
     reading: 'Lecture',
     paragraph: 'paragraphe {n}/{total}',

@@ -95,7 +95,7 @@ export async function synthesize(text, rate = 1) {
   running++;
   try {
     const sampleRate = JSON.parse(fs.readFileSync(`${voiceFile()}.json`, 'utf8')).audio?.sample_rate || 22050;
-    const scale = (1 / Math.min(Math.max(Number(rate) || 1, 0.5), 2)).toFixed(2);
+    const scale = (1 / Math.min(Math.max(Number(rate) || 1, 0.5), 3)).toFixed(2);
     const p = spawn(exe(), ['--model', voiceFile(), '--output_raw', '--length_scale', scale], { cwd: path.dirname(exe()), windowsHide: true });
     const chunks = [];
     p.stdout.on('data', d => chunks.push(d));

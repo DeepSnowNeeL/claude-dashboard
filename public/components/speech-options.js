@@ -1,10 +1,8 @@
 // ⚙ Options → General, 🔊 Text to speech: settings of this device (engine, voice, speed) and, with Piper, its state
 // on the PC (installed from the PC only).
 import { esc } from '../core/dom.js';
-import { speechSettings, saveSpeechSettings, deviceVoices, deviceSpeechSupported, piperStatus, installPiper, play, stop } from '../services/speech.js';
+import { RATES, speechSettings, saveSpeechSettings, deviceVoices, deviceSpeechSupported, piperStatus, installPiper, play, stop } from '../services/speech.js';
 import { t } from '../i18n/index.js';
-
-const RATES = [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.5, 1.8];
 
 export async function renderSpeechOptions(el, onPc) {
   const s = speechSettings();

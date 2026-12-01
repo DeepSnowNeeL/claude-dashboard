@@ -3,7 +3,7 @@
 import { $, toast } from '../../core/dom.js';
 import { effect } from '../../core/signals.js';
 import { speakable, sentences } from '../../core/speech-text.js';
-import { speaking, play, pause, resume, stop } from '../../services/speech.js';
+import { speaking, play, pause, resume, stop, speechSettings, setRate, nextRate } from '../../services/speech.js';
 import { t } from '../../i18n/index.js';
 
 /** Blocks read one after the other: paragraphs, headings, list items, table rows, code blocks. */
@@ -54,10 +54,12 @@ export function renderSpeechBar() {
   bar.hidden = !s;
   if (!s) { bar.innerHTML = ''; return; }
   bar.innerHTML = `<span>🔊</span><button class="link where" title="${t('conversation.speech.show')}"><b>${t('conversation.speech.reading')}</b> · ${t('conversation.speech.paragraph', { n: s.block + 1, total: s.blocks })}</button>
+    <button class="btn rate" data-act="rate" title="${t('conversation.speech.rate')}">${Number(speechSettings().rate).toLocaleString()}×</button>
     <button class="btn" data-act="toggle" title="${s.paused ? t('conversation.speech.resume') : t('conversation.speech.pause')}">${s.paused ? '▶' : '⏸'}</button>
     <button class="btn" data-act="stop" title="${t('conversation.speech.stop')}">■</button>`;
   bar.querySelector('[data-act="toggle"]').onclick = () => (speaking()?.paused ? resume() : pause());
   bar.querySelector('[data-act="stop"]').onclick = () => stop();
+  bar.querySelector('[data-act="rate"]').onclick = () => setRate(nextRate(Number(speechSettings().rate)));
   bar.querySelector('.where').onclick = () => $('#feed .speaking-block')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 

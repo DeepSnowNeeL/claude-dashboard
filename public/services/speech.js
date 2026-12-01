@@ -144,6 +144,19 @@ export function resume() {
   play(s.id, s.chunks, s.blocks, s.chunk);
 }
 
+/** Speeds offered (options and the reading bar, which goes to the next one). */
+export const RATES = [0.8, 1, 1.25, 1.5, 1.75, 2, 2.5];
+export const nextRate = rate => RATES.find(r => r > rate + 0.01) || RATES[0];
+
+/** New speed, kept for this device; a reading in progress starts its chunk again at it (Piper chunks fetched again). */
+export function setRate(rate) {
+  saveSpeechSettings({ rate });
+  const s = speaking();
+  if (!s) return;
+  stop();
+  play(s.id, s.chunks, s.blocks, s.chunk);
+}
+
 /** `keep`: the Piper chunks already fetched are kept (the same answer starts again from a chunk). */
 export function stop(keep = false) {
   run++;

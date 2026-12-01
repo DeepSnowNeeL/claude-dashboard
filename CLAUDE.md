@@ -225,7 +225,7 @@ and the design of what is about to be built in visual form, with all the availab
   `/#slug`. HTTPS only (the internet access), not the wifi address.
 - **Text to speech** (spec `docs/specs/2026-12-01-text-to-speech.md`): ▶ next to ⧉ on a Claude answer
   (`components/conversation/speech.js`) reads it aloud; the block being read is highlighted (`.speaking-block`) and a
-  bar above the input (`#speech-bar`) pauses or stops it, one reading at a time (`services/speech.js`, signal
+  bar above the input (`#speech-bar`) pauses or stops it and changes the speed (`RATES` 0.8× to 2.5×, `setRate`: the chunk starts again at it), one reading at a time (`services/speech.js`, signal
   `speaking`). Text cut per rendered block (paragraph, list item, table row, code block read as "code block"), then
   into sentences under 200 characters, paths read by their name (`core/speech-text.js`, tested). Engines, chosen per
   device in ⚙ Options → General (`dash-tts` in `localStorage`, `components/speech-options.js`): the device voice
