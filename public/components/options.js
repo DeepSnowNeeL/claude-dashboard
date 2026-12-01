@@ -9,6 +9,7 @@ import { resetMermaid } from './mermaid.js';
 import { checkUpstream } from './upstream-update.js';
 import { rerenderSide } from './side/tabs.js';
 import { pushBlocker, deviceSettings, enablePush, savePushSettings, testPush } from '../services/push.js';
+import { renderSpeechOptions } from './speech-options.js';
 import { t } from '../i18n/index.js';
 import { serverMode, projects } from '../core/state.js';
 
@@ -82,6 +83,7 @@ export async function openOptions(tab = 'general') {
       <label>${t('options.textSize.label')}
         <select id="opt-text-size">${TEXT_SIZES.map(k => `<option value="${k}" ${readTextSize() === k ? 'selected' : ''}>${t(`options.textSize.s${k}`)}</option>`).join('')}</select></label>
       <div class="m">${t('options.textSize.help')}</div>
+      <div id="opt-speech" class="options-group"></div>
       ${o ? `<label>${t('options.language.label')}
         <select id="opt-language">${LANGUAGES.map(k => `<option value="${k}" ${(o.language || 'auto') === k ? 'selected' : ''}>${t(`options.language.${k}`)}</option>`).join('')}</select></label>
       <div class="m">${t('options.language.help')}</div>
@@ -96,6 +98,7 @@ export async function openOptions(tab = 'general') {
       <div class="m">${t('options.upstreamCheck.help')}</div>` : '<div id="opt-push"></div>'}`;
     body.querySelector('#opt-theme').onchange = e => applyTheme(e.target.value);
     body.querySelector('#opt-text-size').onchange = e => setTextSize(e.target.value);
+    renderSpeechOptions(body.querySelector('#opt-speech'), Boolean(o));
     if (body.querySelector('#opt-push')) renderPushOptions(body.querySelector('#opt-push'));
     // New language: the page reloads, simplest way to redraw everything in it
     if (body.querySelector('#opt-language')) body.querySelector('#opt-language').onchange = async e => {

@@ -11,6 +11,7 @@ import { planCard, attachPlan } from '../cards/plan.js';
 import { agentCard, attachAgent } from '../cards/agent.js';
 import { fillLaunched } from '../cards/launched.js';
 import { parseSessionMessage, fillSessionMessage } from '../cards/session-message.js';
+import { speechButton, attachSpeech } from './speech.js';
 import { t, locale } from '../../i18n/index.js';
 
 /** Attachments of a message: image thumbnails (click = full size), a link for the others. */
@@ -59,8 +60,9 @@ export function eventHtml(ev, activeDecisionsId) {
   }
   else if (ev.t === 'text') {
     el.className = 'msg claude answer md';
-    el.innerHTML = `<button class="copy" title="${t('conversation.event.copyAnswer')}">⧉</button>${markdown(ev.text)}${stamp(ev.at)}`;
+    el.innerHTML = `${speechButton(ev)}<button class="copy" title="${t('conversation.event.copyAnswer')}">⧉</button>${markdown(ev.text)}${stamp(ev.at)}`;
     el.querySelector('.copy').addEventListener('click', e => copy(ev.text, e.currentTarget));
+    attachSpeech(el, ev);
   }
   else if (ev.t === 'agent') {
     el.className = 'msg claude';

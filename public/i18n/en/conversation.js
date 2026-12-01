@@ -24,6 +24,17 @@ export default {
     nothingYet: '(nothing yet)',
     noOutputYet: '(output not available yet)',
   },
+  speech: {
+    play: 'Listen to the answer',
+    stop: 'Stop reading',
+    pause: 'Pause',
+    resume: 'Resume',
+    reading: 'Reading',
+    paragraph: 'paragraph {n}/{total}',
+    show: 'Show the passage being read',
+    codeBlock: 'code block.',
+    error: 'Text to speech failed: {message}',
+  },
   event: {
     fromParent: 'Instruction from the main conversation',
     queued: 'queued, sent at the end of the turn',

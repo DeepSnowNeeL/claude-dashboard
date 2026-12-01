@@ -24,6 +24,17 @@ export default {
     nothingYet: '(rien pour l\'instant)',
     noOutputYet: '(sortie pas encore disponible)',
   },
+  speech: {
+    play: 'Écouter la réponse',
+    stop: 'Arrêter la lecture',
+    pause: 'Pause',
+    resume: 'Reprendre',
+    reading: 'Lecture',
+    paragraph: 'paragraphe {n}/{total}',
+    show: 'Voir le passage lu',
+    codeBlock: 'bloc de code.',
+    error: 'Lecture vocale impossible : {message}',
+  },
   event: {
     fromParent: 'Consigne reçue de la conversation principale',
     queued: 'en file, part à la fin du tour',

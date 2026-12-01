@@ -13,6 +13,7 @@ import { renderHeader } from './header.js';
 import { replaceFeed, forgetAgents, placeSeparator } from './feed.js';
 import { attachInput } from './input.js';
 import { renderActivity } from './activity.js';
+import { renderSpeechBar } from './speech.js';
 import { t } from '../../i18n/index.js';
 
 let lastRevealed = null; // last session expanded in the tree (once per opening, not on every refresh)
@@ -69,6 +70,7 @@ function renderCenter(d) {
       : `<p class="m">${t('conversation.center.terminal')}</p>${decisionCards(d.decisions || [], d.slug, true)}`}</div>
     <div class="activity" id="activity"></div>
     <div class="agent-banner" id="agent-banner"></div>
+    <div class="speech-bar" id="speech-bar" hidden></div>
     <div class="input">
       <div class="command-menu" id="command-menu" hidden></div>
       <div class="attachments" id="attachments"></div>
@@ -80,6 +82,7 @@ function renderCenter(d) {
     </div>
     <div class="tabs" id="tabs"></div>`;
   renderHeader(d);
+  renderSpeechBar();
   $('#input').value = driven ? readDraft(d.slug).text : syncDraft(d.slug, d.decisions);
   if (!driven) attachDecisions($('#feed'));
   highlight();

@@ -250,7 +250,18 @@ a.path:hover { color: var(--link); }
 .msg.answer:hover .copy, .msg.answer .copy:focus-visible { opacity: 1; }
 .msg.answer .copy:hover { color: var(--text); }
 @media (hover: none) { .msg.answer .copy { opacity: .6; } }
-.msg .copy, .title .pencil { user-select: none; } /* left out of mouse copies */
+.msg .copy, .msg .speak, .title .pencil { user-select: none; } /* left out of mouse copies */
+/* ▶ next to ⧉: reads the answer aloud; ■ (blue, always visible) while it is read, the block being read highlighted */
+.msg.answer .speak { position: absolute; top: -9px; right: 40px; z-index: 1; opacity: 0; background: var(--card); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: calc(13px * var(--fs)); cursor: pointer; transition: opacity .12s; }
+.msg.answer:hover .speak, .msg.answer .speak:focus-visible, .msg.answer .speak.on { opacity: 1; }
+.msg.answer .speak:hover { color: var(--text); }
+.msg.answer .speak.on { color: var(--link); border-color: var(--link); }
+@media (hover: none) { .msg.answer .speak:not(.on) { opacity: .6; } }
+.speaking-block { background: color-mix(in srgb, var(--link) 14%, transparent); border-radius: 4px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 14%, transparent); }
+.speech-bar { display: flex; align-items: center; gap: 8px; margin: 0 10px 6px; padding: 5px 10px; background: var(--card); border: 1px solid var(--link); border-radius: 10px; font-size: calc(13px * var(--fs)); }
+.speech-bar[hidden] { display: none; }
+.speech-bar .where { flex: 1; text-align: left; color: var(--muted); text-decoration: none; }
+.speech-bar .where b { color: var(--text); font-weight: 600; }
 /* Where the developer left off (new items since their last visit) */
 .sep-new { display: flex; align-items: center; gap: 8px; color: var(--link); font-size: calc(12px * var(--fs)); font-weight: 600; margin: 12px 0; }
 .sep-new::before, .sep-new::after { content: ""; flex: 1; height: 2px; background: var(--link); }

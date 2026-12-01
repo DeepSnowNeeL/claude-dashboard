@@ -20,18 +20,18 @@ const [
   { remoteGate, startRemote }, access,
   { default: sessionRoutes }, { default: gitRoutes }, { default: explorerRoutes }, { default: fileRoutes },
   { default: projectRoutes }, { default: accessRoutes }, { default: optionRoutes }, { default: desktopRoutes },
-  { default: reviewRoutes },
-] = await Promise.all([
+  { default: reviewRoutes }, { default: ttsRoutes },
+] =await Promise.all([
   import('./server/router.mjs'), import('./server/engine-client.mjs'), import('./server/network.mjs'), import('./server/caddy.mjs'),
   import('./server/remote.mjs'), import('./access.mjs'),
   import('./server/routes/sessions.mjs'), import('./server/routes/git.mjs'), import('./server/routes/explorer.mjs'), import('./server/routes/files.mjs'),
   import('./server/routes/projects.mjs'), import('./server/routes/access.mjs'), import('./server/routes/options.mjs'), import('./server/routes/desktop.mjs'),
-  import('./server/routes/review.mjs'),
+  import('./server/routes/review.mjs'), import('./server/routes/tts.mjs'),
 ]);
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 
-const router = createRouter(sessionRoutes, gitRoutes, reviewRoutes, explorerRoutes, fileRoutes, projectRoutes, optionRoutes, desktopRoutes);
+const router = createRouter(sessionRoutes, gitRoutes, reviewRoutes, explorerRoutes, fileRoutes, projectRoutes, optionRoutes, desktopRoutes, ttsRoutes);
 const accessRouter = createRouter(accessRoutes);
 
 async function handle(req, res, external = false) {
@@ -61,7 +61,7 @@ async function handle(req, res, external = false) {
   }
 
   // Stopping the page or the engine, opening a terminal, the explorer or VS Code: from the PC only
-  if (remote && (/^\/api\/(stop|engine\/stop|updates|auth\/|explorer|vscode|options|trackers|worktree\/|presence|processes)/.test(p))) return sendJson(res, 403, { error: t('server.errors.pcOnly') });
+  if (remote && (/^\/api\/(stop|engine\/stop|updates|auth\/|explorer|vscode|options|trackers|worktree\/|presence|processes|tts\/install)/.test(p))) return sendJson(res, 403, { error: t('server.errors.pcOnly') });
   // Adding or removing a project folder (any folder of the machine enters the allowed paths): from the PC only, and
   // from approved devices in server mode, which have the rights of the PC
   if ((remote || (external && !SERVER_MODE)) && p === '/api/projects' && req.method !== 'GET') return sendJson(res, 403, { error: t('server.errors.pcOnly') });

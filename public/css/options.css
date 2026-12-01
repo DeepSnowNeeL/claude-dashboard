@@ -143,3 +143,9 @@
 .upstream-pop li { margin: 2px 0; }
 .upstream-pop .m { font-size: calc(11px * var(--fs)); margin-top: 6px; }
 .upstream-act { display: flex; gap: 6px; margin-top: 8px; }
+/* 🔊 Text to speech: same column as the other settings */
+.options-group { display: flex; flex-direction: column; gap: 10px; }
+.options-group .ok { color: var(--green-txt, #16a34a); }
+.options-group .err { color: var(--red, #dc2626); margin-bottom: 4px; }
+.options-group #opt-tts-piper .btn { margin-left: 6px; }
+.options-group > .btn { align-self: flex-start; }

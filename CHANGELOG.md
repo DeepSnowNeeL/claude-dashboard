@@ -4,6 +4,10 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-12-01
 
+- Listen to Claude's answers: a ▶ button next to ⧉ reads an answer aloud, the passage being read is highlighted and
+  a small bar above the input pauses or stops it. Free: the phone's or computer's own voice by default, or Piper, an
+  open source voice installed on the PC from ⚙ Options (it keeps reading with the phone screen locked). Engine, voice
+  and speed are set per device in ⚙ Options → General.
 - An ended session no longer counts as unread: the title bar, the tray icon, the taskbar badge and the session list
   stop showing its new messages.
 

@@ -29,6 +29,7 @@ import { mountHeader } from './components/conversation/header.js';
 import { mountFeed, addEvent } from './components/conversation/feed.js';
 import { mountInput } from './components/conversation/input.js';
 import { mountActivity } from './components/conversation/activity.js';
+import { mountSpeech } from './components/conversation/speech.js';
 import { mountTabs } from './components/conversation/tabs.js';
 import { mountLaunchedCards } from './components/cards/launched.js';
 import { mountTitleBar } from './components/title-bar.js';
@@ -71,6 +72,7 @@ mountHeader(refresh);
 mountFeed($('#center'));
 mountInput($('#center'));
 mountActivity();
+mountSpeech(); // ▶ of the answers: buttons, highlight and reading bar follow the reading in progress
 mountTabs();
 mountLaunchedCards(); // cards of the sessions launched by the displayed one follow the list
 
