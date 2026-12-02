@@ -34,6 +34,7 @@ import { mountDictation } from './components/conversation/dictation.js';
 import { mountTabs } from './components/conversation/tabs.js';
 import { mountLaunchedCards } from './components/cards/launched.js';
 import { mountTitleBar } from './components/title-bar.js';
+import { mountReportButton } from './components/report-button.js';
 
 // Interface language, before anything is drawn: the setting of the PC (options.json), `auto` follows the browser.
 // The same call says whether the dashboard runs in server mode (no desktop actions).
@@ -65,6 +66,7 @@ mountOptions();
 mountUpdateBanner(); // engine or page behind the code on disk (git pull): banner with a Restart button
 mountUpstreamUpdate(); // news on GitHub: discreet line under ⚙ Options, a session merges them in
 const onAchievement = mountAchievements(); // level badge, 🏆 window, toasts
+mountReportButton(); // 📊 activity reports (optional): opens their window, shows the session it asks for
 mountPalette(); // Ctrl+P
 mountSide($('#right'), renderTracker);
 mountHandles();

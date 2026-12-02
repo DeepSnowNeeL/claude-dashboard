@@ -53,7 +53,7 @@ export default {
     group: 'Groupe',
     noGroup: '(aucun groupe)',
     ticketUrl: 'Modèle d\'URL des tickets',
-    ticketUrlHint: '{n} est remplacé par le numéro du ticket (facultatif)',
+    ticketUrlHint: '{n} est remplacé par le numéro du ticket, {key} par sa clé entière, ex. ABC-12 (facultatif)',
     icon: 'Icône',
     emojiSearch: '🔎 chercher (fusée, base, chat…)',
     pasteEmoji: 'Ou colle n\'importe quel emoji ici',

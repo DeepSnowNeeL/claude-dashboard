@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('desktop', {
   openExternal: url => ipcRenderer.invoke('open-external', url),
   // After a native dialog (alert, confirm) on Windows, the page no longer gets the keyboard: the window takes the focus again
   restoreFocus: () => ipcRenderer.invoke('restore-focus'),
+  // Activity report: its own window next to the dashboard; from it, the dashboard window comes back to the front
+  openReport: () => ipcRenderer.invoke('open-report'),
+  focusMain: () => ipcRenderer.invoke('focus-main'),
   // Kept in remote mode (called without a check by the page), but main.cjs then does nothing
   showInExplorer: path => ipcRenderer.invoke('show-in-explorer', path),
   ...(REMOTE ? {} : {

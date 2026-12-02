@@ -11,6 +11,7 @@ import { updateBoard, count, clearBoard, markSeen } from './board.mjs';
 import { sessionAchievements } from './progress.mjs';
 import { onRateLimit } from './plan-achievements.mjs';
 import { onLaunch, recordParallel } from './achievement-counters.mjs';
+import { record } from './journal.mjs';
 
 export { sessions, drivers };
 
@@ -108,6 +109,7 @@ export function newSession(cwd, text, mode = 'all', prePlan, model, parent) {
   const empty = !String(text || '').trim(); // created with one click ("+" of a worktree): it waits for its first message
   const data = { slug, title: t('engine.newSessionTitle'), description: String(text || '').slice(0, 140), project: path.basename(cwd), cwd, mode, ...(prePlan ? { prePlanMode: prePlan } : {}), ...(model ? { modelChoice: model } : {}), ...(parent ? { parent } : {}), status: empty ? 'waiting' : 'working', ...(empty ? { statusSummary: t('engine.status.ready') } : {}), step: 'framing', driven: true };
   sessions.set(slug, { data, receivedAt: new Date().toISOString() });
+  record(slug, 'started'); // activity reports
   const s = createSession({ slug, cwd, mode, prePlan, model, ...callbacks(slug) });
   drivers.set(slug, s);
   s.devTurn = true; // the first turn is not "autonomous"

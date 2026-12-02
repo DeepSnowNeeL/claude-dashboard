@@ -1,5 +1,7 @@
 // driver texts (en).
 export default {
+  // Added to the instructions of a session when the activity reports are on (driver/index.mjs)
+  reportInstruction: "## Activity report\n\nThe developer reads an activity report (day, week, sprint) that gathers all their sessions by ticket. When something notable moved (cause found, step delivered, merge request created or merged, work blocked by something), pass the `highlight` field to `update_board`: **one short sentence** (120 characters at most, without the session name or the ticket number) that says where the subject stands, readable by someone who did not follow the session. Add it to an `update_board` call you already make, not at every turn: only when the state of the subject changed. Also set `ticket` (and `ticketUrl` if you know it) as soon as the session is about a ticket.",
   feed: {
     reviewGuideAsked: '✨ reading guide asked to Claude (Review tab)',
     schemaNotRendered: '⚠ panel diagram "{key}" could not be rendered, sent back to Claude to fix',

@@ -19,5 +19,6 @@ import driver from './driver.js';
 import server from './server.js';
 import achievementsUi from './achievementsUi.js';
 import electron from './electron.js';
+import report from './report.js';
 
-export default { common, tree, conversation, cards, tracker, side, editor, explorer, options, achievements, usage, mcp, mobile, newSession, access, engine, driver, server, electron, achievementsUi };
+export default { common, tree, conversation, cards, tracker, side, editor, explorer, options, achievements, usage, mcp, mobile, newSession, access, engine, driver, server, electron, achievementsUi, report };

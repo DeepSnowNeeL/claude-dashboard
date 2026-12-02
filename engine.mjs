@@ -15,7 +15,8 @@ import * as trackers from './trackers.mjs';
 import { sessions } from './engine/registry.mjs';
 import { sseClients } from './engine/broadcast.mjs';
 import { SESSIONS_DIR } from './engine/board.mjs';
-import { autoArchive } from './engine/archives.mjs';
+import { autoArchive, ARCHIVE_DIR } from './engine/archives.mjs';
+import { startJournal } from './engine/journal.mjs';
 import { loadProgress, writeProgress } from './engine/progress.mjs';
 import { startPlanAchievements } from './engine/plan-achievements.mjs';
 import routes from './engine/routes.mjs';
@@ -62,6 +63,7 @@ loadProgress(); // levels and achievements: a threshold changed in the definitio
 process.on('exit', () => { try { writeProgress(); } catch { /* disk unavailable: we lose at most one second */ } });
 startPlanAchievements();
 startPush(); // phone notifications of the blocked sessions, when the PC is idle
+startJournal(ARCHIVE_DIR); // activity reports (optional): blocked cards watched, empty journal filled from the sessions
 setInterval(() => { for (const r of sseClients) r.write(': ping\n\n'); }, 25000);
 autoArchive();
 setInterval(autoArchive, 3600_000);

@@ -71,7 +71,8 @@ and the design of what is about to be built in visual form, with all the availab
   one, order kept in `orders.json` under `projects:ungrouped`); a ⋯ menu opens the editor: name and color of a group
   (vertical bar over its whole height), group, display name, name color, icon (emoji, otherwise the project's
   `logo.png` or Orca's icon) and **ticket URL template** of a project (`ticketUrl`, e.g.
-  `https://gitlab.example.com/team/app/-/issues/{n}`: `{n}` is replaced by the ticket number, `ticketLink()` of
+  `https://gitlab.example.com/team/app/-/issues/{n}`: `{n}` is replaced by the ticket number, `{key}` by the whole key
+  for tools such as Jira or Linear (`ticketUrlFrom()` of `core/ticket.js`), `ticketLink()` of
   `core/dom.js` builds the header link from it unless the session gives its own) (`~/.claude-dashboard/groups.json`,
   `projects-meta.json`); "Remove from the tree" works for any project: refused while it has open sessions, its ended
   sessions are archived (otherwise it would come back), it comes back if a session opens in it. The sessions of a
@@ -244,6 +245,34 @@ and the design of what is about to be built in visual form, with all the availab
   compiles the CUDA kernels for the card), model large-v3-turbo q5, language of the interface, one transcription at a
   time. ⚙ Options → General, 🎤 Dictation (PC only): microphone (`dash-stt`), state, `POST /api/stt/install` (PC
   only). Hidden under 900 px: the phone keyboard dictates.
+- **Activity reports** (spec `docs/specs/2026-12-02-activity-reports.md`; optional, **off by default**: `reports` of
+  `options.json`, `{ enabled, sprintStart, sprintDays, sprintNumber }`, ⚙ Options → General, PC only; off, nothing is
+  recorded, no button, no instruction): what moved across all the sessions over a day, a week or a sprint, one row
+  per **subject** (the ticket of the session, otherwise the session; a session without ticket launched by another
+  joins its parent), with its ticket link, its merge requests and its sessions. Read only: nothing is ever written to
+  a ticketing tool or a forge, and no duration is shown. **Journal**: `DASH_DIR/journal/<day>.jsonl`, one line per
+  event (`started`, `ended`, `resumed`, `step`, `progress`, `mr`, `highlight`, `blocked`, `unblocked`, `active`,
+  `meta`), each with the title, ticket, project and tracker profile (`tracker: { id, name }`, shown as a tag in the
+  session chip) of the session at that moment (`engine/journal.mjs`):
+  `updateBoard` compares before and after (`snapshot`, `changes`), the first exchange of a day writes `active`, the
+  blocking cards are watched every 20 s; turned on with an empty journal, the sessions present are replayed roughly
+  (`backfill`). **Highlight**: when the option is on, the instructions ask the sessions (`driver.reportInstruction`,
+  appended by `driver/index.mjs`) for a `highlight` field of `update_board`, one short sentence when something
+  notable moved (`boardFields` keeps 200 characters). **Report**: `public/core/report.js` (pure, tested, shared by
+  engine and page): `periodOf` (week from the first day of the computer's locale, sprint from its start, length and
+  first number; no start date = no Sprint choice), `buildReport`, `statusOf` (blocked: a session waits on a card
+  now; done: all its sessions ended or all its merge requests merged; in progress), `figures`. Routes
+  `GET /api/reports?period=&date=` and `GET /api/reports/settings` (engine, from everywhere),
+  `GET /api/reports/mrs?urls=` (page server: state of the merge requests through `server/forge.mjs`, applied by the
+  page after the report). **Window**: `public/report.html` + `report.js` (its own bootstrap), `components/report/`
+  (`view`, `toolbar`: period kind, project group then project filter; `period`: navigation, figures, strip of the days
+  where a click keeps the subjects that moved that day; `subjects`: day and week grouped by project, sprint by
+  status, merge requests and sessions shown only once unfolded in week and sprint; `settings`: sprints),
+  `services/reports.js` (signals of the window, address `#week/2026-12-02`, filter in `dash-report-filter`),
+  `css/report.css`. Opened by 📊 next to ⚙ Options (`components/report-button.js`): a named tab in a browser, a
+  second window in the app (IPC `open-report`, placement in `window.json` under `report`). A session chip posts
+  `{ open: slug }` on the `BroadcastChannel` `dash-report`: the dashboard shows the session (and its window comes
+  forward, IPC `focus-main`), the report stays in place; without a dashboard to answer, one opens on the session.
 - **Skeleton loading**: what loads is shown right away in its animated grey form (`skeleton()` /
   `sessionSkeleton()` of `core/dom.js`: feed, panel, lines, code), never a frozen page. Resuming a session or creating
   one opens its skeleton view at once, title included, while the engine answers.
