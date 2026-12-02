@@ -4,7 +4,8 @@
 .report-footer { margin: 8px 0 2px; font-size: calc(12px * var(--fs)); white-space: nowrap; }
 .report-footer[hidden] { display: none; }
 
-.report-page { min-height: 100vh; }
+/* The page scrolls as a whole: on a phone the dashboard locks the body (one panel at a time, mobile.css), not here */
+body.report-page { min-height: 100vh; overflow: auto; }
 .rp-grow { flex: 1; }
 
 /* Bar at the top */
