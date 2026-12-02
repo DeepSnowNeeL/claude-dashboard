@@ -4,7 +4,7 @@
 // unread; a click opens the first session concerned. Nothing in a browser or on the phone.
 import { effect } from '../core/signals.js';
 import { sessions, current } from '../core/state.js';
-import { esc } from '../core/dom.js';
+import { esc, isWorking } from '../core/dom.js';
 import { t } from '../i18n/index.js';
 
 /** The sessions of each state shown in the bar, in the order of the list. Pure. */
@@ -12,8 +12,8 @@ export function barCounts(list, shown) {
   const open = list.filter(s => s.status !== 'done');
   return {
     blocked: open.filter(s => s.blocked),
-    waiting: open.filter(s => s.status === 'waiting' && !s.blocked),
-    working: open.filter(s => s.busy),
+    waiting: open.filter(s => s.status === 'waiting' && !s.blocked && !isWorking(s)),
+    working: open.filter(isWorking),
     unread: list.filter(s => s.slug !== shown && s.unread),
   };
 }

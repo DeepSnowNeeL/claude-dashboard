@@ -2,7 +2,7 @@
 // browser). An effect redraws it when the sessions, projects, groups, orders, the displayed session or the folds change.
 import { signal, effect } from '../../core/signals.js';
 import { sessions, projects, groups, orders, categories, current, listLoaded, serverMode } from '../../core/state.js';
-import { $, esc, timeAgo, displayName, ticketTag, statusPills } from '../../core/dom.js';
+import { $, esc, timeAgo, displayName, ticketTag, statusPills, isWorking } from '../../core/dom.js';
 import { read, write } from '../../core/storage.js';
 import { pathKey, saveGroups as storeGroups, loadList, addProject, saveProjectMeta, removeProject, saveOrder, projectLogoUrl, categoriesOf } from '../../services/projects.js';
 import { t } from '../../i18n/index.js';
@@ -109,8 +109,8 @@ const parentDir = p => p.replace(/[\\/][^\\/]*$/, '');
 /** Summary of a collapsed node: unseen new items, blocked sessions, sessions waiting for an answer, running ones. */
 function counters(sess) {
   const unread = sess.reduce((n, s) => n + (s.slug !== current() && s.unread || 0), 0);
-  const waiting = sess.filter(s => s.status === 'waiting').length;
-  const working = sess.filter(s => s.busy).length;
+  const waiting = sess.filter(s => s.status === 'waiting' && !isWorking(s)).length;
+  const working = sess.filter(isWorking).length;
   const blocked = sess.filter(s => s.blocked).length;
   return `${unread ? `<span class="count unread" title="${t('tree.counters.unread')}">● ${unread}</span>` : ''}${blocked ? `<span class="count blocked" title="${t('tree.counters.blocked')}">❗ ${blocked}</span>` : ''}${waiting ? `<span class="count waiting" title="${t('tree.counters.waiting')}">⏳ ${waiting}</span>` : ''}${working ? `<span class="count working" title="${t('tree.counters.working')}">⚙ ${working}</span>` : ''}${sess.length ? `<span class="count">${sess.length}</span>` : ''}`;
 }

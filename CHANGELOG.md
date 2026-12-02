@@ -2,6 +2,11 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-02
+
+- A session whose subagents or background shells are still running counts as at work, not waiting, in the
+  app's title bar and in the counters of a collapsed project or worktree.
+
 ## 2026-12-01
 
 - Dictation on the PC: a 🎤 left of Send (or Ctrl+Shift+Space) records your voice and Whisper, installed on the PC
