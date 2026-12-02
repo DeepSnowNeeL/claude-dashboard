@@ -16,8 +16,8 @@ test('barCounts: blocked, waiting, working and unread sessions, in the order of 
   ];
   const slugs = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.map(s => s.slug)]));
   // A blocked session is not counted as waiting too; an ended one only counts for what was not read in it;
-  // a turn ended with subagents or shells still running is at work, not waiting
-  assert.deepEqual(slugs(barCounts(list, null)), { blocked: ['b'], waiting: ['a'], working: ['c', 'g', 'h'], unread: ['a', 'c', 'd'] });
+  // a turn ended with subagents still running is at work, not waiting; a background shell (a dev server) is not work
+  assert.deepEqual(slugs(barCounts(list, null)), { blocked: ['b'], waiting: ['a', 'h'], working: ['c', 'g'], unread: ['a', 'c', 'd'] });
   // The displayed session is being read
   assert.deepEqual(slugs(barCounts(list, 'a')).unread, ['c', 'd']);
   assert.deepEqual(slugs(barCounts([], null)), { blocked: [], waiting: [], working: [], unread: [] });

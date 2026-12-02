@@ -4,7 +4,7 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-12-02
 
-- A session whose subagents or background shells are still running counts as at work, not waiting, in the
+- A session whose subagents are still running counts as at work, not waiting, in the
   app's title bar and in the counters of a collapsed project or worktree.
 
 ## 2026-12-01
