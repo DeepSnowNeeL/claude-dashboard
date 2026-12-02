@@ -49,6 +49,7 @@ export default {
   noProject: 'Outside a project',
   session: {
     open: 'Open this session in the dashboard',
+    tracker: 'Tracker of the session: {name}',
     archived: 'Archived session: it is no longer in the dashboard',
   },
   mr: { open: 'open', draft: 'draft', merged: 'merged', closed: 'closed' },

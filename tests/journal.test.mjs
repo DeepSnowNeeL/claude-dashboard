@@ -29,7 +29,7 @@ test('reports off: nothing is written, the report says so', async () => {
 
 test('reports on: board changes land in the journal of the day and in the report', async () => {
   setReports({ enabled: true });
-  add('n-one', { ticket: 'ABC-12', ticketUrl: 'https://tickets.example.com/ABC-12' });
+  add('n-one', { ticket: 'ABC-12', ticketUrl: 'https://tickets.example.com/ABC-12', driven: true });
   record('n-one', 'started');
   updateBoard('n-one', { step: 'design', highlight: 'Cause found', progress: [{ label: 'Framing', state: 'done' }], mrs: ['https://github.com/a/b/pull/3'] });
   updateBoard('n-one', { status: 'waiting' }); // a turn that ends: nothing to write
@@ -47,11 +47,14 @@ test('reports on: board changes land in the journal of the day and in the report
   assert.equal(s.fact, 'Cause found');
   assert.deepEqual(s.mrs, ['https://github.com/a/b/pull/3']);
   assert.deepEqual(s.sessions.map(x => [x.slug, x.open, x.ended]), [['n-one', true, false], ['n-two', true, true]]);
+  assert.equal(s.sessions[0].tracker.id, 'simple', 'a driven session carries the tracker profile of its folder');
+  assert.equal(s.sessions[1].tracker, null, 'a terminal session follows none');
   assert.deepEqual(s.events.map(e => e.type).sort(), ['ended', 'highlight', 'mr', 'progress', 'started', 'started', 'step']);
   assert.deepEqual(journal(), [`${localDay()}.jsonl`]);
   const lines = fs.readFileSync(path.join(dir, 'journal', journal()[0]), 'utf8').trim().split('\n').map(l => JSON.parse(l));
   assert.equal(lines.filter(l => l.type === 'active').length, 1);
   assert.ok(lines.every(l => l.at && l.slug && l.title), 'each line carries what the session looked like');
+  assert.ok(lines.filter(l => l.slug === 'n-one').every(l => l.tracker?.id === 'simple' && l.tracker.name));
 });
 
 test('backfill: only into an empty journal', async () => {

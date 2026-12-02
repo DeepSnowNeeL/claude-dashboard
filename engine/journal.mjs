@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DASH_DIR } from '../common.mjs';
 import { tree, readGroups, pathKey } from '../projects.mjs';
+import * as trackers from '../trackers.mjs';
 import { sessions, drivers } from './registry.mjs';
 import { cleanReportSettings, periodOf, buildReport, localDay, isDay } from '../public/core/report.js';
 import { branchTicket } from '../public/core/ticket.js';
@@ -44,6 +45,18 @@ async function placeOf(cwd, fallbackName) {
   return value;
 }
 
+/**
+ * Tracker profile a driven session works with (`{ id, name }`: the /tracker preview, otherwise the one of its folder);
+ * null for a terminal session, which follows no profile of the dashboard.
+ */
+function trackerOf(data) {
+  if (!data.driven) return null;
+  try {
+    const p = data.trackerPreview ? trackers.localizeProfile(data.trackerPreview) : trackers.profileOf(data.cwd).profile;
+    return p?.id ? { id: String(p.id), name: String(p.name || p.id) } : null;
+  } catch { return null; }
+}
+
 // Lines are written one after the other, in the order they were recorded (the project lookup is asynchronous)
 let queue = Promise.resolve();
 function write(data, type, more, at) {
@@ -52,6 +65,8 @@ function write(data, type, more, at) {
     ...(data.ticket ? { ticket: String(data.ticket) } : {}), ...(data.ticketUrl ? { ticketUrl: data.ticketUrl } : {}),
     ...(data.parent ? { parent: data.parent } : {}), ...(data.cwd ? { cwd: data.cwd } : {}),
   };
+  const tracker = trackerOf(data);
+  if (tracker) line.tracker = tracker;
   queue = queue.then(async () => {
     const place = await placeOf(data.cwd, data.project);
     if (place.project) line.project = place.project;
@@ -181,7 +196,7 @@ export async function report(kind, date) {
   for (const [slug, { data }] of sessions) {
     const { title, ticket, ticketUrl, description, status, parent, mrs, cwd, project } = data;
     const place = await placeOf(cwd, project);
-    live[slug] = { title, ticket: ticket || place.ticket, ticketUrl, description, status, parent, mrs, project: place.project, blocked: drivers.get(slug)?.blocked?.() || null };
+    live[slug] = { title, ticket: ticket || place.ticket, ticketUrl, description, status, parent, mrs, project: place.project, tracker: trackerOf(data), blocked: drivers.get(slug)?.blocked?.() || null };
   }
   const cwds = [...new Set([...sessions.values()].map(v => v.data.cwd).filter(Boolean))];
   const projects = await tree(cwds).catch(() => []);

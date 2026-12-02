@@ -49,6 +49,7 @@ export default {
   noProject: 'Hors projet',
   session: {
     open: 'Ouvrir cette session dans le dashboard',
+    tracker: 'Suivi de la session : {name}',
     archived: "Session archivée : elle n'est plus dans le dashboard",
   },
   mr: { open: 'ouverte', draft: 'brouillon', merged: 'fusionnée', closed: 'fermée' },

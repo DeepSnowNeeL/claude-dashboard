@@ -252,7 +252,8 @@ and the design of what is about to be built in visual form, with all the availab
   joins its parent), with its ticket link, its merge requests and its sessions. Read only: nothing is ever written to
   a ticketing tool or a forge, and no duration is shown. **Journal**: `DASH_DIR/journal/<day>.jsonl`, one line per
   event (`started`, `ended`, `resumed`, `step`, `progress`, `mr`, `highlight`, `blocked`, `unblocked`, `active`,
-  `meta`), each with the title, ticket and project of the session at that moment (`engine/journal.mjs`):
+  `meta`), each with the title, ticket, project and tracker profile (`tracker: { id, name }`, shown as a tag in the
+  session chip) of the session at that moment (`engine/journal.mjs`):
   `updateBoard` compares before and after (`snapshot`, `changes`), the first exchange of a day writes `active`, the
   blocking cards are watched every 20 s; turned on with an empty journal, the sessions present are replayed roughly
   (`backfill`). **Highlight**: when the option is on, the instructions ask the sessions (`driver.reportInstruction`,

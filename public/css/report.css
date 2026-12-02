@@ -81,6 +81,10 @@ span.rp-ticket { color: var(--text); border-color: var(--line); }
 .rp-chip.session::before { content: "💬"; font-size: calc(11px * var(--fs)); }
 .rp-chip.session:hover { border-color: #a78bfa; }
 .rp-chip.session.gone { opacity: .5; cursor: default; border-style: dashed; }
+/* Tracker profile of the session: the built-in ones have their colour, any other one the neutral tag */
+.rp-tracker { font-style: normal; font-size: calc(10px * var(--fs)); line-height: 1.5; padding: 0 6px; border-radius: 999px; background: var(--line-light); color: var(--muted); white-space: nowrap; }
+.rp-tracker[data-tracker="dev"] { background: var(--blue-pill); color: var(--blue-txt); }
+.rp-tracker[data-tracker="simple"] { background: var(--green-bg); color: var(--green); }
 .rp-chip.mr.merged { border-color: #a78bfa; }
 .rp-chip.mr.open { border-color: var(--green); }
 .rp-chip.mr.closed { opacity: .6; }

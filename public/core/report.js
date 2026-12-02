@@ -80,7 +80,7 @@ const ticketSubject = (ticket, projectId) => (/[a-z]/i.test(ticket) ? `t:${ticke
  * @param {{kind, from, to}} o.period
  * @param {object[]} o.lines journal lines of the period, oldest first, each with its `day`
  * @param {Record<string, object>} [o.live] sessions as they are now, by slug: `{ title, ticket, ticketUrl, description,
- *   status, blocked, parent, mrs, project: { id, name } }`
+ *   status, blocked, parent, mrs, project: { id, name }, tracker: { id, name } }`
  * @param {string} o.today
  * @param {number[]} [o.weekend] days of the week off (0 = Sunday)
  * @param {object[]} [o.projects] projects of the tree: `{ id, name, color, icon, ticketUrl }`
@@ -94,7 +94,7 @@ export function buildReport({ period, lines = [], live = {}, today, weekend = [6
   const sessions = new Map();
   for (const l of inPeriod) {
     const s = sessions.get(l.slug) || { slug: l.slug, lines: [], ended: false, first: l.at };
-    for (const k of ['title', 'ticket', 'ticketUrl', 'parent', 'project']) if (l[k]) s[k] = l[k];
+    for (const k of ['title', 'ticket', 'ticketUrl', 'parent', 'project', 'tracker']) if (l[k]) s[k] = l[k];
     if (l.type === 'ended') { s.ended = true; s.endedOn = l.day; } else if (COUNTS(l)) s.ended = false;
     s.lines.push(l);
     sessions.set(l.slug, s);
@@ -103,7 +103,7 @@ export function buildReport({ period, lines = [], live = {}, today, weekend = [6
     const now = live[s.slug];
     s.open = !!now; // still in the dashboard: its chip leads to it
     if (!now) continue;
-    for (const k of ['title', 'ticket', 'ticketUrl', 'parent']) if (now[k]) s[k] = now[k];
+    for (const k of ['title', 'ticket', 'ticketUrl', 'parent', 'tracker']) if (now[k]) s[k] = now[k];
     if (now.project && !s.project) s.project = now.project;
     s.description = now.description || '';
     if (current) {
@@ -146,10 +146,10 @@ export function buildReport({ period, lines = [], live = {}, today, weekend = [6
       ticketUrl: ticket ? list.find(s => s.ticketUrl)?.ticketUrl || ticketUrlFrom(known?.ticketUrl, ticket) : null,
       title: list[0].title || list[0].slug, description: list[0].description || '',
       project, group: group ? { id: group.id, name: group.name, color: group.color || null } : null,
-      sessions: list.map(s => ({ slug: s.slug, title: s.title || s.slug, open: s.open, ended: s.ended })),
+      sessions: list.map(s => ({ slug: s.slug, title: s.title || s.slug, open: s.open, ended: s.ended, tracker: s.tracker || null })),
       mrs,
       days: [...new Set(all.filter(COUNTS).map(l => l.day))].sort(),
-      events: all.filter(l => SHOWN.has(l.type)).map(({ title, ticket: _t, ticketUrl: _u, parent: _p, project: _pr, cwd: _c, ...ev }) => ({ ...ev, session: title || ev.slug })),
+      events: all.filter(l => SHOWN.has(l.type)).map(({ title, ticket: _t, ticketUrl: _u, parent: _p, project: _pr, cwd: _c, tracker: _tr, ...ev }) => ({ ...ev, session: title || ev.slug })),
       fact: all.filter(l => l.type === 'highlight' && l.text).at(-1)?.text || null,
       sessionsEnded, endedOn: sessionsEnded ? list.map(s => s.endedOn).filter(Boolean).sort().at(-1) || null : null,
       blocked: blocked ? { kind: blocked.blocked, slug: blocked.slug, since: since?.type === 'blocked' ? since.at : null } : null,

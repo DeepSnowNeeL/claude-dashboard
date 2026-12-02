@@ -23,9 +23,11 @@ function mrChip(url) {
   return `<a class="rp-chip mr ${state?.state || ''} ${state?.ci === 'failed' ? 'fail' : ''}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(state?.title || url)}">⑂ ${esc(mrLabel(ref))}${esc(text)} ↗</a>`;
 }
 
+/** Tracker profile the session worked with (Dev tracker, Simple tracker, one of yours…), as a small tag in its chip. */
+const trackerTag = s => (s.tracker ? `<i class="rp-tracker" data-tracker="${esc(s.tracker.id)}" title="${esc(t('report.session.tracker', { name: s.tracker.name }))}">${esc(s.tracker.name)}</i>` : '');
 const sessionChip = s => (s.open
-  ? `<a class="rp-chip session" href="/#${esc(s.slug)}" data-slug="${esc(s.slug)}" title="${t('report.session.open')}">${esc(s.title)}</a>`
-  : `<span class="rp-chip session gone" title="${t('report.session.archived')}">${esc(s.title)}</span>`);
+  ? `<a class="rp-chip session" href="/#${esc(s.slug)}" data-slug="${esc(s.slug)}" title="${t('report.session.open')}">${esc(s.title)}${trackerTag(s)}</a>`
+  : `<span class="rp-chip session gone" title="${t('report.session.archived')}">${esc(s.title)}${trackerTag(s)}</span>`);
 
 /** A fact of the journal in words (HTML). */
 function eventText(ev) {

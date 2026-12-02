@@ -54,7 +54,7 @@ const line = (day, time, slug, type, more = {}) => ({ day, at: `${day}T${time}:0
 test('buildReport: sessions gathered by ticket, a launched session joins its parent, days worked', () => {
   const lines = [
     line('2026-11-30', '14:10', 'a', 'started', { ticket: 'PROJ-41' }),
-    line('2026-12-01', '09:12', 'a', 'highlight', { ticket: 'PROJ-41', text: 'Cause found' }),
+    line('2026-12-01', '09:12', 'a', 'highlight', { ticket: 'PROJ-41', text: 'Cause found', tracker: { id: 'dev', name: 'Dev tracker' } }),
     line('2026-12-01', '11:40', 'a', 'mr', { ticket: 'PROJ-41', url: 'https://git.example.com/g/p/-/merge_requests/212' }),
     line('2026-12-01', '14:00', 'b', 'started', { ticket: 'proj-41', project: { id: 'd:/other', name: 'other' } }),
     line('2026-12-01', '15:00', 'a', 'ended', { ticket: 'PROJ-41' }),
@@ -73,6 +73,7 @@ test('buildReport: sessions gathered by ticket, a launched session joins its par
   assert.deepEqual(r.subjects.map(s => s.key), ['t:PROJ-41', 's:c', 't:d:/agent:2680', 't:d:/other:2680']);
   const [ticket, plain] = r.subjects;
   assert.deepEqual(ticket.sessions.map(s => s.slug), ['a', 'b']);
+  assert.deepEqual(ticket.sessions.map(s => s.tracker), [{ id: 'dev', name: 'Dev tracker' }, null]);
   assert.equal(ticket.fact, 'Cause found');
   assert.deepEqual(ticket.days, ['2026-11-30', '2026-12-01']);
   assert.deepEqual(ticket.mrs, ['https://git.example.com/g/p/-/merge_requests/212']);

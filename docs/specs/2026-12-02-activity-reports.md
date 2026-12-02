@@ -41,7 +41,7 @@ archiving, `/clear` and a removed worktree:
 ```json
 {"at":"2026-12-01T09:05:00.000Z","slug":"n-abc","type":"step","from":"design","to":"execution",
  "title":"agent-hardening","ticket":"PROJ-41","ticketUrl":"https://…","cwd":"D:\\projects\\agent",
- "project":{"id":"d:/projects/agent","name":"agent"}}
+ "project":{"id":"d:/projects/agent","name":"agent"},"tracker":{"id":"dev","name":"Dev tracker"}}
 ```
 
 | type | when | data |
@@ -62,6 +62,10 @@ the main worktree stays on one branch for weeks while its sessions deal with any
 
 When the option is turned on with an empty journal, the sessions present (archived ones included) are replayed
 roughly: `started` at their creation, their merge requests and `ended` at their dates (`backfill`).
+
+A line of a session driven by the page also carries its tracker profile (`tracker`: id and name; the `/tracker`
+preview, otherwise the profile of its folder). The report shows it as a small tag in the session chip: which kind of
+session it was (Dev tracker, Simple tracker, a profile of yours).
 
 ## Report
 
