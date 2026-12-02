@@ -38,7 +38,8 @@ const insideOf = (roots, file) => { const c = norm(file); return roots.some(r =>
 export const ARCHIVE_DIR = path.join(SESSIONS_DIR, 'archive');
 
 export const OPTIONS_FILE = path.join(DASH_DIR, 'options.json');
-const DEFAULT_OPTIONS = { archiveAfterDays: 1, autoCompact: 'default', language: 'auto' }; // 0: never archive automatically
+// archiveAfterDays 0: never archive automatically; reports: activity reports, off by default (public/core/report.js)
+const DEFAULT_OPTIONS = { archiveAfterDays: 1, autoCompact: 'default', language: 'auto' };
 export function readOptions() {
   try { return { ...DEFAULT_OPTIONS, ...JSON.parse(fs.readFileSync(OPTIONS_FILE, 'utf8')) }; } catch { return { ...DEFAULT_OPTIONS }; }
 }

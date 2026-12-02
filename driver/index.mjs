@@ -15,6 +15,7 @@ import { attachAgents } from './agents.mjs';
 import { attachWorkflows } from './workflows.mjs';
 import { attachMcpTools, DASHBOARD_TOOLS } from './mcp-tools.mjs';
 import { MODES, modeKey } from './modes.mjs';
+import { cleanReportSettings } from '../public/core/report.js';
 
 export { FILES_DIR, attachmentUrl, extractAttachments } from './attachments.mjs';
 export { feedFromHistory, agentFeedFromHistory, historyAgents, recentFolders } from './history.mjs';
@@ -28,6 +29,16 @@ const INERT_ACHIEVEMENTS = { record() {}, add() {}, xp() {}, stat: () => 0, set(
 function instructions() {
   const file = lang => path.join(HERE, `instructions.${lang}.md`);
   try { return fs.readFileSync(file(language()), 'utf8'); } catch { return fs.readFileSync(file('fr'), 'utf8'); }
+}
+
+/**
+ * Activity reports (⚙ Options, off by default): when on, the session is asked for a short `highlight` when something
+ * notable moved. Read at the start of each query; nothing is added otherwise.
+ */
+function reportInstructions() {
+  let o = {};
+  try { o = JSON.parse(fs.readFileSync(path.join(DASH_DIR, 'options.json'), 'utf8')); } catch { /* defaults */ }
+  return cleanReportSettings(o.reports).enabled ? `\n\n${t('driver.reportInstruction')}` : '';
 }
 
 /**
@@ -108,7 +119,7 @@ export function createSession({ slug, cwd, mode = 'all', prePlan, model, updateB
       allowedTools: DASHBOARD_TOOLS,
       includePartialMessages: true,
       // Common instructions + those of the folder's tracker profile (blocks, steps, method), read at startup
-      systemPrompt: { type: 'preset', preset: 'claude_code', append: `${instructions()}\n\n${trackers.instructionsOf(trackers.profileOf(cwd).profile)}` },
+      systemPrompt: { type: 'preset', preset: 'claude_code', append: `${instructions()}\n\n${trackers.instructionsOf(trackers.profileOf(cwd).profile)}${reportInstructions()}` },
       // Dashboard plugin (skill /tracker): only in the sessions of the page
       plugins: [{ type: 'local', path: path.join(HERE, 'plugin') }],
       mcpServers: { dashboard },

@@ -14,9 +14,13 @@ export const ENGINE_KEYS = new Set(['slug', 'cwd', 'project', 'mode', 'prePlanMo
 /** http(s) URL, or null: a link of the panel never gets another scheme (javascript:, file:…). */
 const httpUrl = v => (typeof v === 'string' && /^https?:\/\/\S+$/i.test(v.trim()) ? v.trim() : null);
 
+/** Longest highlight kept (one sentence of the activity report). */
+export const HIGHLIGHT_MAX = 200;
+
 /**
  * Fields of update_board that may be merged: without the engine's keys, `ticketUrl` only as an http(s) URL (or null to
- * clear it), `mrs` only as merge request / pull request URLs (Review tab). Returns `{ fields, ignored }` (`ignored`: the keys left out, told to Claude).
+ * clear it), `mrs` only as merge request / pull request URLs (Review tab), `highlight` (activity reports) only as a
+ * short text. Returns `{ fields, ignored }` (`ignored`: the keys left out, told to Claude).
  */
 export function boardFields(input) {
   const fields = {}, ignored = [];
@@ -27,6 +31,11 @@ export function boardFields(input) {
     if (k === 'mrs' && v !== null) {
       const urls = cleanMrUrls(v);
       if (urls.length) fields.mrs = urls; else ignored.push(k);
+      continue;
+    }
+    if (k === 'highlight' && v !== null) {
+      const text = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, HIGHLIGHT_MAX) : '';
+      if (text) fields.highlight = text; else ignored.push(k);
       continue;
     }
     fields[k] = k === 'ticketUrl' && v !== null ? httpUrl(v) : v;

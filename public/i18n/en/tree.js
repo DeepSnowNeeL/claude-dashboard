@@ -53,7 +53,7 @@ export default {
     group: 'Group',
     noGroup: '(no group)',
     ticketUrl: 'Ticket URL template',
-    ticketUrlHint: '{n} is replaced by the ticket number (optional)',
+    ticketUrlHint: '{n} is replaced by the ticket number, {key} by its whole key, e.g. ABC-12 (optional)',
     icon: 'Icon',
     emojiSearch: '🔎 search (rocket, database, cat…)',
     pasteEmoji: 'Or paste any emoji here',

@@ -6,6 +6,7 @@ import { $, esc, timeAgo, displayName, ticketTag, statusPills } from '../../core
 import { read, write } from '../../core/storage.js';
 import { pathKey, saveGroups as storeGroups, loadList, addProject, saveProjectMeta, removeProject, saveOrder, projectLogoUrl, categoriesOf } from '../../services/projects.js';
 import { t } from '../../i18n/index.js';
+import { branchTicket } from '../../core/ticket.js';
 import { ask } from './modal.js';
 import { edit } from './edit.js';
 import { mountTreeMenu } from './menu.js';
@@ -99,7 +100,6 @@ function sessionRow(s, worktree, { nest = '', kids = 0 } = {}) {
 }
 
 /** Ticket read in a branch name: `PROJ-31` in feat/PROJ-31-login, or the leading number of 2680-export. */
-const branchTicket = b => String(b || '').match(/\b[A-Z][A-Z0-9]+-\d+\b/)?.[0] || String(b || '').match(/(?:^|\/)(\d{3,})(?=[-_]|$)/)?.[1] || '';
 const RECENT_DAYS = 7;
 /** A worktree stays in view when it is the main one or has a session still open, or ended less than a week ago. */
 const inView = (w, sess) => w.main || sess.some(s => s.status !== 'done' || Date.now() - Date.parse(s.updatedAt) < RECENT_DAYS * 86_400_000);

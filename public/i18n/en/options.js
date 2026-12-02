@@ -121,6 +121,15 @@ export default {
     off: 'no',
     help: 'When the public repository has new commits this folder does not have yet (clone or fork), a discreet line under ⚙ Options offers a Claude session that brings them in. Turn it off for a copy that does not follow GitHub.',
   },
+  reports: {
+    title: 'Activity reports',
+    label: 'Activity reports',
+    on: 'on',
+    off: 'off',
+    help: 'A report of what moved over the day, the week or the sprint, across all the sessions, grouped by ticket (📊 button at the bottom of the list). On, the dashboard keeps a journal of what moves forward and asks the sessions for one sentence when something notable moved (a few tokens). Off, nothing is recorded.',
+    savedOn: 'Reports turned on: the next sessions contribute to them',
+    savedOff: 'Reports turned off',
+  },
   savedNextStart: 'Setting saved: applied at the next start of each session',
   saved: 'Setting saved',
   access: {
