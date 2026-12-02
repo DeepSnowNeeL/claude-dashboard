@@ -6,6 +6,9 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 - Many subagents at once no longer hide the conversation: on the phone their tabs fit on one row you scroll
   sideways (name and state only), on the PC they take at most three rows, then scroll.
+- Send (or Queue during a turn) always sits in the same place, at the bottom right of the input: the subagent and
+  shell tabs now show above the input, so one that appears no longer moves it, Stop never takes its spot when a turn
+  starts, and the send buttons stay grouped on one line instead of scattering.
 - A session whose subagents are still running counts as at work, not waiting, in the
   app's title bar and in the counters of a collapsed project or worktree.
 
