@@ -70,7 +70,7 @@ const COMPOSITE_FIELDS = ['text', 'date', 'image', 'link', 'file'];
 // Fields that update_board carries for every session (header, list, decision cards) or that the engine manages alone
 const RESERVED_KEYS = new Set(['decisions', 'title', 'ticket', 'ticketUrl', 'mrs', 'reviews', 'workDirs', 'workDir', 'description', 'project', 'step', 'status',
   'statusSummary', 'slug', 'cwd', 'sessionId', 'mode', 'stats', 'updatedAt', 'titlePinned', 'autoTitle', 'endedAt',
-  'archivedAt', 'trackerPreview', 'driven', 'model', 'paused', 'stopped', 'busy', 'activity', 'seen', 'reportedSchemas', 'tracker',
+  'archivedAt', 'trackerPreview', 'trackerChoice', 'driven', 'model', 'paused', 'stopped', 'busy', 'activity', 'seen', 'reportedSchemas', 'tracker',
   '__proto__', 'constructor', 'prototype']);
 /** Keys of steps, blocks, composite types and their fields: they end up in the page's HTML attributes. */
 const KEY = /^[\w-]{1,60}$/;
@@ -124,6 +124,97 @@ export function profileOf(dir) {
 /** The three possible files for a folder, existing or not (list_trackers tool). */
 export const filesOf = dir => ({ installRepo: installRepoFile(dir), repo: repoFile(dir), default: DEFAULT_FILE });
 
+// --- Profile of a session, profiles to choose from, icons --------------------------------------------------------
+
+const ICONS_FILE = path.join(ROOT, 'tracker-icons.json');
+export const FALLBACK_ICON = '📋';
+/** Icons chosen on this installation (⚙ Options → Tracker), per profile id. */
+export const readIcons = () => { const j = readJson(ICONS_FILE); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; };
+const validIcon = v => typeof v === 'string' && v.trim().length > 0 && v.length <= 16;
+/** Icon of a profile: the installation's override, otherwise the profile's own, otherwise 📋. */
+export function iconOf(profile, icons = readIcons()) {
+  const own = validIcon(profile?.icon) ? profile.icon : FALLBACK_ICON;
+  return (profile?.id && validIcon(icons[profile.id])) ? icons[profile.id] : own;
+}
+/** Sets (or, empty, removes) the installation's icon of a profile. */
+export function writeIcon(id, icon) {
+  if (!/^[a-z0-9-]{1,40}$/.test(String(id || ''))) throw new Error(L('profil inconnu', 'unknown profile'));
+  if (icon && !validIcon(icon)) throw new Error(L('icône : un emoji', 'icon: one emoji'));
+  const icons = readIcons();
+  if (icon) icons[id] = icon.trim(); else delete icons[id];
+  fs.mkdirSync(ROOT, { recursive: true });
+  fs.writeFileSync(ICONS_FILE, JSON.stringify(icons, null, 2));
+}
+
+/** Full profile held by a tracker file (a reference to a built-in one gives null: it is offered as built-in). */
+function fullProfileIn(f) {
+  const j = f && readJson(f);
+  return j && typeof j.profile !== 'string' && !profileError(j) ? j : null;
+}
+const repoNameOf = f => path.basename(f, '.json');
+/**
+ * Profiles a session can be given (New session page, header, list_trackers): the built-in ones, then the full
+ * profiles known to the installation (default, choices per repo, the repo of `dir`), deduplicated by id. Raw profiles
+ * (texts possibly `{ fr, en }`), with where each one comes from.
+ */
+function rawAvailable(dir) {
+  const found = rawBuiltIns().map(p => ({ raw: p, origin: 'built-in' }));
+  const add = (raw, origin, where) => { if (raw && !found.some(x => x.raw.id === raw.id)) found.push({ raw, origin, ...(where ? { where } : {}) }); };
+  if (dir) add(fullProfileIn(installRepoFile(dir)), 'install-repo', path.basename(gitInfo(dir).main));
+  add(fullProfileIn(DEFAULT_FILE), 'installation');
+  for (const f of (fs.existsSync(REPOS_DIR) ? fs.readdirSync(REPOS_DIR) : []).filter(f => f.endsWith('.json'))) {
+    add(fullProfileIn(path.join(REPOS_DIR, f)), 'install-repo', repoNameOf(f));
+  }
+  if (dir) { const f = repoFile(dir); add(fullProfileIn(f), 'repo', path.basename(gitInfo(dir).root || dir)); }
+  return found;
+}
+/** `availableProfiles(dir)`: `[{ id, name, description, icon, origin, where? }]`, in the current language. */
+export function availableProfiles(dir) {
+  const icons = readIcons();
+  return rawAvailable(dir).map(({ raw, origin, where }) => {
+    const p = localizeProfile(raw);
+    return { id: p.id, name: p.name, description: p.description || '', icon: iconOf(p, icons), ownIcon: validIcon(p.icon) ? p.icon : FALLBACK_ICON, origin, ...(where ? { where } : {}) };
+  });
+}
+/**
+ * What a session keeps when given the profile `id` (`trackerChoice` of its JSON): a reference `{ profile: id }` for a
+ * built-in profile (follows the updates of the app), a copy of a full one (no longer moves if its file changes).
+ * Unknown id: an error.
+ */
+export function choiceFor(id, dir) {
+  const hit = rawAvailable(dir).find(x => x.raw.id === id);
+  if (!hit) throw new Error(L(`profil de suivi inconnu : ${id}`, `unknown tracker profile: ${id}`));
+  return hit.origin === 'built-in' ? { profile: id } : structuredClone(hit.raw);
+}
+/** Profile held by a `trackerChoice` (reference or full profile), raw; null if missing or invalid. */
+function profileOfChoice(c) {
+  if (!c || typeof c !== 'object') return null;
+  const p = typeof c.profile === 'string' ? rawBuiltIn(c.profile) : c;
+  return p && !profileError(p) ? p : null;
+}
+
+/**
+ * The only resolution of a session's tracker profile (driver instructions, panel, header steps, archiving,
+ * list_trackers): the /tracker preview, then the session's own choice, then the profile of its folder.
+ * `{ profile, source: preview | session | <sources of profileOf>, file?, icon }`, resolved to the current language.
+ */
+export function trackerOfSession(data) {
+  const preview = profileOfChoice(data?.trackerPreview);
+  const chosen = !preview && profileOfChoice(data?.trackerChoice);
+  const r = preview ? { profile: localizeProfile(preview), source: 'preview' }
+    : chosen ? { profile: localizeProfile(chosen), source: 'session' }
+      : profileOf(data?.cwd);
+  return { ...r, icon: iconOf(r.profile) };
+}
+/** Session whose profile is not its folder's (the tree shows its icon): `{ icon, name }`, otherwise null. */
+export function sessionTrackerMark(data) {
+  if (!data?.trackerPreview && !data?.trackerChoice) return null;
+  const own = trackerOfSession(data);
+  return own.profile.id === profileOf(data.cwd).profile.id ? null : { icon: own.icon, name: own.profile.name };
+}
+/** Same repo (same main worktree): a launched session inherits its parent's choice. */
+export const sameRepo = (a, b) => !!a && !!b && pathKey(gitInfo(a).main) === pathKey(gitInfo(b).main);
+
 // --- Validation ------------------------------------------------------------------------------------------------
 
 /** Error readable by Claude (set_tracker tool) or the page (import), or null if the profile is fine. */
@@ -131,6 +222,7 @@ export function profileError(p) {
   if (!p || typeof p !== 'object') return L('le profil doit être un objet JSON', 'the profile must be a JSON object');
   if (!/^[a-z0-9-]{1,40}$/.test(String(p.id || ''))) return L('`id` : lettres minuscules, chiffres et tirets (40 au plus)', '`id`: lowercase letters, digits and hyphens (40 at most)');
   if (!hasText(p.name)) return L('`name` manquant', '`name` missing');
+  if (p.icon !== undefined && !validIcon(p.icon)) return L('`icon` : un emoji', '`icon`: one emoji');
   if (p.steps && (!Array.isArray(p.steps) || p.steps.some(e => !e?.key || !hasText(e?.label)))) return L('`steps` : `[{ key, label }]`', '`steps`: `[{ key, label }]`');
   if (p.steps?.some(e => !KEY.test(String(e.key)))) return L('`steps` : `key` en lettres, chiffres, `_` ou `-`', '`steps`: `key` made of letters, digits, `_` or `-`');
   const types = p.types || {};
@@ -186,7 +278,7 @@ function choiceOf(f) {
   if (!j) return null;
   const p = typeof j.profile === 'string' ? rawBuiltIn(j.profile) : j;
   if (!p || profileError(p)) return null;
-  return { id: p.id, name: localize(p.name), custom: typeof j.profile !== 'string' };
+  return { id: p.id, name: localize(p.name), icon: iconOf(p), custom: typeof j.profile !== 'string' };
 }
 /**
  * ⚙ Options → Tracker: built-in profiles, installation default and, per project folder (`dirs`), your choice for its
@@ -194,9 +286,11 @@ function choiceOf(f) {
  */
 export function trackerSettings(dirs = []) {
   return {
-    profiles: builtInProfiles().map(p => ({ id: p.id, name: p.name, description: p.description || '' })),
-    default: choiceOf(DEFAULT_FILE) || { id: DEFAULT_PROFILE, name: localize(rawBuiltIn(DEFAULT_PROFILE).name), custom: false },
-    projects: Object.fromEntries(dirs.map(d => [d, { choice: choiceOf(installRepoFile(d)), repo: choiceOf(repoFile(d)), applied: profileOf(d).profile.name }])),
+    profiles: builtInProfiles().map(p => ({ id: p.id, name: p.name, description: p.description || '', icon: iconOf(p) })),
+    // Every profile known to the installation, with its icon (table "Profiles and icons")
+    available: (dirs.length ? dirs : [null]).flatMap(d => availableProfiles(d)).filter((p, i, all) => all.findIndex(x => x.id === p.id) === i),
+    default: choiceOf(DEFAULT_FILE) || { id: DEFAULT_PROFILE, name: localize(rawBuiltIn(DEFAULT_PROFILE).name), icon: iconOf(rawBuiltIn(DEFAULT_PROFILE)), custom: false },
+    projects: Object.fromEntries(dirs.map(d => { const a = profileOf(d).profile; return [d, { choice: choiceOf(installRepoFile(d)), repo: choiceOf(repoFile(d)), applied: a.name, appliedIcon: iconOf(a) }]; })),
   };
 }
 

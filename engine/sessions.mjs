@@ -11,6 +11,7 @@ import { updateBoard, count, clearBoard, markSeen } from './board.mjs';
 import { sessionAchievements } from './progress.mjs';
 import { onRateLimit } from './plan-achievements.mjs';
 import { onLaunch, recordParallel } from './achievement-counters.mjs';
+import * as trackers from '../trackers.mjs';
 
 export { sessions, drivers };
 
@@ -27,7 +28,17 @@ const callbacks = slug => ({
   // Levels and achievements: records, XP and the session's own counters (data.stats.achievements)
   achievements: { ...sessionAchievements(slug), plan: onRateLimit, parallel: recordParallel },
   // Tools launch_session, list_sessions, message_session: a session acts on the others
-  launch: async ({ cwd, text, mode, prePlan }) => { const created = newSession(cwd, text, mode, prePlan, undefined, slug); onLaunch(slug); return created; },
+  // Tracker: the one asked for, otherwise the parent's own choice when both are in the same repo
+  launch: async ({ cwd, text, mode, prePlan, trackerChoice }) => {
+    const mine = sessions.get(slug)?.data;
+    const inherited = !trackerChoice && mine?.trackerChoice && trackers.sameRepo(mine.cwd, cwd) ? mine.trackerChoice : undefined;
+    const created = newSession(cwd, text, mode, prePlan, undefined, slug, trackerChoice || inherited);
+    onLaunch(slug);
+    return created;
+  },
+  // set_tracker, scope "session": this session's own profile (null: back to its folder's)
+  chooseTracker: choice => chooseTracker(slug, choice),
+  currentTracker: () => trackers.trackerOfSession(sessions.get(slug)?.data),
   // Displayed title (the one set by the developer if they renamed it), project, worktree and group as in the tree
   list: async () => {
     const list = [...sessions].map(([s, v]) => summarize(s, v));
@@ -103,18 +114,49 @@ export async function reloadSession(slug) {
  * (launch_session), kept in its JSON (card in the parent's feed, place in the tree); its first message then goes in the
  * envelope of the messages between sessions, so the page shows who wrote it.
  */
-export function newSession(cwd, text, mode = 'all', prePlan, model, parent) {
+export function newSession(cwd, text, mode = 'all', prePlan, model, parent, trackerChoice) {
   const slug = `n-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`;
   const empty = !String(text || '').trim(); // created with one click ("+" of a worktree): it waits for its first message
-  const data = { slug, title: t('engine.newSessionTitle'), description: String(text || '').slice(0, 140), project: path.basename(cwd), cwd, mode, ...(prePlan ? { prePlanMode: prePlan } : {}), ...(model ? { modelChoice: model } : {}), ...(parent ? { parent } : {}), status: empty ? 'waiting' : 'working', ...(empty ? { statusSummary: t('engine.status.ready') } : {}), step: 'framing', driven: true };
+  const data = { slug, title: t('engine.newSessionTitle'), description: String(text || '').slice(0, 140), project: path.basename(cwd), cwd, mode, ...(prePlan ? { prePlanMode: prePlan } : {}), ...(model ? { modelChoice: model } : {}), ...(parent ? { parent } : {}), ...(trackerChoice ? { trackerChoice } : {}), status: empty ? 'waiting' : 'working', ...(empty ? { statusSummary: t('engine.status.ready') } : {}), step: 'framing', driven: true };
   sessions.set(slug, { data, receivedAt: new Date().toISOString() });
-  const s = createSession({ slug, cwd, mode, prePlan, model, ...callbacks(slug) });
+  const s = createSession({ slug, cwd, mode, prePlan, model, trackerChoice, ...callbacks(slug) });
   drivers.set(slug, s);
   s.devTurn = true; // the first turn is not "autonomous"
   if (!empty) s.send(parent ? sessionMessage(parent, String(text)) : String(text));
   else updateBoard(slug, {}); // writes its JSON right away (otherwise nothing on disk before the first message)
   broadcast('*'); // the list and the tree of the pages (new worktree included)
   return slug;
+}
+
+// Sessions whose tracker changed while they were working: reloaded as soon as their turn, agents and shells are over
+const pendingReloads = new Set();
+let reloadTimer = null;
+function reloadWhenIdle(slug) {
+  pendingReloads.add(slug);
+  if (reloadTimer) return;
+  reloadTimer = setInterval(() => {
+    for (const x of [...pendingReloads]) {
+      const p = drivers.get(x);
+      if (!p) { pendingReloads.delete(x); continue; } // paused or ended meanwhile: the instructions are read at resume
+      if (p.busy || p.runningAgents?.() || p.runningShells?.()) continue;
+      pendingReloads.delete(x);
+      reloadSession(x).catch(() => {});
+    }
+    if (!pendingReloads.size) { clearInterval(reloadTimer); reloadTimer = null; }
+  }, 2000);
+}
+
+/**
+ * Tracker profile of one session (header menu, set_tracker "session"): `choice` = a `trackerChoice` (reference
+ * `{ profile }` or full profile), null for its folder's. The panel follows at once; Claude gets the new instructions
+ * through a reload (right away when nothing runs, otherwise when it is over; a paused or ended session reads them when
+ * it resumes). Returns an error text or null.
+ */
+export function chooseTracker(slug, choice) {
+  if (!sessions.has(slug)) return t('engine.errors.unknownSessionSlug', { slug });
+  updateBoard(slug, { trackerChoice: choice || null });
+  if (drivers.has(slug)) reloadWhenIdle(slug);
+  return null;
 }
 
 /** Restarts the query of a resumable session, with the feed rebuilt from its history (or the one given, reload). */
@@ -135,7 +177,7 @@ export async function resume(slug, feed) {
   const initialFeed = feed || (data.sessionId ? await feedFromHistory(slug, data.sessionId, data.cwd) : []);
   backfillWorkDirs(slug, initialFeed);
   if (drivers.has(slug)) return drivers.get(slug); // concurrent resume while reading the history
-  const s = createSession({ slug, cwd: data.cwd, mode: data.mode || 'all', prePlan: data.prePlanMode || undefined, model: data.modelChoice || undefined, resume: data.sessionId, initialFeed, ...callbacks(slug) });
+  const s = createSession({ slug, cwd: data.cwd, mode: data.mode || 'all', prePlan: data.prePlanMode || undefined, model: data.modelChoice || undefined, trackerChoice: data.trackerChoice || undefined, resume: data.sessionId, initialFeed, ...callbacks(slug) });
   drivers.set(slug, s);
   // Session from before the counters: exchanges are found in the history, not Claude's time.
   if (!data.stats) count(slug, { exchanges: initialFeed.filter(ev => ev.t === 'user').length });
@@ -145,8 +187,11 @@ export async function resume(slug, feed) {
 export function summarize(slug, { data, receivedAt }) {
   const { title, ticket, ticketUrl, description, status, step, statusSummary, project, cwd, sessionId, parent, model } = data;
   const p = drivers.get(slug);
+  // Tracker of its own (not its folder's): the tree shows its icon
+  const mark = trackers.sessionTrackerMark(data);
   return {
     slug, title, ticket, ticketUrl, description, status, step, statusSummary, project, cwd, sessionId, parent, model, updatedAt: data.updatedAt || receivedAt,
+    ...(mark ? { trackerIcon: mark.icon, trackerName: mark.name } : {}),
     driven: !!p || resumable(data), busy: !!p?.busy, runningAgents: p?.runningAgents() || 0, runningShells: p?.runningShells?.() || 0,
     blocked: p?.blocked?.() || null,
     // New items (Claude's text, agent or shell done, error) since the developer looked at the session; none once ended

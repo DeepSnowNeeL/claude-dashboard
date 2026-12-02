@@ -27,7 +27,9 @@ So the dashboard flips it around:
 
   Type `/tracker` in a session to compose your own with Claude (live preview, building blocks such as lists, tables,
   checklists, images, timelines, Mermaid diagrams…) and save it for one repo, for your whole installation, or in the
-  repo itself (`.claude/tracker.json`) to share it with your team.
+  repo itself (`.claude/tracker.json`) to share it with your team. A single session can also get its own tracker
+  (an "Infra check" for a servers review started in a repo set to "Dev tracker"), chosen when it starts or later from
+  its header; each profile has an icon, shown in the header and, when it differs from the project's, in the tree.
 - **Decisions as cards.** Questions come grouped, each with a recommendation and a concrete example (a scenario,
   before/after code, a side-by-side comparison, a mini mockup). Click, add an optional note, send.
 - **Mockup before technical design.** Validating the visual already validates most choices.

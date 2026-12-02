@@ -38,6 +38,18 @@ export default {
     repo: 'the repo\'s',
     installation: 'your default',
     builtIn: 'default',
+    session: 'chosen for this session',
+  },
+  origin: {
+    installation: 'installation default',
+    installRepo: 'repo {repo}',
+    repo: '.claude/tracker.json of {repo}',
+  },
+  choice: {
+    project: 'Project tracker ({name})',
+    projectPlain: 'Project tracker',
+    builtIn: 'Shipped with the app',
+    composed: 'Composed with /tracker',
   },
   profileLabel: 'Tracker:',
   sectionsUpdated: { one: '{n} section updated since your last read', other: '{n} sections updated since your last read' },

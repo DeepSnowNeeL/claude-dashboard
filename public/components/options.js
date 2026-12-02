@@ -1,7 +1,8 @@
 // ⚙ Options window (one tab per topic) and bottom of the list: remote access, from the PC only.
 // From the internet (https), the bottom of the list only offers to log out.
 import { $, esc, toast, formatWhen, skeleton } from '../core/dom.js';
-import { readOptions, saveOptions, readTrackers, saveTracker } from '../services/options.js';
+import { readOptions, saveOptions, readTrackers, saveTracker, saveTrackerIcon } from '../services/options.js';
+import { originLabel } from './tracker/choices.js';
 import { loadList } from '../services/projects.js';
 import { readTheme, setTheme, TEXT_SIZES, readTextSize, setTextSize } from '../services/theme.js';
 import { accessState, readAccess, approveDevice, revokeDevice, logOut, saveAccess } from '../services/access.js';
@@ -158,25 +159,38 @@ async function renderTrackerOptions(body) {
   body.innerHTML = skeleton('lines', 4);
   let s;
   try { s = await readTrackers(list.map(p => p.path)); } catch (err) { body.innerHTML = `<p class="m">${esc(err.message)}</p>`; return; }
-  const options = (selected, extra = '') => extra + s.profiles.map(p => `<option value="${esc(p.id)}" ${p.id === selected ? 'selected' : ''} title="${esc(p.description)}">${esc(p.name)}</option>`).join('');
+  const options = (selected, extra = '') => extra + s.profiles.map(p => `<option value="${esc(p.id)}" ${p.id === selected ? 'selected' : ''} title="${esc(p.description)}">${esc(`${p.icon} ${p.name}`)}</option>`).join('');
   // A full profile written by /tracker: kept as long as nothing else is chosen
-  const custom = c => (c?.custom ? `<option value="" selected disabled>${esc(t('options.tracker.custom', { name: c.name }))}</option>` : '');
+  const custom = c => (c?.custom ? `<option value="" selected disabled>${esc(t('options.tracker.custom', { name: `${c.icon} ${c.name}` }))}</option>` : '');
+  // Every profile known to the installation and its icon (override kept in tracker-icons.json)
+  const icons = `<h4>${t('options.tracker.icons')}</h4>
+    <table class="tracker-icons"><tr><th>${t('options.tracker.iconColumn')}</th><th>${t('options.tracker.profileColumn')}</th><th>${t('options.tracker.whereColumn')}</th><th></th></tr>
+    ${(s.available || []).map(p => `<tr><td><input class="icon" data-icon="${esc(p.id)}" value="${esc(p.icon)}" maxlength="16" autocomplete="off"></td>
+      <td title="${esc(p.description || '')}">${esc(p.name)}</td><td class="m">${esc(originLabel(p) || t('options.tracker.builtInOrigin'))}</td>
+      <td>${p.icon !== p.ownIcon ? `<button type="button" class="link" data-reset="${esc(p.id)}">${esc(t('options.tracker.resetIcon', { icon: p.ownIcon }))}</button>` : ''}</td></tr>`).join('')}</table>
+    <div class="m">${t('options.tracker.iconsHelp')}</div>`;
   body.innerHTML = `<label>${t('options.tracker.default')}
       <select id="tracker-default">${options(s.default.custom ? null : s.default.id, custom(s.default))}</select></label>
     <div class="m">${t('options.tracker.defaultHelp')}</div>
     ${list.length ? `<h4>${t('options.tracker.perProject')}</h4>
     <div class="tracker-projects">${list.map(p => {
       const c = s.projects[p.path] || {};
-      const fallback = c.repo ? t('options.tracker.fromRepo', { name: c.repo.name }) : t('options.tracker.useDefault', { name: s.default.name });
+      const fallback = c.repo ? t('options.tracker.fromRepo', { name: `${c.repo.icon} ${c.repo.name}` }) : t('options.tracker.useDefault', { name: `${s.default.icon} ${s.default.name}` });
       return `<label class="tracker-project"><span title="${esc(p.path)}">${esc(p.name)}</span>
         <select data-dir="${esc(p.path)}">${options(c.choice && !c.choice.custom ? c.choice.id : null, `<option value="__none" ${c.choice ? '' : 'selected'}>${esc(fallback)}</option>${custom(c.choice)}`)}</select></label>`;
     }).join('')}</div>` : ''}
-    <div class="m">${t('options.tracker.help')}</div>`;
+    <div class="m">${t('options.tracker.help')}</div>
+    ${icons}`;
   const save = async (scope, dir, profile) => {
     try { await saveTracker(scope, dir, profile); toast(t('options.tracker.saved')); renderTrackerOptions(body); } catch (err) { alert(err.message); }
   };
   body.querySelector('#tracker-default').onchange = e => save('default', null, e.target.value);
   body.querySelectorAll('[data-dir]').forEach(sel => { sel.onchange = () => save('install-repo', sel.dataset.dir, sel.value === '__none' ? null : sel.value); });
+  const saveIcon = async (id, icon) => {
+    try { await saveTrackerIcon(id, icon); toast(t('options.tracker.iconSaved')); renderTrackerOptions(body); } catch (err) { alert(err.message); }
+  };
+  body.querySelectorAll('[data-icon]').forEach(input => { input.onchange = () => saveIcon(input.dataset.icon, input.value.trim()); });
+  body.querySelectorAll('[data-reset]').forEach(b => { b.onclick = () => saveIcon(b.dataset.reset, ''); });
 }
 
 window.openRemoteAccess = () => openOptions('access'); // "New device" notification of the application

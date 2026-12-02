@@ -38,6 +38,18 @@ export default {
     repo: 'celui du dépôt',
     installation: 'ton défaut',
     builtIn: 'par défaut',
+    session: 'choisi pour cette session',
+  },
+  origin: {
+    installation: 'défaut de l\'installation',
+    installRepo: 'dépôt {repo}',
+    repo: '.claude/tracker.json de {repo}',
+  },
+  choice: {
+    project: 'Suivi du projet ({name})',
+    projectPlain: 'Suivi du projet',
+    builtIn: 'Livrés avec l\'app',
+    composed: 'Composés avec /tracker',
   },
   profileLabel: 'Suivi :',
   sectionsUpdated: { one: '{n} section mise à jour depuis ta dernière lecture', other: '{n} sections mises à jour depuis ta dernière lecture' },

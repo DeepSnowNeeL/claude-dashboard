@@ -67,7 +67,7 @@ export async function archiveSession(slug) {
     }));
   }
   // Images and files blocks of the tracker profile: their paths are copied too (the worktree may disappear)
-  for (const b of trackers.profileOf(data.cwd).profile.blocks.flatMap(b => b.sideBySide || [b])) {
+  for (const b of trackers.trackerOfSession(data).profile.blocks.flatMap(b => b.sideBySide || [b])) {
     if (['images', 'files'].includes(b.type) && Array.isArray(data[b.key])) data[b.key] = data[b.key].map(x => (x?.path ? { ...x, path: copy(x.path) } : x));
   }
   fs.mkdirSync(ARCHIVE_DIR, { recursive: true });

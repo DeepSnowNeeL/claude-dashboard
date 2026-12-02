@@ -24,7 +24,7 @@ export const DASHBOARD_TOOLS = [BOARD_TOOL, 'mcp__dashboard__list_sessions', 'mc
 /** "dashboard" MCP server of the session: returns `{ dashboard }`, passed to the query (mcpServers). */
 export function attachMcpTools(ctx) {
   const { s, slug, cwd, updateBoard, pushEvent, newId } = ctx;
-  const { launch, list, write, end } = ctx.callbacks;
+  const { launch, list, write, end, chooseTracker, currentTracker } = ctx.callbacks;
 
   const dashboard = createSdkMcpServer({
     name: 'dashboard',
@@ -47,7 +47,8 @@ export function attachMcpTools(ctx) {
       + 'session. When the work concerns another project (another repository): pass `folder`, so that the session loads '
       + 'its CLAUDE.md, memories and settings. Only if the developer asks for another worktree or another branch: pass '
       + '`worktree` (creates a git worktree next to the repository, then a session in it). Do not wait for its answer: '
-      + 'it lives its own life, the developer follows it in the dashboard.',
+      + 'it lives its own life, the developer follows it in the dashboard. Its tracker profile: `tracker` if given, '
+      + 'otherwise the one chosen for this session when it opens in the same repository, otherwise its folder\'s.',
       {
         prompt: z.string().describe('First message of the new session: the subject, useful context, what is expected'),
         folder: z.string().optional().describe('Absolute path of the project where to launch the session (e.g. D:\\other-repo); default: the folder of this session'),
@@ -55,14 +56,20 @@ export function attachMcpTools(ctx) {
           branch: z.string().describe('Name of the branch to create (e.g. 2691-export-csv)'),
           base: z.string().optional().describe('Starting branch or commit; default: HEAD of the main worktree'),
         }).optional().describe('Only if another worktree is requested'),
+        tracker: z.string().optional().describe('Id of a tracker profile for the new session (see list_trackers, `available`); default: inherited in the same repository, otherwise its folder\'s'),
         mode: z.enum(['all', 'auto', 'edits', 'ask', 'plan']).optional().describe('Tool permissions (all: no prompt, auto: classifier, edits: file edits accepted, ask: prompt, plan: read only, proposes a plan); never more permissive than this session; default: the mode of this session'),
       },
-      async ({ prompt, folder: requested, worktree, mode: m }) => {
+      async ({ prompt, folder: requested, worktree, tracker, mode: m }) => {
         let folder = cwd;
         if (requested) {
           folder = path.resolve(cwd, requested);
           if (!fs.statSync(folder, { throwIfNoEntry: false })?.isDirectory())
             return { content: [{ type: 'text', text: `Folder not found: ${folder}` }], isError: true };
+        }
+        let trackerChoice;
+        if (tracker) {
+          try { trackerChoice = trackers.choiceFor(tracker, folder); }
+          catch (e) { return { content: [{ type: 'text', text: e.message }], isError: true }; }
         }
         if (worktree) {
           try { folder = await createWorktree(folder, worktree.branch, worktree.base); ctx.achievements.add('arborist'); }
@@ -70,7 +77,7 @@ export function attachMcpTools(ctx) {
         }
         // Never more permissive than this session (a session in plan launches in "ask"): its tools would escape the
         // developer's approval
-        const created = await launch({ cwd: folder, text: prompt, ...childMode(s.mode, m) });
+        const created = await launch({ cwd: folder, text: prompt, ...childMode(s.mode, m), trackerChoice });
         // Card of the launched session in this feed (rebuilt from the tool result after a restart: driver/history.mjs)
         pushEvent({ id: newId(), t: 'launched', slug: created, from: cwd, newWorktree: !!worktree });
         return { content: [{ type: 'text', text: `Session ${created} launched in ${folder}.` }] };
@@ -99,13 +106,15 @@ export function attachMcpTools(ctx) {
 
     // Tracker profile (skill /tracker): what the Tracker panel shows and what Claude puts in it
     tool('list_trackers',
-      'Tracker profile of this session (and the file it comes from), the three possible files for this folder, the '
-      + 'profiles built into the application and the block types.',
+      'Tracker profile of this session (and where it comes from: preview, session, or one of the files of its folder), '
+      + 'the three possible files for this folder, the profiles a session can be given (`available`), the profiles '
+      + 'built into the application and the block types.',
       {},
       async () => {
-        const current = trackers.profileOf(cwd);
+        const current = currentTracker();
         return { content: [{ type: 'text', text: JSON.stringify({
-          session: { id: current.profile.id, name: current.profile.name, source: current.source, file: current.file, preview: !!s.trackerPreview, profile: current.profile },
+          session: { id: current.profile.id, name: current.profile.name, icon: current.icon, source: current.source, file: current.file, preview: !!s.trackerPreview, profile: current.profile },
+          available: trackers.availableProfiles(cwd),
           files: trackers.filesOf(cwd),
           builtIn: trackers.builtInProfiles(),
           types: trackers.BLOCK_TYPES,
@@ -113,13 +122,15 @@ export function attachMcpTools(ctx) {
       }),
     tool('set_tracker',
       'Sets a tracker profile. Scopes: `preview` (this session only, nothing written; profile null removes it); '
+      + '`session` (this session\'s own profile, kept in its JSON; the session is reloaded once your turn is over so '
+      + 'that you get its instructions; profile null goes back to the folder\'s); '
       + '`install-repo` (for this repository, for this user only: ~/.claude-dashboard/trackers/repos/<repo>.json, '
       + 'takes precedence over everything); `repo` (in the repository, .claude/tracker.json, versioned, shared with the '
       + 'team); `default` (installation default: ~/.claude-dashboard/tracker.json). `profile`: a complete profile, the id '
       + 'of a built-in profile (the file points to it and follows its updates), or null to delete the file of this scope.',
       {
         profile: z.any().describe('{ id, name, description, steps: [{ key, label }], method, types?, blocks: [{ key, type, title?, instruction? } | { sideBySide: [..] }] }, or the id of a built-in profile, or null'),
-        scope: z.enum(['preview', 'install-repo', 'repo', 'default']),
+        scope: z.enum(['preview', 'session', 'install-repo', 'repo', 'default']),
       },
       async ({ profile, scope }) => {
         try {
@@ -131,6 +142,17 @@ export function attachMcpTools(ctx) {
             s.trackerPreview = profile || null;
             updateBoard({ trackerPreview: profile || null });
             return { content: [{ type: 'text', text: profile ? 'Preview shown in the Tracker panel of this session.' : 'Preview removed.' }] };
+          }
+          if (scope === 'session') {
+            let choice = null;
+            if (typeof profile === 'string') choice = trackers.choiceFor(profile, cwd);
+            else if (profile) { const e = trackers.profileError(profile); if (e) throw new Error(e); choice = profile; }
+            s.trackerPreview = null;
+            updateBoard({ trackerPreview: null });
+            const error = chooseTracker(choice);
+            if (error) throw new Error(error);
+            return { content: [{ type: 'text', text: choice ? 'Tracker profile set for this session. The panel already shows it; the session is reloaded at the end of this turn, with its instructions.'
+              : 'This session follows its folder\'s tracker profile again (from the end of this turn).' }] };
           }
           const file = trackers.writeTracker(cwd, scope, profile ?? null);
           s.trackerPreview = null;

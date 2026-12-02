@@ -64,7 +64,7 @@ function autoCompactEnv() {
  * @param {object[]} [o.initialFeed] feed rebuilt from the history of the resumed session
  * @param {object} [o.achievements] levels and achievements (engine/progress.mjs, sessionAchievements): record, add, xp, stat, set, get, plan
  */
-export function createSession({ slug, cwd, mode = 'all', prePlan, model, updateBoard, emit, count = () => {}, clearBoard = () => {}, notifyChange = () => {}, onStopped = () => {}, launch, list, write, end, resume, initialFeed = [], achievements = INERT_ACHIEVEMENTS }) {
+export function createSession({ slug, cwd, mode = 'all', prePlan, model, trackerChoice, updateBoard, emit, count = () => {}, clearBoard = () => {}, notifyChange = () => {}, onStopped = () => {}, launch, list, write, end, chooseTracker = () => null, currentTracker, resume, initialFeed = [], achievements = INERT_ACHIEVEMENTS }) {
   const input = inputQueue();
   const pending = new Map(); // id → resolve
   let counter = 0;
@@ -84,7 +84,7 @@ export function createSession({ slug, cwd, mode = 'all', prePlan, model, updateB
   // modules call through ctx.x() when needed (no copy). State specific to a module: private to that module.
   const ctx = {
     s, slug, cwd, resume, input, pending, newId, pushEvent, setStatus, updateBoard, emit, count, clearBoard, notifyChange, onStopped, achievements,
-    callbacks: { launch, list, write, end },
+    callbacks: { launch, list, write, end, chooseTracker, currentTracker: currentTracker || (() => trackers.trackerOfSession({ cwd, trackerChoice })) },
     terminalCommands: new Set(), // "/" commands tied to the terminal (/exit…), given by the init message
   };
 
@@ -107,8 +107,9 @@ export function createSession({ slug, cwd, mode = 'all', prePlan, model, updateB
       allowDangerouslySkipPermissions: true,
       allowedTools: DASHBOARD_TOOLS,
       includePartialMessages: true,
-      // Common instructions + those of the folder's tracker profile (blocks, steps, method), read at startup
-      systemPrompt: { type: 'preset', preset: 'claude_code', append: `${instructions()}\n\n${trackers.instructionsOf(trackers.profileOf(cwd).profile)}` },
+      // Common instructions + those of the session's tracker profile (its own choice, otherwise its folder's: blocks,
+      // steps, method), read at startup
+      systemPrompt: { type: 'preset', preset: 'claude_code', append: `${instructions()}\n\n${trackers.instructionsOf(trackers.trackerOfSession({ cwd, trackerChoice }).profile)}` },
       // Dashboard plugin (skill /tracker): only in the sessions of the page
       plugins: [{ type: 'local', path: path.join(HERE, 'plugin') }],
       mcpServers: { dashboard },
