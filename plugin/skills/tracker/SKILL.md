@@ -26,6 +26,9 @@ into the panel.
    - `repo`: in the repo (`.claude/tracker.json`), shared with the team through git; warn that it is versioned and
      that everyone can keep their own choice for this repo with `install-repo`;
    - `default`: their default profile, for all their projects (`~/.claude-dashboard/tracker.json`).
+   - `library`: kept in their library (`~/.claude-dashboard/trackers/<id>.json`), applied to no project: they
+     choose it for a session (New session page, or the icon before the steps of a session); for a profile meant for
+     one kind of work rather than one repo (a servers check, a review);
    - `session`: this session only (kept in its JSON, the session is reloaded at the end of your turn so that you
      get its instructions); for a one-off kind of work in a repo usually followed with another profile.
    `profile` can be the id of a built-in profile (`"dev"`, `"simple"`): the file points to it and follows its updates.

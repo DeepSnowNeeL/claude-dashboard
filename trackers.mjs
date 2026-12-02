@@ -22,6 +22,8 @@ const BUILT_IN = path.join(HERE, 'trackers');
 const ROOT = DASH_DIR;
 const DEFAULT_FILE = path.join(ROOT, 'tracker.json');
 const REPOS_DIR = path.join(ROOT, 'trackers', 'repos');
+// Library: full profiles kept to be chosen for a session, applied to no project (`/tracker`, scope `library`)
+const LIBRARY_DIR = path.join(ROOT, 'trackers');
 export const DEFAULT_PROFILE = 'simple';
 
 // --- Languages ---------------------------------------------------------------------------------------------
@@ -154,12 +156,13 @@ function fullProfileIn(f) {
 const repoNameOf = f => path.basename(f, '.json');
 /**
  * Profiles a session can be given (New session page, header, list_trackers): the built-in ones, then the full
- * profiles known to the installation (default, choices per repo, the repo of `dir`), deduplicated by id. Raw profiles
+ * profiles known to the installation (library, default, choices per repo, the repo of `dir`), deduplicated by id. Raw profiles
  * (texts possibly `{ fr, en }`), with where each one comes from.
  */
 function rawAvailable(dir) {
   const found = rawBuiltIns().map(p => ({ raw: p, origin: 'built-in' }));
   const add = (raw, origin, where) => { if (raw && !found.some(x => x.raw.id === raw.id)) found.push({ raw, origin, ...(where ? { where } : {}) }); };
+  for (const f of (fs.existsSync(LIBRARY_DIR) ? fs.readdirSync(LIBRARY_DIR) : []).filter(f => f.endsWith('.json'))) add(fullProfileIn(path.join(LIBRARY_DIR, f)), 'library');
   if (dir) add(fullProfileIn(installRepoFile(dir)), 'install-repo', path.basename(gitInfo(dir).main));
   add(fullProfileIn(DEFAULT_FILE), 'installation');
   for (const f of (fs.existsSync(REPOS_DIR) ? fs.readdirSync(REPOS_DIR) : []).filter(f => f.endsWith('.json'))) {
@@ -249,6 +252,21 @@ export function profileError(p) {
 }
 
 // --- Saving ----------------------------------------------------------------------------------------------------
+
+/**
+ * Keeps a full profile in the installation's library (`~/.claude-dashboard/trackers/<id>.json`): offered to the
+ * sessions, applied to no project. Not a built-in id. Returns the path.
+ */
+export function writeLibrary(profile) {
+  if (!profile || typeof profile !== 'object') throw new Error(L('la bibliothèque garde un profil complet', 'the library keeps a full profile'));
+  const e = profileError(profile);
+  if (e) throw new Error(e);
+  if (rawBuiltIn(profile.id)) throw new Error(L(`\`id\` « ${profile.id} » : celui d'un profil fourni, prends-en un autre`, `\`id\` "${profile.id}": a built-in profile's, take another one`));
+  const f = path.join(LIBRARY_DIR, `${profile.id}.json`);
+  fs.mkdirSync(LIBRARY_DIR, { recursive: true });
+  fs.writeFileSync(f, JSON.stringify(profile, null, 2));
+  return f;
+}
 
 /**
  * Writes a profile where it will apply: `install-repo` (your choice for this repo), `repo` (in the repo,

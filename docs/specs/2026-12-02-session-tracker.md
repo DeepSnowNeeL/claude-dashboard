@@ -26,16 +26,18 @@ projects have theirs.
   to the profile's own icon; the icon also shows before the names of the existing selects.
 - **`launch_session`**: optional `tracker` (profile id). Without it, the launched session inherits the parent's choice
   when both are in the same repo (same main worktree); otherwise it takes its folder's profile.
-- **`set_tracker`**: new scope `session` (the profile, or a profile id, becomes this session's choice; `null` goes back
+- **`set_tracker`**: new scope `library` (a full profile kept in the installation's library, offered to the sessions,
+  applied to no project: saving a profile no longer has to apply it somewhere), new scope `session` (the profile, or a profile id, becomes this session's choice; `null` goes back
   to the project's). `list_trackers` returns the session's profile and the available ones.
 
 ## Profiles offered
 
 `availableProfiles(dir)` of `trackers.mjs`: the built-in profiles (`trackers/*.json`), then the full profiles found in
-`~/.claude-dashboard/tracker.json`, every `~/.claude-dashboard/trackers/repos/<repo>.json` and the
+the **library** (`~/.claude-dashboard/trackers/<id>.json`: profiles kept to be chosen for a session, applied to no
+project, written by `set_tracker` scope `library`), `~/.claude-dashboard/tracker.json`, every `~/.claude-dashboard/trackers/repos/<repo>.json` and the
 `.claude/tracker.json` of the repo of `dir`. A file holding a reference `{ "profile": "dev" }` adds nothing. Deduplicated
 by id (first found wins). Each entry: `{ id, name, description, icon, origin: built-in | installation | install-repo |
-repo, where }` (`where`: the repo name for `install-repo` / `repo`).
+repo | library, where }` (`where`: the repo name for `install-repo` / `repo`).
 
 ## Data
 

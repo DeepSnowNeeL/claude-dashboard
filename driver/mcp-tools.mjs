@@ -122,6 +122,8 @@ export function attachMcpTools(ctx) {
       }),
     tool('set_tracker',
       'Sets a tracker profile. Scopes: `preview` (this session only, nothing written; profile null removes it); '
+      + '`library` (kept in the installation\'s library, ~/.claude-dashboard/trackers/<id>.json: offered when choosing the '
+      + 'tracker of a session, applied to no project; a full profile only; to remove it, delete that file); '
       + '`session` (this session\'s own profile, kept in its JSON; the session is reloaded once your turn is over so '
       + 'that you get its instructions; profile null goes back to the folder\'s); '
       + '`install-repo` (for this repository, for this user only: ~/.claude-dashboard/trackers/repos/<repo>.json, '
@@ -130,7 +132,7 @@ export function attachMcpTools(ctx) {
       + 'of a built-in profile (the file points to it and follows its updates), or null to delete the file of this scope.',
       {
         profile: z.any().describe('{ id, name, description, steps: [{ key, label }], method, types?, blocks: [{ key, type, title?, instruction? } | { sideBySide: [..] }] }, or the id of a built-in profile, or null'),
-        scope: z.enum(['preview', 'session', 'install-repo', 'repo', 'default']),
+        scope: z.enum(['preview', 'session', 'library', 'install-repo', 'repo', 'default']),
       },
       async ({ profile, scope }) => {
         try {
@@ -153,6 +155,10 @@ export function attachMcpTools(ctx) {
             if (error) throw new Error(error);
             return { content: [{ type: 'text', text: choice ? 'Tracker profile set for this session. The panel already shows it; the session is reloaded at the end of this turn, with its instructions.'
               : 'This session follows its folder\'s tracker profile again (from the end of this turn).' }] };
+          }
+          if (scope === 'library') {
+            const file = trackers.writeLibrary(profile);
+            return { content: [{ type: 'text', text: `Kept in the library: ${file}. It is offered when choosing the tracker of a session (New session page, header pill), applied to no project.` }] };
           }
           const file = trackers.writeTracker(cwd, scope, profile ?? null);
           s.trackerPreview = null;

@@ -6,6 +6,7 @@ import { t } from '../../i18n/index.js';
 
 /** Where a profile is saved, in a few words ("repo acme-api", "installation default"); '' for a built-in one. */
 export function originLabel(p) {
+  if (p.origin === 'library') return t('tracker.origin.library');
   if (p.origin === 'installation') return t('tracker.origin.installation');
   if (p.origin === 'install-repo') return t('tracker.origin.installRepo', { repo: p.where || '' });
   if (p.origin === 'repo') return t('tracker.origin.repo', { repo: p.where || '' });

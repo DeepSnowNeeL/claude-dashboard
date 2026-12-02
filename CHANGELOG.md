@@ -8,6 +8,8 @@ What changed for people who use the dashboard, newest first. The commit history 
   profile of the installation, those composed with /tracker included), and a click on the icon before the steps of a
   session changes it later (Claude gets the new instructions as soon as the session is idle). A session launched by
   another one in the same repo keeps its tracker.
+- A tracker composed with /tracker can be kept in your library without applying it to any project: it is then offered
+  when you choose the tracker of a session.
 - Each tracker profile has an icon (🛠️ Dev tracker, 📋 Simple tracker), shown in the header, in the tree when a session
   does not follow its project's tracker, and in ⚙ Options → 📋 Tracker, where you can change it.
 

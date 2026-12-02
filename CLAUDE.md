@@ -353,12 +353,13 @@ and the design of what is about to be built in visual form, with all the availab
   of a full one. `trackerOfSession(data)` of `trackers.mjs` is **the only resolution of a session's profile**
   (/tracker preview > `trackerChoice` > `profileOf(cwd)`), used by the driver (instructions), the session GET (panel,
   steps), the archiving and `list_trackers`. The profiles offered (`availableProfiles(dir)`): built-in ones, then the
-  full profiles of `tracker.json`, `trackers/repos/*.json` and the `.claude/tracker.json` of the folder's repo,
+  full profiles of the **library** (`~/.claude-dashboard/trackers/<id>.json`, applied to no project, `set_tracker`
+  scope `library`), `tracker.json`, `trackers/repos/*.json` and the `.claude/tracker.json` of the folder's repo,
   deduplicated by id. Chosen in the New session page (`tracker` of `POST /api/sessions`) or from the header pill
   (`POST /api/sessions/:slug/tracker`, `chooseTracker` of `engine/sessions.mjs`: the session is reloaded right away
   when nothing runs, otherwise as soon as its turn, agents and shells are over; a paused or ended one reads the
   instructions at resume). `launch_session` takes `tracker` (profile id); without it, the launched session inherits
-  its parent's choice in the same repo (`sameRepo`). `set_tracker` has a `session` scope.
+  its parent's choice in the same repo (`sameRepo`). `set_tracker` has `library` and `session` scopes.
 - **Icons of the profiles**: `icon` of a profile (`dev` 🛠️, `simple` 📋), overridden per installation in
   `~/.claude-dashboard/tracker-icons.json` `{ id: emoji }` (⚙ Options → 📋 Tracker, "Profiles and icons",
   `POST /api/trackers/icon`, PC only); `iconOf()`: override > own icon > 📋.

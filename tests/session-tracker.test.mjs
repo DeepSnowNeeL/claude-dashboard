@@ -94,6 +94,18 @@ test('a profile icon is checked', () => {
   assert.match(T.profileError({ ...INFRA, icon: 3 }), /icon/);
 });
 
+test('the library: kept, offered to every folder, applied to none; never a built-in id', () => {
+  const f = T.writeLibrary({ ...INFRA, id: 'servers-review', name: 'Servers review' });
+  assert.ok(f.endsWith(path.join('trackers', 'servers-review.json')));
+  const p = T.availableProfiles(acme).find(x => x.id === 'servers-review');
+  assert.equal(p.origin, 'library');
+  assert.ok(T.availableProfiles(ops).some(x => x.id === 'servers-review'));
+  assert.notEqual(T.profileOf(acme).profile.id, 'servers-review');
+  assert.equal(T.choiceFor('servers-review', acme).name, 'Servers review');
+  assert.throws(() => T.writeLibrary({ ...INFRA, id: 'dev' }), /built-in/);
+  assert.throws(() => T.writeLibrary('dev'), /full profile/);
+});
+
 test('same repo: a folder and its subfolder, not another repo', () => {
   assert.equal(T.sameRepo(acme, path.join(acme, 'src')), true);
   assert.equal(T.sameRepo(acme, ops), false);

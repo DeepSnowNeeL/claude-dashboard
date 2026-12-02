@@ -41,6 +41,7 @@ export default {
     session: 'choisi pour cette session',
   },
   origin: {
+    library: 'bibliothèque',
     installation: 'défaut de l\'installation',
     installRepo: 'dépôt {repo}',
     repo: '.claude/tracker.json de {repo}',
