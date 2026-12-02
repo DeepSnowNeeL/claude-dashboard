@@ -4,6 +4,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-12-02
 
+- Many subagents at once no longer hide the conversation: on the phone their tabs fit on one row you scroll
+  sideways (name and state only), on the PC they take at most three rows, then scroll.
 - A session whose subagents are still running counts as at work, not waiting, in the
   app's title bar and in the counters of a collapsed project or worktree.
 
