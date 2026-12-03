@@ -70,7 +70,7 @@
 .ach-tabs-gap { flex: 1; }
 .stats-periods { display: flex; gap: 2px; margin-left: 6px; padding: 2px; border-radius: 12px; background: var(--line-light); }
 .ach-grid.stats-grid { display: block; }
-.stats { display: flex; flex-direction: column; gap: 12px; }
+.stats-view { display: flex; flex-direction: column; gap: 12px; }
 .stats-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .stats-tile { background: var(--card); border: 1px solid var(--line-light); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; }
 .stats-tile b { font-size: calc(24px * var(--fs)); font-variant-numeric: tabular-nums; }
@@ -95,7 +95,7 @@
 .stats-periods button.sel { background: var(--text); color: var(--card); }
 .stats-project { font: inherit; font-size: calc(12.5px * var(--fs)); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); margin-left: 6px; max-width: 220px; }
 .stats-computing { font-size: calc(12px * var(--fs)); color: var(--muted); }
-.stats .add { color: #22c55e; } .stats .del { color: #ef4444; }
+.stats-view .add { color: #22c55e; } .stats-view .del { color: #ef4444; }
 .stats-chart .axis { stroke: var(--line); stroke-width: 1; }
 .stats-split { display: inline-flex; vertical-align: middle; height: 8px; width: 120px; border-radius: 4px; overflow: hidden; background: var(--line-light); }
 

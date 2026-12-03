@@ -113,12 +113,12 @@ function trend(a, p) {
 
 /** HTML of the tab (in place of the grid of achievements). */
 export function statsView(stats, treeProjects, period, project = '') {
-  if (!stats) return `<div class="stats"><div class="m">${t('achievementsUi.stats.loading')}</div></div>`;
+  if (!stats) return `<div class="stats-view"><div class="m">${t('achievementsUi.stats.loading')}</div></div>`;
   const a = aggregate(stats, treeProjects, period, new Date(), project);
-  if (!a.total) return `<div class="stats"><div class="m">${stats.backfilledBefore ? t('achievementsUi.stats.empty') : t('achievementsUi.stats.rebuilding')}</div></div>`;
+  if (!a.total) return `<div class="stats-view"><div class="m">${stats.backfilledBefore ? t('achievementsUi.stats.empty') : t('achievementsUi.stats.rebuilding')}</div></div>`;
   const since = a.first ? fromKey(a.first).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   const periodLabel = period ? t('achievementsUi.stats.lastDays', { n: period }) : t('achievementsUi.stats.allTime');
-  return `<div class="stats">
+  return `<div class="stats-view">
     <div class="stats-tiles">
       <div class="stats-tile"><b>${number(a.total)}</b><span>${t('achievementsUi.stats.total', { date: esc(since) })}</span></div>
       <div class="stats-tile"><b>${number(a.today)}</b><span>${t('achievementsUi.stats.today')}</span></div>

@@ -85,7 +85,7 @@ function loadStats() { if (statsKind() === 'lines') loadLineStats(); else loadDe
 function statsTab() {
   const kind = statsKind();
   const stats = kind === 'lines' ? lineStats() : decisionStats(), project = stats?.projects?.[statsProject()] ? statsProject() : '';
-  return `<div class="stats"><div class="stats-kind">${['decisions', 'lines'].map(k => `<button class="${k === kind ? 'sel' : ''}" data-kind="${k}">${t(`achievementsUi.stats.kind.${k}`)}</button>`).join('')}
+  return `<div class="stats-view"><div class="stats-kind">${['decisions', 'lines'].map(k => `<button class="${k === kind ? 'sel' : ''}" data-kind="${k}">${t(`achievementsUi.stats.kind.${k}`)}</button>`).join('')}
       ${projectSelect(stats)}${kind === 'lines' ? `<span class="ach-tabs-gap"></span>${whoSwitch(statsWho())}` : ''}</div>
     ${kind === 'lines' ? linesView(lineStats(), projects(), statsPeriod(), statsWho(), project) : statsView(decisionStats(), projects(), statsPeriod(), project)}</div>`;
 }
