@@ -19,7 +19,7 @@
   .nav-mobile .nav-badge.red { background: var(--red); }
   .nav-mobile .nav-badge.blue { background: #2563eb; }
   .nav-mobile button[data-next] { color: var(--text); }
-  .nav-mobile button[data-next].off { opacity: .35; }
+  .nav-mobile button[data-next].clear { color: var(--green); cursor: default; }
   .nav-toast { bottom: calc(70px + env(safe-area-inset-bottom)); border-color: var(--line); }
   /* Above the session list: where the sessions stand, as the title bar of the app on the PC */
   .mobile-pills:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; margin-bottom: 6px; border-bottom: 1px solid var(--line); }

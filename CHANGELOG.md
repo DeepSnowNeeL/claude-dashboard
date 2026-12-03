@@ -6,8 +6,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 - On the phone you now see where your sessions stand, as in the app's title bar on the PC: a badge on Sessions
   (red for blocked sessions, otherwise blue for unread messages), the blocked / waiting / at work / unread pills at
-  the top of the session list, and a new **To see** button in the bottom bar that jumps to the next session waiting
-  for you (blocked first, then unread, then waiting for your reply).
+  the top of the session list, and a new **To see** button in the bottom bar that jumps to the next session that
+  needs you (blocked first, then unread), or shows a green check when all is clear.
 - On the phone, the New session page names its third button History, since that is what it shows there (the
   folder's past sessions), not a tracker.
 - New session page: in a folder of the tree, the Branch choice shows right away instead of once the branches are

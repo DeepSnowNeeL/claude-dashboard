@@ -4,4 +4,5 @@ export default {
   next: 'To see',
   nextOf: '⏭ {i} / {n} to see',
   history: 'History',
+  allClear: 'All good',
 };

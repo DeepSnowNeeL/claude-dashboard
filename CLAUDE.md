@@ -252,7 +252,8 @@ and the design of what is about to be built in visual form, with all the availab
   there); opening a session shows its conversation. Where the sessions stand, as the title bar on the PC
   (`components/mobile.js`, `barCounts()` of `title-bar.js`): a badge on ☰ (red: blocked sessions, otherwise blue:
   unread items), the title bar's pills above the list (a tap opens the first session concerned), and ⏭ goes through
-  the sessions waiting for you, blocked then unread then waiting (`toSee()`), round the list, with its count. Reduced header, input at 16 px (no iOS
+  the sessions that need you, blocked then unread (`toSee()`; not the merely waiting ones), round the list, with its
+  count; with none, it shows a green ✓ All good. Reduced header, input at 16 px (no iOS
   zoom). 📎 attaches a file (everywhere), 📷 takes a photo (mobile), like the Claude app. PC unreachable (off,
   asleep, page server stopped: no answer within 10 s, or Caddy's 502/503/504): the service worker (`public/sw.js`)
   shows `public/offline.html` instead of a white screen, with "Try again" (automatic every 15 s); it caches only that

@@ -12,10 +12,10 @@ export function mobileView(v) {
   document.querySelectorAll('#nav-mobile [data-mobile]').forEach(b => b.classList.toggle('on', b.dataset.mobile === v));
 }
 
-/** Sessions that wait for you, in the order ⏭ goes through them: blocked, then unread, then waiting. Pure. */
+/** Sessions that need you, in the order ⏭ goes through them: blocked, then unread (not the merely waiting ones). Pure. */
 export function toSee(counts) {
   const seen = new Set();
-  return [...counts.blocked, ...counts.unread, ...counts.waiting].filter(s => !seen.has(s.slug) && seen.add(s.slug));
+  return [...counts.blocked, ...counts.unread].filter(s => !seen.has(s.slug) && seen.add(s.slug));
 }
 
 /** Small mark at the bottom of the screen, which fades away by itself (the shared toast() adds a ✓). */
@@ -51,8 +51,9 @@ export function mountMobile() {
     $('#nav-mobile [data-mobile="sessions"]').innerHTML = `☰<span>${esc(t('mobile.sessions'))}</span>${badge}`;
     const others = queue.filter(s => s.slug !== shown).length;
     const next = $('#nav-mobile [data-next]');
-    next.innerHTML = `⏭<span>${esc(t('mobile.next'))}</span>${others ? `<i class="nav-badge blue">${others}</i>` : ''}`;
-    next.classList.toggle('off', !others);
+    // Nothing to see: a green check says all is clear
+    next.innerHTML = others ? `⏭<span>${esc(t('mobile.next'))}</span><i class="nav-badge blue">${others}</i>` : `✓<span>${esc(t('mobile.allClear'))}</span>`;
+    next.classList.toggle('clear', !others);
     // Above the list: the pills of the title bar, a tap opens the first session concerned
     first = Object.fromEntries(Object.entries(counts).map(([k, list]) => [k, list.find(s => s.slug !== shown)?.slug || list[0]?.slug]));
     const pill = (kind, n) => (n ? `<button class="tb-pill ${kind}" data-tb="${kind}">${esc(t(`common.titleBar.${kind}`, { n }))}</button>` : '');
