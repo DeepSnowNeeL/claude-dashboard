@@ -4,6 +4,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-12-03
 
+- On the phone, a file's diff is readable: full screen, long lines wrap instead of being cut, the line numbers
+  take less room, and the header shows the file name with its state under it.
 - On the phone you now see where your sessions stand, as in the app's title bar on the PC: a badge on Sessions
   (red for blocked sessions, otherwise blue for unread messages), the blocked / waiting / at work / unread pills at
   the top of the session list, and a new **To see** button in the bottom bar that jumps to the next session that

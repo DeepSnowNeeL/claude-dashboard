@@ -151,7 +151,10 @@ export async function openViewer(path, list = null, index = 0, options = {}) {
     editor?.dispose(); editor = null;
     const body = v.querySelector('.vis-body');
     body.innerHTML = skeleton('code');
-    v.querySelector('.vis-name').textContent = c;
+    // The file name always readable: on a phone only it shows, its folder being cut first
+    const cut = Math.max(c.lastIndexOf('/'), c.lastIndexOf('\\')) + 1;
+    v.querySelector('.vis-name').innerHTML = `<span class="vis-dir">${esc(c.slice(0, cut))}</span>${esc(c.slice(cut))}`;
+    v.querySelector('.vis-name').title = c;
     paintTree(c, true);
     if (list) {
       // Opened from the tree: move to this file if it is in the list (a reading path may hold a file twice: stay on
@@ -178,13 +181,17 @@ export async function openViewer(path, list = null, index = 0, options = {}) {
       : !d.exists ? t('editor.viewer.state.deleted') : !d.tracked ? t('editor.viewer.state.untracked') : d.modified ? t('editor.viewer.state.modified') : t('editor.viewer.state.unchanged');
     // A new file (absent from the last commit, or added by the commit) has nothing to compare: one plain editor
     const diff = d.modified && d.tracked;
-    v.querySelector('[data-vis="mode"]').hidden = !diff;
+    // On a phone Monaco shows the diff inline by itself (too narrow for two columns): no mode to choose
+    const phone = matchMedia('(max-width: 900px)').matches;
+    v.querySelector('[data-vis="mode"]').style.display = !diff || phone ? 'none' : '';
     if (d.binary) { body.innerHTML = `<p class="m">${t('editor.viewer.binaryBody')}</p>`; return; }
     // With a guide: the step recalled above the editor, the path navigation under it
     body.innerHTML = guide ? `${bannerHtml(guide, i)}<div class="vis-host"></div>${footHtml(guide, i)}` : '';
     const host = body.querySelector('.vis-host') || body;
     const dark = isDarkTheme();
-    const common = { readOnly: true, automaticLayout: true, theme: dark ? 'vs-dark' : 'vs', minimap: { enabled: false }, scrollBeyondLastLine: false, fontSize: 12.5 * uiScale() };
+    const common = { readOnly: true, automaticLayout: true, theme: dark ? 'vs-dark' : 'vs', minimap: { enabled: false }, scrollBeyondLastLine: false, fontSize: 12.5 * uiScale(),
+      // On a phone the code wraps and the margins shrink: the width goes to the code, not to the gutters
+      ...(phone && { wordWrap: 'on', lineNumbersMinChars: 3, folding: false, glyphMargin: false, lineDecorationsWidth: 4, overviewRulerLanes: 0, renderOverviewRuler: false, scrollbar: { verticalScrollbarSize: 6, horizontalScrollbarSize: 6 } }) };
     const lang = languageOf(c);
     if (diff) {
       // Unchanged parts are folded: we land on the changes (a click unfolds them)

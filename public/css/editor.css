@@ -63,6 +63,12 @@
   .vis-handle { display: none !important; }
   .vis-frame.vis-frame { grid-template: "body" minmax(0, 1fr) / minmax(0, 1fr); }
   .vis-tree, .vis-list, .vis-frame .vis-tabs { display: none !important; }
+  /* Full screen, the file name on the first line, its state under it */
+  .viewer { inset: 0; border: 0; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .vis-head { flex-wrap: wrap; row-gap: 2px; padding: 6px 8px 6px 12px; }
+  .vis-name { flex: 1; }
+  .vis-dir { display: none; }
+  .vis-state { order: 3; flex-basis: 100%; font-size: calc(11px * var(--fs)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* Review with a guide (review-nav.js): reading path on the left, step above the diff, navigation under it */
