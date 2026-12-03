@@ -13,9 +13,22 @@
   .nav-mobile button { flex: 1; font: inherit; font-size: calc(18px * var(--fs)); background: none; border: 0; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
   .nav-mobile button span { font-size: calc(11px * var(--fs)); }
   .nav-mobile button.on { color: var(--accent); }
-  .nav-mobile button .dot-nav { position: absolute; margin: -18px 0 0 22px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  /* Counters of the bar (components/mobile.js): red = blocked sessions, blue = unread items or sessions to see */
+  .nav-mobile button { position: relative; }
+  .nav-mobile .nav-badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; font-style: normal; font-size: calc(10px * var(--fs)); font-weight: 700; line-height: 16px; text-align: center; color: #fff; }
+  .nav-mobile .nav-badge.red { background: var(--red); }
+  .nav-mobile .nav-badge.blue { background: #2563eb; }
+  .nav-mobile button[data-next] { color: var(--text); }
+  .nav-mobile button[data-next].off { opacity: .35; }
+  .nav-toast { bottom: calc(70px + env(safe-area-inset-bottom)); border-color: var(--line); }
+  /* Above the session list: where the sessions stand, as the title bar of the app on the PC */
+  .mobile-pills:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .mobile-pills .tb-pill { line-height: 26px; padding: 0 11px; border-radius: 13px; }
   .mobile-only { display: inline-flex; }
 }
+
+/* The pills above the list are for the phone only */
+.mobile-pills { display: none; }
 
 /* Mobile, last so it wins: header reduced to the title, the mode and End */
 @media (max-width: 900px) {

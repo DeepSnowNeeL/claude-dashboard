@@ -247,8 +247,11 @@ and the design of what is about to be built in visual form, with all the availab
 - **Skeleton loading**: what loads is shown right away in its animated grey form (`skeleton()` /
   `sessionSkeleton()` of `core/dom.js`: feed, panel, lines, code), never a frozen page. Resuming a session or creating
   one opens its skeleton view at once, title included, while the engine answers.
-- **Mobile** (under 900 px): one panel at a time, chosen by the bottom bar (☰ Sessions, 💬 Conversation, 📋 Tracker;
-  dot when a session is waiting); opening a session shows its conversation. Reduced header, input at 16 px (no iOS
+- **Mobile** (under 900 px): one panel at a time, chosen by the bottom bar (☰ Sessions, 💬 Conversation, 📋 Tracker,
+  ⏭ To see); opening a session shows its conversation. Where the sessions stand, as the title bar on the PC
+  (`components/mobile.js`, `barCounts()` of `title-bar.js`): a badge on ☰ (red: blocked sessions, otherwise blue:
+  unread items), the title bar's pills above the list (a tap opens the first session concerned), and ⏭ goes through
+  the sessions waiting for you, blocked then unread then waiting (`toSee()`), round the list, with its count. Reduced header, input at 16 px (no iOS
   zoom). 📎 attaches a file (everywhere), 📷 takes a photo (mobile), like the Claude app. PC unreachable (off,
   asleep, page server stopped: no answer within 10 s, or Caddy's 502/503/504): the service worker (`public/sw.js`)
   shows `public/offline.html` instead of a white screen, with "Try again" (automatic every 15 s); it caches only that
