@@ -84,7 +84,7 @@ function chart(a) {
   const y = v => H - B - (v / top) * (H - B - T);
   let s = '';
   for (let g = 0; g <= top; g += step) s += `<line x1="${L}" x2="${W}" y1="${y(g)}" y2="${y(g)}" class="grid"/><text x="${L - 5}" y="${y(g) + 3}" text-anchor="end">${g}</text>`;
-  const labelEvery = Math.max(1, Math.ceil(a.bars.length / 8));
+  const labelEvery = Math.max(1, Math.ceil(a.bars.length / 8)), years = a.bars.length && a.bars[0].day.slice(0, 4) !== a.bars.at(-1).day.slice(0, 4);
   a.bars.forEach((b, i) => {
     let base = 0;
     const x = L + i * bw + gap;
@@ -96,7 +96,8 @@ function chart(a) {
     s += `<rect data-i="${i}" x="${L + i * bw}" y="0" width="${bw}" height="${H - B}" fill="transparent"/>`;
     if ((a.bars.length - 1 - i) % labelEvery === 0) {
       const d = fromKey(b.day);
-      s += `<text x="${x + bw / 2 - gap}" y="${H - 5}" text-anchor="middle">${d.toLocaleDateString(locale(), { day: 'numeric', month: 'numeric' })}</text>`;
+      const last = i === a.bars.length - 1; // aligned on the right edge, otherwise it is cut
+      s += `<text x="${last ? W : x + bw / 2 - gap}" y="${H - 5}" text-anchor="${last ? 'end' : 'middle'}">${d.toLocaleDateString(locale(), { day: 'numeric', month: 'numeric', ...(years ? { year: '2-digit' } : {}) })}</text>`;
     }
   });
   return `<svg class="stats-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${s}</svg>`;
@@ -145,7 +146,7 @@ export function bindStatsTooltip(root, stats, treeProjects, period, project = ''
     const i = e.target.dataset?.i;
     if (i == null) { tip.hidden = true; return; }
     const b = a.bars[i], sum = b.values.reduce((x, y) => x + y, 0);
-    tip.innerHTML = `<b>${t('achievementsUi.stats.dayTotal', { date: esc(fromKey(b.day).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })), n: number(sum) })}</b>`
+    tip.innerHTML = `<b>${t('achievementsUi.stats.dayTotal', { date: esc(fromKey(b.day).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', ...(a.bars[0].day.slice(0, 4) !== a.bars.at(-1).day.slice(0, 4) ? { year: 'numeric' } : {}) })), n: number(sum) })}</b>`
       + b.values.map((v, j) => (v ? `<div><i class="stats-dot" style="background:${esc(a.series[j].color)}"></i>${esc(a.series[j].name)} ${number(v)}</div>` : '')).join('');
     tip.hidden = false;
     const box = svg.parentElement.getBoundingClientRect(), r = e.target.getBoundingClientRect();

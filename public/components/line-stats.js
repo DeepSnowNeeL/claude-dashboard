@@ -90,18 +90,21 @@ function tiles(a, who) {
     + tile(number(v[2]), t('achievementsUi.lines.commits'));
 }
 
-function label(b) {
+/** The bars cover more than one calendar year: the dates say their year. */
+const severalYears = bars => bars.length > 0 && bars[0].key.slice(0, 4) !== bars[bars.length - 1].key.slice(0, 4);
+function label(b, years) {
   const d = fromKey(b.month ? `${b.key}-01` : b.key);
-  return b.month ? d.toLocaleDateString(locale(), { month: 'short', year: '2-digit' }) : d.toLocaleDateString(locale(), { day: 'numeric', month: 'numeric' });
+  return b.month ? d.toLocaleDateString(locale(), { month: 'short', year: '2-digit' }) : d.toLocaleDateString(locale(), { day: 'numeric', month: 'numeric', ...(years ? { year: '2-digit' } : {}) });
 }
 const step = max => { const raw = max / 3, p = 10 ** Math.floor(Math.log10(raw || 1)); return [1, 2, 5, 10].map(x => x * p).find(x => x >= raw) || p; };
 
 function chart(a, who) {
   const W = 800, H = 210, L = 46, B = 20, T = 6, n = a.bars.length, bw = (W - L) / n, gap = bw > 6 ? 2 : 0;
   const s = [];
-  const labelEvery = Math.max(1, Math.ceil(n / 8));
+  const labelEvery = Math.max(1, Math.ceil(n / 8)), years = severalYears(a.bars);
   a.bars.forEach((b, i) => {
-    if ((n - 1 - i) % labelEvery === 0) s.push(`<text x="${L + i * bw + bw / 2}" y="${H - 5}" text-anchor="middle">${esc(label(b))}</text>`);
+    // The last label is aligned on the right edge, otherwise it is cut
+    if ((n - 1 - i) % labelEvery === 0) s.push(i === n - 1 ? `<text x="${W}" y="${H - 5}" text-anchor="end">${esc(label(b, years))}</text>` : `<text x="${L + i * bw + bw / 2}" y="${H - 5}" text-anchor="middle">${esc(label(b, years))}</text>`);
   });
   if (who === 'cmp') {
     const max = Math.max(1, ...a.bars.map(b => Math.max(b.me[0] + b.me[1], b.others[0] + b.others[1])));
@@ -181,10 +184,10 @@ export function bindLinesTooltip(root, stats, treeProjects, period, who, project
   svg.addEventListener('mousemove', e => {
     const b = a.bars[e.target.dataset?.i];
     if (!b) { tip.hidden = true; return; }
-    const d = fromKey(b.month ? `${b.key}-01` : b.key);
+    const d = fromKey(b.month ? `${b.key}-01` : b.key), year = severalYears(a.bars) ? { year: 'numeric' } : {};
     const title = b.month ? d.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
-      : b.days.length > 1 ? t('achievementsUi.lines.weekOf', { date: d.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) })
-        : d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+      : b.days.length > 1 ? t('achievementsUi.lines.weekOf', { date: d.toLocaleDateString(locale(), { day: 'numeric', month: 'long', ...year }) })
+        : d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', ...year });
     const row = (k, l) => `<div>${l} <span class="add">+${number(b[k][0])}</span> <span class="del">−${number(b[k][1])}</span> · ${t('achievementsUi.lines.commitsN', { n: b[k][2] })}</div>`;
     tip.innerHTML = `<b>${esc(title)}</b>${who !== 'others' ? row('me', t('achievementsUi.lines.me')) : ''}${who !== 'me' ? row('others', t('achievementsUi.lines.others')) : ''}`;
     tip.hidden = false;
