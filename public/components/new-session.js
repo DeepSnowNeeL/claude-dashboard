@@ -167,7 +167,9 @@ export function renderNewSession(initialCwd) {
   let branchList = [], bmode = 'here';
   const loadBranches = dir => {
     branchList = []; setMode('here', false);
-    $('#start-branch-zone').hidden = true;
+    // A worktree of the tree is a git folder: its zone shows at once, so the start button does not move down once the
+    // branches arrive; another folder waits for them
+    $('#start-branch-zone').hidden = !dir?.trim() || !worktreeOf(dir);
     if (!dir?.trim()) return;
     readBranches(dir).then(l => {
       if (pathKey($('#cwd')?.value) !== pathKey(dir)) return; // folder changed meanwhile

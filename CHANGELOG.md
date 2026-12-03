@@ -2,6 +2,11 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-03
+
+- New session page: in a folder of the tree, the Branch choice shows right away instead of once the branches are
+  read, so the Start button no longer moves down while you aim for it.
+
 ## 2026-12-02
 
 - Many subagents at once no longer hide the conversation: on the phone their tabs fit on one row you scroll
