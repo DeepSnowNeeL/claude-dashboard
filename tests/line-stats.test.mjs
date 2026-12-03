@@ -38,11 +38,28 @@ test('aggregateLines sums the period, me / the others, and the share of the code
     code: { 'e:/app': { lines: 200, days: { '2026-12-01': [8, 3], '2026-10-01': [50, 0] } } },
   };
   const a = aggregateLines(stats, [{ id: 'e:/app', name: 'App', color: '#123456' }], 7, new Date(2026, 11, 3));
-  assert.deepEqual(a.total, { me: [10, 2, 1], others: [5, 5, 2], code: [8, 3] });
+  assert.deepEqual(a.total, { me: [10, 2, 1], others: [5, 5, 2], code: [8, 3], all: [15, 7, 3] });
   assert.equal(a.lines, 200);
   assert.equal(a.bars.length, 7);
   assert.equal(a.projects[0].name, 'App');
   const all = aggregateLines(stats, [], 0, new Date(2026, 11, 3));
   assert.deepEqual(all.total.me, [110, 2, 2]);
   assert.equal(all.bars.length, 64); // from 1 October: one bar per day up to 120 days, per week beyond
+});
+
+test('aggregateLines: everyone adds me and the others, a project filters the others out', async () => {
+  const { aggregateLines } = await import('../public/components/line-stats.js');
+  const stats = {
+    projects: { 'e:/a': 'E:\a', 'e:/b': 'E:\b' },
+    days: { '2026-12-01': { 'e:/a': [10, 2, 1, 5, 5, 2], 'e:/b': [1, 1, 1, 0, 0, 0] } },
+    code: { 'e:/a': { lines: 100, days: { '2026-12-01': [8, 3] } }, 'e:/b': { lines: 50, days: { '2026-12-01': [1, 0] } } },
+  };
+  const all = aggregateLines(stats, [], 7, new Date(2026, 11, 3));
+  assert.deepEqual(all.total.all, [16, 8, 4]);
+  assert.equal(all.lines, 150);
+  const a = aggregateLines(stats, [], 7, new Date(2026, 11, 3), 'e:/a');
+  assert.deepEqual(a.total.all, [15, 7, 3]);
+  assert.deepEqual(a.total.code, [8, 3]);
+  assert.equal(a.lines, 100);
+  assert.deepEqual(a.projects.map(p => p.id), ['e:/a']);
 });

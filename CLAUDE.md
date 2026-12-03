@@ -441,7 +441,8 @@ and the design of what is about to be built in visual form, with all the availab
   `engine/decision-stats.mjs` (`DASH_DIR/metrics.json`, route `GET /api/stats/decisions`); the days before the first
   start are rebuilt once from the transcripts (`backfillFrom` / `backfilledBefore`, about 7 s in the background). The
   page (`components/decision-stats.js`) aggregates the period (7, 30, 90 days, all: `dash-stats-period`).
-  Second view, **📝 Lines of code** (Me / The others / Compare): lines added / deleted per day from the git commits of
+  A project selector (`dash-stats-project`, all by default) filters both views.
+  Second view, **📝 Lines of code** (Me / The others / Everyone / Compare): lines added / deleted per day from the git commits of
   the projects (all branches, no merges, lock and binary files left out; "me" = the git config emails) and the share
   of today's code written or modified in the period (`git blame` of the main worktree's HEAD); `engine/line-stats.mjs`
   caches per commit and per file blob in `DASH_DIR/line-stats.json` (first reading of a big repo: minutes, in the

@@ -26,6 +26,7 @@ export default {
   quoted: '"{title}"',
   stats: {
     tab: 'Statistics',
+    allProjects: 'All projects',
     kind: { decisions: '🗳️ Decisions', lines: '📝 Lines of code' },
     days: '{n} d',
     all: 'All',
@@ -47,7 +48,7 @@ export default {
     dayTotal: '{date}: {n}',
   },
   lines: {
-    who: { me: 'Me', others: 'The others', cmp: 'Compare' },
+    who: { all: 'Everyone', me: 'Me', others: 'The others', cmp: 'Compare' },
     me: 'me', others: 'the others',
     added: 'lines added', deleted: 'lines deleted', addedShort: 'added', deletedShort: 'deleted',
     code: 'of the code ({n} lines) written or modified in the period',
@@ -61,6 +62,7 @@ export default {
     commitsN: { one: '{n} commit', other: '{n} commits' },
     split: 'Split',
     chart: {
+      all: "Per day: everyone's additions above, deletions below",
       me: 'Per day: my additions above, my deletions below',
       others: 'Per day: the other authors',
       cmp: 'Per day: me and the others (added + deleted)',

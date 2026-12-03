@@ -25,6 +25,7 @@ export default {
   toastAchievement: 'Haut fait · {tier}',
   stats: {
     tab: 'Statistiques',
+    allProjects: 'Tous les projets',
     kind: { decisions: '🗳️ Décisions', lines: '📝 Lignes de code' },
     days: '{n} j',
     all: 'Tout',
@@ -46,7 +47,7 @@ export default {
     dayTotal: '{date} : {n}',
   },
   lines: {
-    who: { me: 'Moi', others: 'Les autres', cmp: 'Comparer' },
+    who: { all: 'Tous', me: 'Moi', others: 'Les autres', cmp: 'Comparer' },
     me: 'moi', others: 'les autres',
     added: 'lignes ajoutées', deleted: 'lignes supprimées', addedShort: 'ajoutées', deletedShort: 'supprimées',
     code: 'du code ({n} lignes) écrit ou modifié dans la période',
@@ -60,6 +61,7 @@ export default {
     commitsN: { one: '{n} commit', other: '{n} commits' },
     split: 'Répartition',
     chart: {
+      all: 'Par jour : ajouts de tout le monde au-dessus, suppressions en dessous',
       me: 'Par jour : mes ajouts au-dessus, mes suppressions en dessous',
       others: 'Par jour : les autres auteurs',
       cmp: 'Par jour : moi et les autres (ajoutées + supprimées)',

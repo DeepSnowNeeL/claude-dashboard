@@ -72,11 +72,22 @@ function card(f) {
 // 📊 Statistics: decisions or lines of code (components/decision-stats.js, line-stats.js)
 const statsKind = () => (read('dash-stats-kind', 'decisions') === 'lines' ? 'lines' : 'decisions');
 let linesPoll = null;
+const statsProject = () => read('dash-stats-project', '');
+/** Projects of the displayed statistics, by name (the tree's, otherwise the folder's). */
+function projectSelect(stats) {
+  const meta = new Map(projects().map(p => [p.id, p.name]));
+  const list = Object.entries(stats?.projects || {}).map(([id, dir]) => [id, meta.get(id) || String(dir).split(/[\\/]/).filter(Boolean).pop() || id])
+    .sort((x, y) => x[1].localeCompare(y[1]));
+  const sel = statsProject();
+  return `<select class="stats-project" data-project>${[['', t('achievementsUi.stats.allProjects')], ...list].map(([id, name]) => `<option value="${esc(id)}" ${id === sel ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>`;
+}
 function loadStats() { if (statsKind() === 'lines') loadLineStats(); else loadDecisionStats(); }
 function statsTab() {
   const kind = statsKind();
-  return `<div class="stats"><div class="stats-kind">${['decisions', 'lines'].map(k => `<button class="${k === kind ? 'sel' : ''}" data-kind="${k}">${t(`achievementsUi.stats.kind.${k}`)}</button>`).join('')}${kind === 'lines' ? `<span class="ach-tabs-gap"></span>${whoSwitch(statsWho())}` : ''}</div>
-    ${kind === 'lines' ? linesView(lineStats(), projects(), statsPeriod(), statsWho()) : statsView(decisionStats(), projects(), statsPeriod())}</div>`;
+  const stats = kind === 'lines' ? lineStats() : decisionStats(), project = stats?.projects?.[statsProject()] ? statsProject() : '';
+  return `<div class="stats"><div class="stats-kind">${['decisions', 'lines'].map(k => `<button class="${k === kind ? 'sel' : ''}" data-kind="${k}">${t(`achievementsUi.stats.kind.${k}`)}</button>`).join('')}
+      ${projectSelect(stats)}${kind === 'lines' ? `<span class="ach-tabs-gap"></span>${whoSwitch(statsWho())}` : ''}</div>
+    ${kind === 'lines' ? linesView(lineStats(), projects(), statsPeriod(), statsWho(), project) : statsView(decisionStats(), projects(), statsPeriod(), project)}</div>`;
 }
 
 function paintWindow(backdrop) {
@@ -105,10 +116,10 @@ function paintWindow(backdrop) {
   grid.scrollTop = scroll;
   if (tab !== 'stats') return;
   if (statsKind() === 'lines') {
-    if (lineStats()) bindLinesTooltip(grid, lineStats(), projects(), statsPeriod(), statsWho());
+    if (lineStats()) bindLinesTooltip(grid, lineStats(), projects(), statsPeriod(), statsWho(), lineStats().projects?.[statsProject()] ? statsProject() : '');
     // Reading in progress (first blame of a big repo): figures refreshed every 5 s while the view is shown
     if (lineStats()?.running && !linesPoll) linesPoll = setTimeout(() => { linesPoll = null; if (backdrop.isConnected) loadLineStats(); }, 5000);
-  } else if (decisionStats()) bindStatsTooltip(grid, decisionStats(), projects(), statsPeriod());
+  } else if (decisionStats()) bindStatsTooltip(grid, decisionStats(), projects(), statsPeriod(), decisionStats().projects?.[statsProject()] ? statsProject() : '');
 }
 
 export function openAchievements() {
@@ -131,6 +142,9 @@ export function openAchievements() {
     if (e.target.closest('a')) return close(); // link to the session
     const c = e.target.closest('.ach-card[data-id]');
     if (c) { const id = c.dataset.id; if (expanded.has(id)) expanded.delete(id); else expanded.add(id); paintWindow(backdrop); }
+  });
+  backdrop.addEventListener('change', e => {
+    if (e.target.matches('[data-project]')) { write('dash-stats-project', e.target.value); paintWindow(backdrop); }
   });
   backdrop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   document.body.append(backdrop);

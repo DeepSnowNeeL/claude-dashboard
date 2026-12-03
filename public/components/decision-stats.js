@@ -31,7 +31,7 @@ export function periodDays(stats, period, today) {
  * @param {object} stats metrics.json as given by the engine
  * @param {object[]} treeProjects `projects` signal (name, color of the tree)
  */
-export function aggregate(stats, treeProjects, period, today = new Date()) {
+export function aggregate(stats, treeProjects, period, today = new Date(), project = '') {
   const days = periodDays(stats, period, today), todayKey = dayKey(today);
   const meta = new Map(treeProjects.map(p => [p.id, p]));
   const perProject = new Map();
@@ -46,6 +46,7 @@ export function aggregate(stats, treeProjects, period, today = new Date()) {
   const inPeriod = new Set(days);
   for (const [day, byProject] of Object.entries(stats.days)) {
     for (const [id, c] of Object.entries(byProject)) {
+      if (project && id !== project) continue;
       const p = of(id);
       p.total += c.n; total += c.n; follows += c.follows;
       if (inPeriod.has(day)) { p.period += c.n; periodTotal += c.n; periodFollows += c.follows; }
@@ -109,9 +110,9 @@ function trend(a, p) {
 }
 
 /** HTML of the tab (in place of the grid of achievements). */
-export function statsView(stats, treeProjects, period) {
+export function statsView(stats, treeProjects, period, project = '') {
   if (!stats) return `<div class="stats"><div class="m">${t('achievementsUi.stats.loading')}</div></div>`;
-  const a = aggregate(stats, treeProjects, period);
+  const a = aggregate(stats, treeProjects, period, new Date(), project);
   if (!a.total) return `<div class="stats"><div class="m">${stats.backfilledBefore ? t('achievementsUi.stats.empty') : t('achievementsUi.stats.rebuilding')}</div></div>`;
   const since = a.first ? fromKey(a.first).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   const periodLabel = period ? t('achievementsUi.stats.lastDays', { n: period }) : t('achievementsUi.stats.allTime');
@@ -135,10 +136,10 @@ export function statsView(stats, treeProjects, period) {
 }
 
 /** Hover on a bar: detail of the day. */
-export function bindStatsTooltip(root, stats, treeProjects, period) {
+export function bindStatsTooltip(root, stats, treeProjects, period, project = '') {
   const svg = root.querySelector('.stats-chart'), tip = root.querySelector('.stats-tip');
   if (!svg || !tip) return;
-  const a = aggregate(stats, treeProjects, period);
+  const a = aggregate(stats, treeProjects, period, new Date(), project);
   svg.addEventListener('mousemove', e => {
     const i = e.target.dataset?.i;
     if (i == null) { tip.hidden = true; return; }

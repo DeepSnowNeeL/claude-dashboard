@@ -11,6 +11,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 - The Statistics tab also shows your **lines of code**: lines added and deleted per day and per project from the
   git commits, for you, for the other authors, or both compared, and the share of each project's code written or
   modified during the period. The first reading of a big repository takes a few minutes in the background.
+- Both statistics views can show one project only (selector next to the view switch), and the lines of code have an
+  Everyone view (you and the others together).
 - On the phone, a file's diff is readable: full screen, long lines wrap instead of being cut, the line numbers
   take less room, and the header shows the file name with its state under it.
 - On the phone you now see where your sessions stand, as in the app's title bar on the PC: a badge on Sessions

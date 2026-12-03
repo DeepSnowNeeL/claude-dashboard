@@ -93,6 +93,7 @@
 .stats-kind button.sel { background: var(--card); color: var(--text); border-color: var(--line); }
 .stats-periods button { font: inherit; font-size: calc(12px * var(--fs)); padding: 3px 10px; border-radius: 10px; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .stats-periods button.sel { background: var(--text); color: var(--card); }
+.stats-project { font: inherit; font-size: calc(12.5px * var(--fs)); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); margin-left: 6px; max-width: 220px; }
 .stats-computing { font-size: calc(12px * var(--fs)); color: var(--muted); }
 .stats .add { color: #22c55e; } .stats .del { color: #ef4444; }
 .stats-chart .axis { stroke: var(--line); stroke-width: 1; }

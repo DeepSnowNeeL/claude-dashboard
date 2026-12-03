@@ -46,8 +46,9 @@ Mockup: `.claude/mockups/decisions-metriques.html` (v2).
 
 ## Lines of code
 
-Second view of the tab (switch 🗳️ Decisions / 📝 Lines of code, `dash-stats-kind`), with Me / The others / Compare
-(`dash-stats-who`). Mockup: `.claude/mockups/stats-lignes.html` (v2).
+Second view of the tab (switch 🗳️ Decisions / 📝 Lines of code, `dash-stats-kind`), with Me / The others / Everyone /
+Compare (`dash-stats-who`). A project selector next to the switch (`dash-stats-project`, all projects by default)
+filters both views: tiles, chart and table of that project only. Mockup: `.claude/mockups/stats-lignes.html` (v2).
 
 - **Source**: the git commits of each project (main worktree of the tree's projects and of the decision statistics),
   all branches (`rev-list --all`), without merges; added / deleted lines as `--numstat` gives them (no "modified"),
