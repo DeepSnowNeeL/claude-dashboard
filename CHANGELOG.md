@@ -4,6 +4,10 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-12-03
 
+- The achievements window has a new **Statistics** tab: how many decisions you take per day and per project
+  (your answers to the decision cards), as a chart stacked by project, with the overall total, today's count, the
+  average per worked day and how often you followed Claude's recommendation. Your past decisions are counted too,
+  read once from the Claude Code history.
 - On the phone, a file's diff is readable: full screen, long lines wrap instead of being cut, the line numbers
   take less room, and the header shows the file name with its state under it.
 - On the phone you now see where your sessions stand, as in the app's title bar on the PC: a badge on Sessions

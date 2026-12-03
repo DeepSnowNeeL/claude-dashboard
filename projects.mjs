@@ -267,6 +267,24 @@ function worktrees(dir) {
 }
 
 /**
+ * Main worktree of the repo containing `dir` (the tree's project), or `dir` itself outside git. A folder that no longer
+ * exists (worktree removed) is looked up from its nearest existing parent, or from the repo next to it whose name it
+ * extends (`App-1234-export` → `App`, as createWorktree names them).
+ */
+export async function projectOf(dir) {
+  let d = path.resolve(dir), missing = null;
+  while (!fs.existsSync(d) && path.dirname(d) !== d) { missing = path.basename(d); d = path.dirname(d); }
+  let wts = fs.existsSync(d) ? await worktrees(d) : null;
+  if (!wts && missing) {
+    let names = [];
+    try { names = fs.readdirSync(d, { withFileTypes: true }).filter(e => e.isDirectory() && missing.startsWith(`${e.name}-`)).map(e => e.name); } catch { /* unreadable parent */ }
+    const sibling = names.sort((a, b) => b.length - a.length)[0];
+    if (sibling) wts = await worktrees(path.join(d, sibling));
+  }
+  return wts?.[0]?.path || path.normalize(dir);
+}
+
+/**
  * Projects to show: those of the given session folders and those added by hand.
  * @param {string[]} dirs cwd of the sessions
  * @returns {Promise<{id, name, path, added, ticketUrl, worktrees: {id, path, branch, detached, head, main}[]}[]>}

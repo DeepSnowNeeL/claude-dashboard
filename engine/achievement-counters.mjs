@@ -4,6 +4,7 @@ import { record, add, gainXp, markDay, achievementState, save, sessionAchievemen
 import { analyzeMessage, momentOf } from './achievements/message.mjs';
 import { XP } from './achievements/definitions.mjs';
 import { sessions, drivers } from './registry.mjs';
+import { countDecisions } from './decision-stats.mjs';
 
 /** Origin of a request relayed by the page (x-dash-origin header): 'pc', 'wifi' or 'internet'. */
 export const originOf = req => (['wifi', 'internet'].includes(req.headers['x-dash-origin']) ? req.headers['x-dash-origin'] : 'pc');
@@ -30,6 +31,7 @@ export function onDevMessage(slug, text, origin = 'pc', { devTurn = true } = {})
     else { e.decisions.recoStreak = 0; add('rebel', 1, slug); }
     save();
   }
+  countDecisions(data?.cwd, a.lines, now).catch(e => console.warn(`decision stats: ${e.message}`)); // 📊 Statistics tab
 
   // Rhythm (local time)
   const m = momentOf(now);

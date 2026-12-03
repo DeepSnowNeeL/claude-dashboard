@@ -17,6 +17,7 @@ import { sseClients } from './engine/broadcast.mjs';
 import { SESSIONS_DIR } from './engine/board.mjs';
 import { autoArchive } from './engine/archives.mjs';
 import { loadProgress, writeProgress } from './engine/progress.mjs';
+import { backfillDecisionStats, writeDecisionStats } from './engine/decision-stats.mjs';
 import { startPlanAchievements } from './engine/plan-achievements.mjs';
 import routes from './engine/routes.mjs';
 import { startPush } from './engine/push.mjs';
@@ -59,7 +60,9 @@ async function handle(req, res) {
 trackers.init(); // installation already in use: it keeps its display ("Dev tracker")
 loadFromDisk();
 loadProgress(); // levels and achievements: a threshold changed in the definitions applies here
-process.on('exit', () => { try { writeProgress(); } catch { /* disk unavailable: we lose at most one second */ } });
+process.on('exit', () => { try { writeProgress(); writeDecisionStats(); } catch { /* disk unavailable: we lose at most one second */ } });
+// Decisions per day and project: the days before the first start come from the transcripts, once, in the background
+backfillDecisionStats().catch(e => console.warn(`decision stats: ${e.message}`));
 startPlanAchievements();
 startPush(); // phone notifications of the blocked sessions, when the PC is idle
 setInterval(() => { for (const r of sseClients) r.write(': ping\n\n'); }, 25000);

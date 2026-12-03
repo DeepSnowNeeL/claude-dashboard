@@ -20,6 +20,7 @@ import { createWorktree, switchBranch, tree } from '../projects.mjs';
 
 import { readProcesses, killProcess } from './processes.mjs';
 import { progressView, markAchievementsSeen, announcementsSince } from './progress.mjs';
+import { decisionStats } from './decision-stats.mjs';
 import { originOf, onDevMessage, onOrigin, onCreate, onInterrupt, onWorktree, onSeen } from './achievement-counters.mjs';
 import { headCommit } from '../server/updates.mjs';
 import * as push from './push.mjs';
@@ -512,6 +513,7 @@ export default {
   'GET /api/progress': async (req, res) => sendJson(res, 200, progressView()),
   'POST /api/progress/seen': async (req, res) => { markAchievementsSeen(); return sendJson(res, 200, { ok: true }); },
   'GET /api/progress/announcements': async (req, res, { url }) => sendJson(res, 200, announcementsSince(url.searchParams.get('since'))),
+  'GET /api/stats/decisions': async (req, res) => sendJson(res, 200, decisionStats()),
   // What the page sees and the engine does not (worktree removed from its right-click menu)
   'POST /api/progress/event': async (req, res) => {
     let body = {};

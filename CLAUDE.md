@@ -436,6 +436,11 @@ and the design of what is about to be built in visual form, with all the availab
   holds the only usage probe, `/api/usage` is relayed to it). Page: 🏆 badge next to ⚙ Options, window and toasts
   (`components/achievements.js`, SSE `achievement`); the app notifies gold and above
   (`/api/progress/announcements`). Names and descriptions live in the `achievements` dictionaries, keyed by id.
+  **📊 Statistics** tab of the 🏆 window (spec `docs/specs/2026-12-03-decision-stats.md`): answer lines to decision
+  cards per local day and per project (main worktree, `projectOf()` of `projects.mjs`), counted by `onDevMessage` into
+  `engine/decision-stats.mjs` (`DASH_DIR/metrics.json`, route `GET /api/stats/decisions`); the days before the first
+  start are rebuilt once from the transcripts (`backfillFrom` / `backfilledBefore`, about 7 s in the background). The
+  page (`components/decision-stats.js`) aggregates the period (7, 30, 90 days, all: `dash-stats-period`).
   Images: `node scripts/achievement-images.mjs [id…]` (gpt-image-2, key `OPENAI_API_KEY` or a `.env` file given by
   `DASH_OPENAI_ENV`), `public/achievements/<id>.webp`.
 - **Subscription usage** at the bottom of the list: `usage_EXPERIMENTAL…` of the SDK through a probe query that sends

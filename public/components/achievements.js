@@ -1,8 +1,9 @@
 // Levels and achievements: badge next to ⚙ Options, 🏆 window, toasts (SSE event `achievement`).
 import { $, esc } from '../core/dom.js';
 import { effect } from '../core/signals.js';
-import { progress, sessions } from '../core/state.js';
-import { loadProgress, markAchievementsSeen } from '../services/progress.js';
+import { progress, sessions, projects, decisionStats } from '../core/state.js';
+import { loadProgress, markAchievementsSeen, loadDecisionStats } from '../services/progress.js';
+import { PERIODS, statsPeriod, setStatsPeriod, statsView, bindStatsTooltip } from './decision-stats.js';
 import { t, locale } from '../i18n/index.js';
 
 const tierName = tier => t(`achievementsUi.tiers.${tier}`);
@@ -84,9 +85,13 @@ function paintWindow(backdrop) {
       <div class="ach-summary"><b>${p.earned} / ${p.total}</b>${t('achievementsUi.unlocked')}<br>${t('achievementsUi.today', { xp: number(p.dayXp) })}</div>
       <button class="close-x" title="${t('common.closeEsc')}">×</button>
     </div>
-    <div class="ach-tabs">${[{ id: 'all', name: t('achievementsUi.all') }, ...p.categories].map(c => `<button class="${c.id === tab ? 'sel' : ''}" data-tab="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
-    <div class="ach-grid">${families.map(card).join('')}</div>`;
-  backdrop.querySelector('.ach-grid').scrollTop = scroll;
+    <div class="ach-tabs">${[{ id: 'all', name: t('achievementsUi.all') }, ...p.categories].map(c => `<button class="${c.id === tab ? 'sel' : ''}" data-tab="${esc(c.id)}">${esc(c.name)}</button>`).join('')}
+      <span class="ach-tabs-gap"></span><button class="${tab === 'stats' ? 'sel' : ''}" data-tab="stats">📊 ${t('achievementsUi.stats.tab')}</button>
+      ${tab === 'stats' ? `<span class="stats-periods">${PERIODS.map(n => `<button class="${n === statsPeriod() ? 'sel' : ''}" data-period="${n}">${n ? t('achievementsUi.stats.days', { n }) : t('achievementsUi.stats.all')}</button>`).join('')}</span>` : ''}</div>
+    <div class="ach-grid ${tab === 'stats' ? 'stats-grid' : ''}">${tab === 'stats' ? statsView(decisionStats(), projects(), statsPeriod()) : families.map(card).join('')}</div>`;
+  const grid = backdrop.querySelector('.ach-grid');
+  grid.scrollTop = scroll;
+  if (tab === 'stats' && decisionStats()) bindStatsTooltip(grid, decisionStats(), projects(), statsPeriod());
 }
 
 export function openAchievements() {
@@ -99,14 +104,17 @@ export function openAchievements() {
   backdrop.addEventListener('click', e => {
     if (e.target === backdrop || e.target.closest('.close-x')) return close();
     const o = e.target.closest('[data-tab]');
-    if (o) { tab = o.dataset.tab; backdrop.querySelector('.ach-grid').scrollTop = 0; return paintWindow(backdrop); }
+    if (o) { tab = o.dataset.tab; backdrop.querySelector('.ach-grid').scrollTop = 0; if (tab === 'stats') loadDecisionStats(); return paintWindow(backdrop); }
+    const period = e.target.closest('[data-period]');
+    if (period) { setStatsPeriod(Number(period.dataset.period)); return paintWindow(backdrop); }
     if (e.target.closest('a')) return close(); // link to the session
     const c = e.target.closest('.ach-card[data-id]');
     if (c) { const id = c.dataset.id; if (expanded.has(id)) expanded.delete(id); else expanded.add(id); paintWindow(backdrop); }
   });
   backdrop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   document.body.append(backdrop);
-  const stop = effect(() => paintWindow(backdrop));
+  if (tab === 'stats') loadDecisionStats();
+  const stop = effect(() => { decisionStats(); paintWindow(backdrop); }); // read here: the tab can be chosen after the effect ran
   backdrop.querySelector('.ach-window').focus();
 }
 

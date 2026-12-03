@@ -21,5 +21,6 @@ export const attachments = signal([]); // { id, file: File, preview: object URL 
 /** Folder of the displayed session: base of relative paths (kept while the next one loads). */
 export const relativeDir = signal(null);
 export const progress = signal(null); // levels and achievements (GET /api/progress)
+export const decisionStats = signal(null); // decisions per day and project (GET /api/stats/decisions), read when its tab opens
 /** Server mode (Docker): no desktop actions (explorer, VS Code, terminals); set at startup from GET /api/language. */
 export const serverMode = signal(false);
