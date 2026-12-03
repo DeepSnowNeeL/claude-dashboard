@@ -32,7 +32,8 @@ export function periodDays(stats, period, today) {
  * @param {object[]} treeProjects `projects` signal (name, color of the tree)
  */
 export function aggregate(stats, treeProjects, period, today = new Date(), project = '') {
-  const days = periodDays(stats, period, today), todayKey = dayKey(today);
+  const own = project ? { days: Object.fromEntries(Object.entries(stats.days).filter(([, p]) => p[project])) } : stats;
+  const days = periodDays(own, period, today), todayKey = dayKey(today);
   const meta = new Map(treeProjects.map(p => [p.id, p]));
   const perProject = new Map();
   let total = 0, follows = 0, periodTotal = 0, periodFollows = 0;
@@ -67,7 +68,7 @@ export function aggregate(stats, treeProjects, period, today = new Date(), proje
   if (rest.length) series.push({ ids: rest.map(p => p.id), name: t('achievementsUi.stats.others', { n: rest.length }), color: OTHERS });
   const bars = days.map(day => ({ day, values: series.map(s => s.ids.reduce((a, id) => a + (stats.days[day]?.[id]?.n || 0), 0)) }));
   const worked = bars.filter(b => b.values.some(Boolean)).length;
-  const first = Object.keys(stats.days).sort()[0] || null;
+  const first = Object.keys(own.days).sort()[0] || null;
   return {
     total, today: sorted.reduce((a, p) => a + p.today, 0), first,
     average: worked ? periodTotal / worked : 0, followed: periodTotal ? periodFollows / periodTotal : null,

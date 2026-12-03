@@ -34,7 +34,7 @@ function buckets(days) {
 /** Figures of the view, for one period, all the projects or one (`project`: its id). */
 export function aggregateLines(stats, treeProjects, period, today = new Date(), project = '') {
   const keep = id => !project || id === project;
-  const first = Object.keys(stats.days).sort()[0];
+  const first = Object.keys(stats.days).filter(d => !project || stats.days[d][project]).sort()[0]; // "all": from the project's first commit
   const days = periodDays({ days: first ? { [first]: 1 } : {} }, period, today), inPeriod = new Set(days);
   const meta = new Map(treeProjects.map(p => [p.id, p]));
   const sum = () => ({ me: [0, 0, 0], others: [0, 0, 0], code: [0, 0] });

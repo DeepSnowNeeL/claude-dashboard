@@ -63,3 +63,14 @@ test('aggregateLines: everyone adds me and the others, a project filters the oth
   assert.equal(a.lines, 100);
   assert.deepEqual(a.projects.map(p => p.id), ['e:/a']);
 });
+
+test('aggregateLines: "all" starts at the first commit of the selected project', async () => {
+  const { aggregateLines } = await import('../public/components/line-stats.js');
+  const stats = {
+    projects: { 'e:/a': 'E:\a', 'e:/b': 'E:\b' },
+    days: { '2020-01-01': { 'e:/b': [1, 0, 1, 0, 0, 0] }, '2026-12-01': { 'e:/a': [1, 0, 1, 0, 0, 0] } },
+    code: {},
+  };
+  assert.equal(aggregateLines(stats, [], 0, new Date(2026, 11, 3), 'e:/a').bars.length, 3);
+  assert.ok(aggregateLines(stats, [], 0, new Date(2026, 11, 3)).bars.length > 3);
+});
