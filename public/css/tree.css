@@ -146,3 +146,7 @@
 .cat-row:hover { background: color-mix(in srgb, var(--link) 12%, transparent); }
 .cat-row .n { margin-left: auto; }
 .sess.has-cat.blocked { border-left-color: var(--red); background: var(--red-bg); }
+
+/* Session whose tracker is not its project's: the profile's icon at the end of the title line */
+.sess .trk { float: right; font-weight: 400; font-size: calc(12px * var(--fs)); margin-left: 6px; }
+.sess.compact .trk { float: none; flex-shrink: 0; }

@@ -1,6 +1,7 @@
 {
   "id": "simple",
   "name": { "fr": "Suivi simple", "en": "Simple tracker" },
+  "icon": "📋",
   "description": {
     "fr": "Avancement, points clés, fichiers et liens. Le profil livré avec l'application : /tracker pour en composer un autre.",
     "en": "Progress, key points, files and links. The profile shipped with the app: /tracker to compose another one."

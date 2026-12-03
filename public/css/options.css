@@ -150,3 +150,10 @@
 .options-group #opt-tts-piper .btn { margin-left: 6px; }
 .options-group > .btn { align-self: flex-start; }
 .options-group textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-size: calc(13px * var(--fs)); background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; resize: vertical; }
+
+/* ⚙ Options → Tracker: profiles and their icon */
+.tracker-icons { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fs)); }
+.tracker-icons th { text-align: left; font-weight: 500; color: var(--muted); font-size: calc(11px * var(--fs)); }
+.tracker-icons td, .tracker-icons th { padding: 4px 6px; border-bottom: 1px solid var(--line-light); }
+.modal .tracker-icons input.icon { width: 3.2em; text-align: center; font-size: calc(15px * var(--fs)); padding: 2px; }
+.tracker-icons .link { font-size: calc(11px * var(--fs)); }

@@ -50,7 +50,11 @@ export const readMcp = slug => api(`/api/sessions/${slug}/mcp`);
 export const mcpAction = (slug, action, name, active) => api(`/api/sessions/${slug}/mcp/${action}`, { name, active });
 
 /** Creates an empty session in a folder (`branch`: new worktree, or `git switch` in the folder with `switchHere`); returns { slug }. */
-export const create = (cwd, mode, branch, model, text, base, switchHere) => api('/api/sessions', { cwd, mode, ...(branch ? { branch } : {}), ...(base ? { base } : {}), ...(switchHere ? { switch: true } : {}), ...(model ? { model } : {}), ...(text ? { text } : {}) });
+export const create = (cwd, mode, branch, model, text, base, switchHere, tracker) => api('/api/sessions', { cwd, mode, ...(branch ? { branch } : {}), ...(base ? { base } : {}), ...(switchHere ? { switch: true } : {}), ...(model ? { model } : {}), ...(text ? { text } : {}), ...(tracker ? { tracker } : {}) });
+/** Tracker profiles a session in `dir` can be given: `{ profiles: [{ id, name, icon, origin, where? }], project }`. */
+export const readTrackerProfiles = dir => api(`/api/tracker-profiles?dir=${encodeURIComponent(dir || '')}`);
+/** Tracker profile of one session (`id` null: its folder's); the engine reloads it so that Claude gets the instructions. */
+export const setSessionTracker = (slug, id) => api(`/api/sessions/${slug}/tracker`, { id: id || null });
 /** Models offered for a new session (`{ models: [{ value, displayName, description }] }`). */
 export const readAvailableModels = () => api('/api/models');
 /** Resumes a conversation from the history of the folder; `h` = { sessionId, cwd, title, firstPrompt }. */

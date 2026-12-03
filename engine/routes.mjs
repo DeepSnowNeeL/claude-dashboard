@@ -10,7 +10,7 @@ import { feedFromHistory, agentFeedFromHistory, MODES, FILES_DIR, attachmentUrl 
 import { sendJson, readBody, readBinary, serveFile, applyLanguage, norm, logError } from '../common.mjs';
 import { t, LANGUAGES } from '../public/i18n/index.js';
 import * as trackers from '../trackers.mjs';
-import { sessions, drivers, resumable, newSession, resume, backfillWorkDirs, endSession, reloadSession, summarize, workInProgress } from './sessions.mjs';
+import { sessions, drivers, resumable, newSession, resume, backfillWorkDirs, endSession, reloadSession, chooseTracker, summarize, workInProgress } from './sessions.mjs';
 import { sseClients, broadcast, broadcastRestarting } from './broadcast.mjs';
 import { SESSIONS_DIR, updateBoard, count, markSeen } from './board.mjs';
 import { ARCHIVE_DIR, readOptions, OPTIONS_FILE, archiveSession, archiveOf, autoArchive } from './archives.mjs';
@@ -94,7 +94,10 @@ async function create(req, res) {
     if (!known.some(m => m.value === body.model)) return sendJson(res, 400, { error: t('driver.errors.unknownModel', { model: String(body.model) }) });
     model = body.model;
   }
-  const slug = newSession(cwd, text, MODES[body.mode] ? body.mode : 'all', undefined, model);
+  // Tracker chosen in the form (absent: the folder's)
+  let trackerChoice;
+  if (body.tracker) { try { trackerChoice = trackers.choiceFor(String(body.tracker), cwd); } catch (e) { return sendJson(res, 400, { error: e.message }); } }
+  const slug = newSession(cwd, text, MODES[body.mode] ? body.mode : 'all', undefined, model, undefined, trackerChoice);
   onCreate(slug, originOf(req), text);
   return sendJson(res, 200, { slug });
 }
@@ -229,6 +232,33 @@ async function trackerOptions(req, res, { url }) {
   broadcast('*'); // the pages reread the list…
   for (const slug of sessions.keys()) broadcast(slug); // …and the displayed session: its Tracker panel follows
   return sendJson(res, 200, trackers.trackerSettings(dir ? [dir] : []));
+}
+
+// Icon of a tracker profile on this installation (⚙ Options → Tracker; PC only, like /api/trackers)
+async function trackerIcon(req, res) {
+  let body;
+  try { body = JSON.parse(await readBody(req)); } catch { return sendJson(res, 400, err('invalidJson')); }
+  try { trackers.writeIcon(body?.id, String(body?.icon || '').trim()); } catch (e) { return sendJson(res, 400, { error: e.message }); }
+  broadcast('*');
+  for (const slug of sessions.keys()) broadcast(slug);
+  return sendJson(res, 200, { ok: true });
+}
+// Profiles a session can be given (New session page, header menu): names, icons and origins only, allowed everywhere
+async function trackerProfiles(req, res, { url }) {
+  const dir = url.searchParams.get('dir');
+  const cwd = dir && fs.existsSync(dir) ? dir : null;
+  const project = cwd ? trackers.profileOf(cwd).profile : null;
+  return sendJson(res, 200, { profiles: trackers.availableProfiles(cwd), project: project ? { id: project.id, name: project.name, icon: trackers.iconOf(project) } : null });
+}
+// Tracker of one session, from its header: { id } (null = its folder's)
+async function sessionTracker(req, res, { params: { slug } }) {
+  let body;
+  try { body = JSON.parse(await readBody(req)); } catch { return sendJson(res, 400, err('invalidJson')); }
+  const data = sessions.get(slug)?.data;
+  let choice = null;
+  if (body?.id) { try { choice = trackers.choiceFor(String(body.id), data?.cwd); } catch (e) { return sendJson(res, 400, { error: e.message }); } }
+  const error = chooseTracker(slug, choice);
+  return error ? sendJson(res, 404, { error }) : sendJson(res, 200, { ok: true });
 }
 
 // Queued messages handed back to the page to be edited again (up arrow)
@@ -390,7 +420,7 @@ async function session(req, res, { params: { slug } }) {
       ...existing.data, driven: !!drv || rep, paused: rep, stopped: !!existing.data.driven && !drv && !rep,
       busy: !!drv?.busy, mode: drv?.mode ?? existing.data.mode, activity: drv?.activity || null,
       // Tracker profile that applies (the /tracker preview comes first): the panel draws it as is
-      tracker: existing.data.trackerPreview ? { profile: trackers.localizeProfile(existing.data.trackerPreview), source: 'preview' } : trackers.profileOf(existing.data.cwd),
+      tracker: trackers.trackerOfSession(existing.data),
     });
   }
 
@@ -549,6 +579,7 @@ export default {
   'POST /api/sessions/:slug/release': valid(release),
   'POST /api/sessions/:slug/end': valid(end),
   'POST /api/sessions/:slug/reload': valid(reload),
+  'POST /api/sessions/:slug/tracker': valid(sessionTracker),
   'POST /api/sessions/:slug/archive': valid(archive),
   'GET /api/options': options,
   'GET /api/push': pushRoute,
@@ -563,6 +594,8 @@ export default {
   'GET /api/models': async (req, res) => { try { return sendJson(res, 200, { models: await availableModels() }); } catch (e) { return sendJson(res, 500, { error: e.message }); } },
   'GET /api/trackers': trackerOptions,
   'POST /api/trackers': trackerOptions,
+  'POST /api/trackers/icon': trackerIcon,
+  'GET /api/tracker-profiles': trackerProfiles,
   'POST /api/options': options,
   'GET /api/sessions/:slug/feed': valid(action('feed')),
   'POST /api/sessions/:slug/message': valid(action('message')),

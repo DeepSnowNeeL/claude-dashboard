@@ -51,6 +51,8 @@ export default {
   model: 'Model',
   modelDefault: "Default (the account's)",
   modelDefaultIs: "Account default ({model})",
+  tracker: 'Tracker',
+  trackerHint: 'What the Tracker panel shows and what Claude puts in it. Can be changed later from the header.',
   readyHint: 'The session opens ready: type your first message in its input. It loads your settings, CLAUDE.md, skills and plugins just like the terminal.',
   start: '▶ New session',
 };

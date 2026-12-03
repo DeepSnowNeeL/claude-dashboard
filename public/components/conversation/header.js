@@ -3,7 +3,8 @@
 import { effect } from '../../core/signals.js';
 import { $, esc, rich, toast, ticketLink, displayName, kTokens, modelLabel } from '../../core/dom.js';
 import { current, detail, projects, sessions } from '../../core/state.js';
-import { setMode, setModel, readModels, end, reload, archive, rename, sendActive as postActive, sendActiveFinal } from '../../services/sessions.js';
+import { setMode, setModel, readModels, end, reload, archive, rename, sendActive as postActive, sendActiveFinal, readTrackerProfiles, setSessionTracker } from '../../services/sessions.js';
+import { originLabel, projectLabel } from '../tracker/choices.js';
 import { loadList, pathKey } from '../../services/projects.js';
 import { trackerProfile } from '../tracker/renderers.js';
 import { modeOptions } from '../../core/modes.js';
@@ -40,7 +41,7 @@ export function renderHeader(d) {
     </div>
     ${d.description ? `<div class="desc">${rich(d.description)}</div>` : ''}
     <div class="head-row">
-      <div class="steps">${steps.map(([k, lbl], i) => `<span class="${i < iStep ? 'done' : i === iStep ? 'current' : ''}">${i < iStep ? '✓ ' : ''}${esc(lbl)}</span>`).join('')}</div>
+      <div class="steps">${trackerPill(d)}${steps.map(([k, lbl], i) => `<span class="${i < iStep ? 'done' : i === iStep ? 'current' : ''}">${i < iStep ? '✓ ' : ''}${esc(lbl)}</span>`).join('')}</div>
       ${d.driven ? `<div class="commands">
         ${modelButton(d)}
         <select id="mode" title="${t('conversation.header.modeTitle')}">${modeOptions(d.mode, d.autoMode)}</select>
@@ -52,6 +53,7 @@ export function renderHeader(d) {
       </div>` : ''}
     </div>`;
   $('#model')?.addEventListener('click', e => modelMenu(d, e.currentTarget));
+  $('#tracker-pill')?.addEventListener('click', e => trackerMenu(d, e.currentTarget));
   $('#mode')?.addEventListener('change', e => setMode(d.slug, e.target.value).catch(err => alert(err.message)));
   // Rename: the title becomes a field; Enter pins the name (Claude no longer changes it), empty = automatic name
   $('#session-title')?.addEventListener('click', e => {
@@ -119,6 +121,33 @@ function modelButton(d) {
   return `<button class="model-pill f-${modelLabel(id).family || 'other'}" id="model" title="${esc(t('conversation.header.modelTitle', { model: id || name }))}">${esc(name)} ▾</button>`;
 }
 // Model menu: list of the models of the SDK, a choice applies from the next call (setModel)
+// Tracker profile of the session: its icon before the steps, always; a click changes it (driven sessions)
+const TRACKER_SOURCES = { preview: 'preview', 'install-repo': 'installRepo', repo: 'repo', installation: 'installation', 'built-in': 'builtIn', session: 'session' };
+function trackerPill(d) {
+  const tr = d.tracker;
+  if (!tr?.profile) return '';
+  const source = TRACKER_SOURCES[tr.source] ? t(`tracker.source.${TRACKER_SOURCES[tr.source]}`) : '';
+  const title = esc(t('conversation.header.trackerTitle', { name: tr.profile.name, source }));
+  return d.driven ? `<button class="tracker-pill" id="tracker-pill" title="${title}">${esc(tr.icon || '📋')}</button>`
+    : `<span class="tracker-pill" title="${title}">${esc(tr.icon || '📋')}</span>`;
+}
+async function trackerMenu(d, el) {
+  const r = el.getBoundingClientRect();
+  let list;
+  try { list = await readTrackerProfiles(d.cwd); } catch (err) { return alert(err.message); }
+  const chosen = d.trackerChoice ? d.tracker?.profile?.id : '';
+  const pick = async (id, name) => {
+    await setSessionTracker(d.slug, id);
+    toast(t(d.paused || d.status === 'done' ? 'conversation.header.trackerChangedPaused' : 'conversation.header.trackerChanged', { name }));
+    refresh();
+  };
+  openMenu(t('conversation.header.trackerMenu'), [
+    { ic: chosen ? '' : '✓', label: projectLabel(list.project), run: () => pick(null, list.project?.name || '') },
+    '-',
+    ...list.profiles.map(p => ({ ic: p.id === chosen ? '✓' : '', label: `${p.icon} ${p.name}${originLabel(p) ? ` · ${originLabel(p)}` : ''}`, run: () => pick(p.id, p.name) })),
+  ], r.left, r.bottom + 4);
+}
+
 async function modelMenu(d, el) {
   const r = el.getBoundingClientRect();
   let list;
