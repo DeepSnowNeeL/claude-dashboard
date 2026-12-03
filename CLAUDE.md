@@ -248,7 +248,8 @@ and the design of what is about to be built in visual form, with all the availab
   `sessionSkeleton()` of `core/dom.js`: feed, panel, lines, code), never a frozen page. Resuming a session or creating
   one opens its skeleton view at once, title included, while the engine answers.
 - **Mobile** (under 900 px): one panel at a time, chosen by the bottom bar (☰ Sessions, 💬 Conversation, 📋 Tracker,
-  ⏭ To see); opening a session shows its conversation. Where the sessions stand, as the title bar on the PC
+  ⏭ To see; on the New session page 📋 becomes 🕘 History, the folder history being what the right panel shows
+  there); opening a session shows its conversation. Where the sessions stand, as the title bar on the PC
   (`components/mobile.js`, `barCounts()` of `title-bar.js`): a badge on ☰ (red: blocked sessions, otherwise blue:
   unread items), the title bar's pills above the list (a tap opens the first session concerned), and ⏭ goes through
   the sessions waiting for you, blocked then unread then waiting (`toSee()`), round the list, with its count. Reduced header, input at 16 px (no iOS

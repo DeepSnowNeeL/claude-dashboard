@@ -59,6 +59,11 @@ export function mountMobile() {
     pills.innerHTML = pill('blocked', counts.blocked.length) + pill('waiting', counts.waiting.length) + pill('working', counts.working.length) + pill('unread', unread);
     pills.hidden = !pills.innerHTML;
   });
+  // On the "New session" page the right panel is the folder history, not a tracker: the button says so
+  effect(() => {
+    const history = /^new(\?|$)/.test(current() || '');
+    $('#nav-mobile [data-mobile="tracker"]').innerHTML = history ? `🕘<span>${esc(t('mobile.history'))}</span>` : `📋<span>${esc(t('common.mobileNav.tracker'))}</span>`;
+  });
   pills.addEventListener('click', e => {
     const slug = first[e.target.closest('[data-tb]')?.dataset.tb];
     if (!slug) return;

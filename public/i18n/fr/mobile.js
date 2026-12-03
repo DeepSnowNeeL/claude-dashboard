@@ -3,4 +3,5 @@ export default {
   sessions: 'Sessions',
   next: 'À voir',
   nextOf: '⏭ {i} / {n} à voir',
+  history: 'Historique',
 };
