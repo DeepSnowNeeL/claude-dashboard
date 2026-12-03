@@ -2,7 +2,7 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
-## 2026-12-02
+## 2026-12-03
 
 - Choose the tracker of one session: the New session page has a "Tracker" choice (the project's by default, or any
   profile of the installation, those composed with /tracker included), and a click on the icon before the steps of a
@@ -12,6 +12,16 @@ What changed for people who use the dashboard, newest first. The commit history 
   when you choose the tracker of a session.
 - Each tracker profile has an icon (🛠️ Dev tracker, 📋 Simple tracker), shown in the header, in the tree when a session
   does not follow its project's tracker, and in ⚙ Options → 📋 Tracker, where you can change it.
+
+## 2026-12-02
+
+- Many subagents at once no longer hide the conversation: on the phone their tabs fit on one row you scroll
+  sideways (name and state only), on the PC they take at most three rows, then scroll.
+- Send (or Queue during a turn) always sits in the same place, at the bottom right of the input: the subagent and
+  shell tabs now show above the input, so one that appears no longer moves it, Stop never takes its spot when a turn
+  starts, and the send buttons stay grouped on one line instead of scattering.
+- A session whose subagents are still running counts as at work, not waiting, in the
+  app's title bar and in the counters of a collapsed project or worktree.
 
 ## 2026-12-01
 

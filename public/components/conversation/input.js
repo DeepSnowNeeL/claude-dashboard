@@ -212,12 +212,15 @@ function paintActions() {
        <button class="btn on large" data-cmd="end" ${hasText ? '' : 'disabled'}>${t('conversation.input.send')} ${k(enter)}</button>`
     : !detail().busy
     ? `<button class="btn on large" data-cmd="end" ${hasText ? '' : 'disabled'}>${t('conversation.input.send')} ${k(enter)}</button>`
+    // During a turn, Queue stays last even without text (disabled): Send and Queue always sit in the same spot, Stop
+    // never takes it when a turn starts or ends under the finger. Secondary buttons keep their shortcut in the title,
+    // so the group fits on one line
     : `<button class="btn stop" data-cmd="stop" title="${t('conversation.input.stopTitle')}">${t('conversation.input.stop')} ${k(escKey)}</button>
-       ${hasText ? `<button class="btn" data-cmd="stop-send" title="${t('conversation.input.stopSendTitle')}">${t('conversation.input.stopSend')} ${k('Ctrl+X Ctrl+S')}</button>
-       <button class="btn" data-cmd="now" title="${t('conversation.input.sendNowTitle')}">${t('conversation.input.sendNow')} ${k(ctrlEnter)}</button>
-       <button class="btn on large" data-cmd="end" title="${t('conversation.input.queueTitle')}">${t('conversation.input.queue')} ${k(enter)}</button>`
-       : hasQueued() ? `<button class="btn" data-cmd="stop-send" title="${t('conversation.input.stopSendQueueTitle')}">${t('conversation.input.stopSendQueue')} ${k('Ctrl+X Ctrl+S')}</button>
-       <button class="btn on" data-cmd="now" title="${t('conversation.input.sendQueueNowTitle')}">${t('conversation.input.sendQueueNow')} ${k(ctrlEnter)}</button>` : ''}`;
+       ${hasText ? `<button class="btn" data-cmd="stop-send" title="${t('conversation.input.stopSendTitle')} (Ctrl+X Ctrl+S)">${t('conversation.input.stopSend')}</button>
+       <button class="btn" data-cmd="now" title="${t('conversation.input.sendNowTitle')} (${ctrlEnter})">${t('conversation.input.sendNow')}</button>`
+       : hasQueued() ? `<button class="btn" data-cmd="stop-send" title="${t('conversation.input.stopSendQueueTitle')} (Ctrl+X Ctrl+S)">${t('conversation.input.stopSendQueue')}</button>
+       <button class="btn" data-cmd="now" title="${t('conversation.input.sendQueueNowTitle')} (${ctrlEnter})">${t('conversation.input.sendQueueNow')}</button>` : ''}
+       <button class="btn on large" data-cmd="end" ${hasText ? '' : 'disabled'} title="${t('conversation.input.queueTitle')}">${t('conversation.input.queue')} ${k(enter)}</button>`;
   zone.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => runCommand(b.dataset.cmd)));
 }
 

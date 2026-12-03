@@ -64,8 +64,10 @@ body.resizing iframe, body.resizing .viewer { pointer-events: none; }
   .feed { padding: 10px; }
   .input { padding: 8px 10px; }
   .input textarea { font-size: max(16px, calc(14px * var(--fs))); } /* at least 16 px: no automatic zoom on input in iOS */
-  .input .bar { flex-wrap: wrap; }
-  .input .actions { margin-left: auto; } /* wrapped to the next line, Send / Stop stay on the right */
+  /* The send buttons get their own row (wrapping inside it if needed): Send / Queue stay at the bottom right */
+  .input .send-group { flex: 1 0 100%; justify-content: flex-end; }
+  .input .actions { flex-wrap: wrap; }
+  .input .actions kbd { display: none; } /* no keyboard: shorter buttons, fewer lines */
   .input .choices .btn[data-shortcut] { font-size: calc(12px * var(--fs)); }
   .msg, .msg.peer { max-width: 100%; }
   .viewer { inset: 0; border-radius: 0; }

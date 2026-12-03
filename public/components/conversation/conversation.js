@@ -72,17 +72,16 @@ function renderCenter(d) {
     <div class="activity" id="activity"></div>
     <div class="agent-banner" id="agent-banner"></div>
     <div class="speech-bar" id="speech-bar" hidden></div>
+    <div class="tabs" id="tabs"></div>
     <div class="input">
       <div class="command-menu" id="command-menu" hidden></div>
       <div class="attachments" id="attachments"></div>
       <textarea id="input" placeholder="${driven ? (matchMedia('(max-width: 900px)').matches ? t('conversation.center.placeholderMobile') : t('conversation.center.placeholder')) : t('conversation.center.placeholderTerminal')}"></textarea>
       <div class="bar">
         <div class="choices">${driven ? `<button class="btn" id="attach" title="${t('conversation.center.attach')}">📎</button><button class="btn mobile-only" id="take-photo" title="${t('conversation.center.photo')}">📷</button><input type="file" id="attach-file" multiple hidden><input type="file" id="attach-photo" accept="image/*" capture="environment" hidden>` : ''}${shortcuts.map(r => `<button class="btn" data-shortcut="${esc(r)}">${esc(r)}</button>`).join('')}</div>
-        <div class="dictation" id="dictation"></div>
-        <div class="actions" id="actions"></div>
+        <div class="send-group"><div class="dictation" id="dictation"></div><div class="actions" id="actions"></div></div>
       </div>
-    </div>
-    <div class="tabs" id="tabs"></div>`;
+    </div>`; // the input comes last: tabs that appear above it never move Send under the pointer
   renderHeader(d);
   renderSpeechBar();
   renderDictation();

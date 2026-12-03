@@ -195,6 +195,9 @@ export function formatWhen(iso, bare = false) {
 export const displayName = d => esc(d.title || d.slug || '');
 /** Ticket of a session, a small line under its title (tree, card of a launched session); '' without a ticket. */
 export const ticketTag = d => (d.ticket ? `<div class="tk">🎫 ${esc(d.ticket)}</div>` : '');
+/** A session at work: its turn runs, or its subagents do (it wakes up when they finish). Not its background shells:
+ *  often a dev server left running, which is no work going on. */
+export const isWorking = s => !!(s.busy || s.runningAgents);
 
 /** Pills of a session: stopped on a card, status, running subagents and shells (tree, card of a launched session). */
 export function statusPills(s) {
