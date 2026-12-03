@@ -43,3 +43,29 @@ total, trend). Names and colors from the tree (`projects` signal), otherwise the
 Engine route `GET /api/stats/decisions` returns the raw file; the page aggregates.
 
 Mockup: `.claude/mockups/decisions-metriques.html` (v2).
+
+## Lines of code
+
+Second view of the tab (switch 🗳️ Decisions / 📝 Lines of code, `dash-stats-kind`), with Me / The others / Compare
+(`dash-stats-who`). Mockup: `.claude/mockups/stats-lignes.html` (v2).
+
+- **Source**: the git commits of each project (main worktree of the tree's projects and of the decision statistics),
+  all branches (`rev-list --all`), without merges; added / deleted lines as `--numstat` gives them (no "modified"),
+  binary files, lock files, minified files, source maps and SVG left out (`countedFile()`).
+- **Me**: the author email is one of the git config `user.email` (global and of each project); the others: the rest.
+- **% of the code**: of the lines of today's code (text files of the main worktree's HEAD, same exclusions), the share
+  whose last change (`git blame --incremental`) falls in the period; for me, the others, and everyone in Compare.
+- **Cache** `DASH_DIR/line-stats.json` (`engine/line-stats.mjs`): per project the reachable commits
+  `{ hash: [day, email, added, deleted] }` (a rebased or deleted commit leaves the count) and the blame per
+  `path\0blob` `[[day, email, lines]]`; only new commits and changed files are read again. "Me" is decided when the
+  view is built, so a new email applies to the whole history. First reading in the background one minute after the
+  engine starts (a repo of 14,000 commits and 11,600 files: about 1.5 min of commits, 20 min of blame), then again
+  when the view is asked and the last reading is older than 10 minutes; the page polls every 5 s while a reading runs
+  and shows its progress.
+- **Route** `GET /api/stats/lines`: `{ me, running, computing: { id: { step, done, total } }, projects, errors,
+  days: { day: { id: [myAdded, myDeleted, myCommits, theirAdded, theirDeleted, theirCommits] } },
+  code: { id: { lines, days: { day: [mine, theirs] } } } }`.
+- **Page** (`components/line-stats.js`, `aggregateLines()` tested): tiles (added, deleted, % of the code, commits;
+  in Compare: % me / the others, lines touched by each, my share), chart per day (per week beyond 120 days, per month
+  beyond two years): added above the axis and deleted below, or in Compare two bars (me, the others); table per
+  project.

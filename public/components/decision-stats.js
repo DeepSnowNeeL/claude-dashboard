@@ -8,14 +8,14 @@ export const PERIODS = [7, 30, 90, 0]; // 0: all
 const PALETTE = ['#3b82f6', '#f59e0b', '#10b981', '#a855f7', '#ef4444', '#06b6d4', '#84cc16', '#ec4899'];
 const OTHERS = '#71717a', MAX_SERIES = 7;
 const number = n => Number(n || 0).toLocaleString(locale(), { maximumFractionDigits: 1 });
-const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+export const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 
 export const statsPeriod = () => { const p = Number(read('dash-stats-period', 30)); return PERIODS.includes(p) ? p : 30; };
 export const setStatsPeriod = p => write('dash-stats-period', p);
 
 /** Consecutive days of the period, the oldest first (all: since the first counted day). */
-function periodDays(stats, period, today) {
+export function periodDays(stats, period, today) {
   let start;
   if (period) { start = new Date(today); start.setDate(start.getDate() - period + 1); } else {
     const first = Object.keys(stats.days).sort()[0];
