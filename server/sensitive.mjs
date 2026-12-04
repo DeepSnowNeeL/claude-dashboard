@@ -14,11 +14,24 @@ const SENSITIVE = [
 // `*.local` (settings specific to the machine: deployment, webhook…): opened like the others from the PC, never elsewhere
 const LOCAL = /\.local$/i;
 
+// Secrets of the data folder, under its path as given and as Windows resolves it: a data folder given by an 8.3
+// short name (`C:\Users\FIRSTN~1.LAS\…`) would otherwise miss the long name of a resolved file
+const dashSecrets = new Map();
+function dashSecretPaths(dashDir) {
+  let paths = dashSecrets.get(dashDir);
+  if (!paths) {
+    const dirs = [dashDir];
+    try { dirs.push(fs.realpathSync.native(dashDir)); } catch { /* not created yet: read again next time */ }
+    // acces.json: French install (see above)
+    paths = new Set(dirs.flatMap(d => ['access.json', 'acces.json', 'engine-token'].map(f => norm(path.join(d, f)))));
+    if (dirs.length > 1) dashSecrets.set(dashDir, paths);
+  }
+  return paths;
+}
+
 /** Name of a sensitive file, by its path alone (`fromPc`: `*.local` allowed). */
 function sensitiveName(c, fromPc, dashDir) {
-  return SENSITIVE.some(re => re.test(c)) || c === norm(path.join(dashDir, 'access.json'))
-    || c === norm(path.join(dashDir, 'acces.json')) // French install (see above)
-    || c === norm(path.join(dashDir, 'engine-token'))
+  return SENSITIVE.some(re => re.test(c)) || dashSecretPaths(dashDir).has(c)
     || (!fromPc && LOCAL.test(c));
 }
 
