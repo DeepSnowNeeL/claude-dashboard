@@ -222,8 +222,12 @@ const trayIcons = {};
 function trayIcon(alert) {
   const key = alert ? 'alert' : 'idle';
   if (!trayIcons[key]) {
-    const img = nativeImage.createFromPath(path.join(ICONS, `notif-${key}-16.png`));
-    img.addRepresentation({ scaleFactor: 2, buffer: require('node:fs').readFileSync(path.join(ICONS, `notif-${key}-32.png`)) });
+    // macOS menu bar: the tower silhouette, a template image (tinted by macOS for a light or dark bar) when idle
+    const mac = process.platform === 'darwin';
+    const [file, n] = mac ? [`mac-tray-${alert ? 'alert' : 'template'}`, 18] : [`notif-${key}`, 16];
+    const img = nativeImage.createFromPath(path.join(ICONS, `${file}-${n}.png`));
+    img.addRepresentation({ scaleFactor: 2, buffer: require('node:fs').readFileSync(path.join(ICONS, `${file}-${n * 2}.png`)) });
+    if (mac && !alert) img.setTemplateImage(true);
     trayIcons[key] = img;
   }
   return trayIcons[key];
