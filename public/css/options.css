@@ -1,6 +1,5 @@
 /* Options button: like "+ Project", full width; a pending device shows on its right */
 .access-footer .options-btn { width: 100%; font-size: calc(12px * var(--fs)); display: flex; justify-content: center; align-items: center; gap: 8px; }
-.access-footer .access-logout { font-size: calc(12px * var(--fs)); align-self: center; }
 .access-pending { color: var(--orange); font-weight: 600; }
 .access .device { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: calc(13px * var(--fs)); padding: 6px 0; border-top: 1px solid var(--line-light); }
 .access .device.pending b { color: var(--orange); }
@@ -147,6 +146,7 @@
 .options-group { display: flex; flex-direction: column; gap: 10px; }
 .options-group .ok { color: var(--green-txt, #16a34a); }
 .options-group .err { color: var(--red, #dc2626); margin-bottom: 4px; }
+#opt-logout { align-self: flex-start; margin-top: 8px; }
 .options-group #opt-tts-piper .btn { margin-left: 6px; }
 .options-group > .btn { align-self: flex-start; }
 .options-group textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-size: calc(13px * var(--fs)); background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; resize: vertical; }

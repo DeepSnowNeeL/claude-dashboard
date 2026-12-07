@@ -6,6 +6,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 - In a browser on the PC, the session counters of the app's title bar (blocked, waiting, working, unread) now show
   above the session list, as on the phone; a click opens the first session concerned.
+- "Log out of this device" (access from the internet) moved from the bottom of the session list to the end of
+  ⚙ Options → General.
 
 ## 2026-12-03
 

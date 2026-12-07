@@ -1,5 +1,5 @@
 // ⚙ Options window (one tab per topic) and bottom of the list: remote access, from the PC only.
-// From the internet (https), the bottom of the list only offers to log out.
+// From the internet (https), logging out of the device is at the bottom of the General tab.
 import { $, esc, toast, formatWhen, skeleton } from '../core/dom.js';
 import { readOptions, saveOptions, readTrackers, saveTracker } from '../services/options.js';
 import { loadList } from '../services/projects.js';
@@ -15,21 +15,18 @@ import { serverMode, projects } from '../core/state.js';
 
 async function loadAccess() {
   const z = $('#access-footer');
-  // Outside the PC (internet, wifi): Options reduced to the theme; from the internet, a way to log out
+  // Outside the PC (internet, wifi): Options reduced to the theme
   const outsidePc = () => {
     if (z.querySelector('#options-open')) return;
-    z.innerHTML = `<button class="btn options-btn" id="options-open">⚙ ${t('options.title')}</button>${location.protocol === 'https:' ? `<button class="link access-logout" id="access-logout">${t('options.logOutDevice')}</button>` : ''}`;
+    z.innerHTML = `<button class="btn options-btn" id="options-open">⚙ ${t('options.title')}</button>`;
     z.querySelector('#options-open').onclick = () => openOptions('general');
-    z.querySelector('#access-logout')?.addEventListener('click', async () => { await logOut(); location.replace('/'); });
   };
-  // Server mode: an approved device manages access like the PC (approves the next ones), and can log out
+  // Server mode: an approved device manages access like the PC (approves the next ones)
   if (location.protocol === 'https:' && !serverMode()) return outsidePc();
   if (!await readAccess()) return outsidePc(); // wifi: no management
   const pending = accessState().devices.filter(a => !a.approved).length;
-  z.innerHTML = `<button class="btn options-btn" id="options-open">⚙ ${t('options.title')}${pending ? `<b class="access-pending" title="${t('options.pendingTitle')}">🔒 ${t('options.pending', { n: pending })}</b>` : ''}</button>`
-    + (serverMode() ? `<button class="link access-logout" id="access-logout">${t('options.logOutDevice')}</button>` : '');
+  z.innerHTML = `<button class="btn options-btn" id="options-open">⚙ ${t('options.title')}${pending ? `<b class="access-pending" title="${t('options.pendingTitle')}">🔒 ${t('options.pending', { n: pending })}</b>` : ''}</button>`;
   z.querySelector('#options-open').onclick = () => openOptions(pending ? 'access' : 'general');
-  z.querySelector('#access-logout')?.addEventListener('click', async () => { await logOut(); location.replace('/'); });
   if ($('#access-modal')) renderAccessModal();
 }
 
@@ -96,9 +93,12 @@ export async function openOptions(tab = 'general') {
       <div class="m">${t('options.autoCompact.help')}</div>
       <label>${t('options.upstreamCheck.label')}
         <select id="opt-upstream">${['on', 'off'].map(k => `<option value="${k}" ${(o.upstreamCheck !== false) === (k === 'on') ? 'selected' : ''}>${t(`options.upstreamCheck.${k}`)}</option>`).join('')}</select></label>
-      <div class="m">${t('options.upstreamCheck.help')}</div>` : '<div id="opt-push"></div>'}`;
+      <div class="m">${t('options.upstreamCheck.help')}</div>` : '<div id="opt-push"></div>'}
+      ${location.protocol === 'https:' || serverMode() ? `<div class="options-group"><button class="btn" id="opt-logout">${t('options.logOutDevice')}</button></div>` : ''}`;
     body.querySelector('#opt-theme').onchange = e => applyTheme(e.target.value);
     body.querySelector('#opt-text-size').onchange = e => setTextSize(e.target.value);
+    // Through the internet gate: log this device out (its cookie), back to the login page
+    body.querySelector('#opt-logout')?.addEventListener('click', async () => { await logOut(); location.replace('/'); });
     renderSpeechOptions(body.querySelector('#opt-speech'), Boolean(o));
     if (body.querySelector('#opt-dictation')) renderDictationOptions(body.querySelector('#opt-dictation'), true);
     if (body.querySelector('#opt-push')) renderPushOptions(body.querySelector('#opt-push'));
