@@ -116,10 +116,9 @@ function counters(sess) {
 }
 
 function renderList() {
-  const q = $('#search').value.trim().toLowerCase();
-  const vis = sessions().filter(s => !q || [s.slug, s.title, s.description, s.ticket, s.project, ...categoriesOf(s.slug).map(c => c.name)].join(' ').toLowerCase().includes(q));
+  const vis = sessions();
   const folds = readFolds();
-  const open = k => q || !folds[k]; // a search unfolds everything
+  const open = k => !folds[k];
 
   // Each session goes into the worktree whose path contains its folder most precisely.
   const allWt = projects().flatMap(p => p.worktrees);
@@ -155,7 +154,7 @@ function renderList() {
     };
     const rows = active.filter(s => !isNested(s)).map(s => withKids(s)).join('');
     if (!finished.length) return rows;
-    const kt = `t:${key}`, show = q || folds[kt];
+    const kt = `t:${key}`, show = folds[kt];
     return rows + `<div class="node nt" data-fold="${esc(kt)}"><span class="fl">${show ? '▾' : '▸'}</span>
       <span class="nm">✓ ${t('tree.doneCount', { n: finished.length })}</span></div>
       ${show ? `<div class="children finished">${finished.map(s => sessionRow(s)).join('')}</div>` : ''}`;
@@ -165,14 +164,12 @@ function renderList() {
   const sessionsOf = p => p.worktrees.flatMap(w => byWt.get(w.id));
   const projectBlock = p => {
     const sessP = sessionsOf(p);
-    if (q && !sessP.length) return '';
     const kp = `p:${p.id}`;
     const single = p.worktrees.length === 1;
     // Main worktree (⌂), on a branch (⎇) or detached (⊘: short commit and folder, nothing else tells them apart)
     const mainParent = pathKey(parentDir(p.path));
     const wtNode = w => {
       const sess = byWt.get(w.id).sort(byStatus);
-      if (q && !sess.length) return '';
       const kw = `w:${w.id}`;
       const ic = w.main ? '⌂' : w.detached ? '⊘' : '⎇';
       const icTitle = t(w.main ? 'tree.worktree.main' : w.detached ? 'tree.worktree.detached' : 'tree.worktree.branch');
@@ -186,12 +183,12 @@ function renderList() {
       </div>`;
     };
     let wts;
-    if (single) wts = q && !byWt.get(p.worktrees[0].id).length ? '' : sessionRows(byWt.get(p.worktrees[0].id).sort(byStatus), p.worktrees[0].id);
+    if (single) wts = sessionRows(byWt.get(p.worktrees[0].id).sort(byStatus), p.worktrees[0].id);
     else {
       // The worktrees without recent work fold under one row (closed by default: its key in the folds means open),
-      // those on a branch first, the detached ones after. A search shows the matching ones directly.
-      const shown = q ? p.worktrees : p.worktrees.filter(w => inView(w, byWt.get(w.id)));
-      const rest = q ? [] : p.worktrees.filter(w => !shown.includes(w)).sort((a, b) => a.detached - b.detached);
+      // those on a branch first, the detached ones after.
+      const shown = p.worktrees.filter(w => inView(w, byWt.get(w.id)));
+      const rest = p.worktrees.filter(w => !shown.includes(w)).sort((a, b) => a.detached - b.detached);
       const ko = `o:${p.id}`, detached = rest.filter(w => w.detached).length;
       wts = shown.map(wtNode).join('') + (rest.length ? `<div class="wt others">
         <div class="node no" data-fold="${esc(ko)}"><span class="fl">${folds[ko] ? '▾' : '▸'}</span>
@@ -213,7 +210,6 @@ function renderList() {
     const ps = g.projects.map(id => byId.get(id)).filter(Boolean);
     ps.forEach(p => placed.add(p.id));
     const sessG = ps.flatMap(sessionsOf);
-    if (q && !sessG.length) return '';
     const kg = `g:${g.id}`;
     // The group color runs as a bar along its whole height: its projects are spotted at a glance
     return `<div class="group-p" data-group="${esc(g.id)}" ${g.color ? `style="--group:${esc(g.color)}"` : ''}>
@@ -378,7 +374,6 @@ export function mountTree(el) {
   });
   // Nothing before the first list load (otherwise "No sessions." would flash for a moment)
   effect(() => { if (!listLoaded()) return; sessions(); projects(); groups(); orders(); categories(); current(); foldsChanged(); renderList(); });
-  $('#search').addEventListener('input', renderList);
   mountTreeMenu(el); // right click on a session, a project or a worktree
   for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) el.addEventListener(ev, dropAim, { passive: true });
   setInterval(renderList, 60000);

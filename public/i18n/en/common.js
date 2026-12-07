@@ -67,7 +67,6 @@ export default {
     tracker: 'Compose your tracker: what the Tracker panel shows, and what Claude puts in it',
   },
   side: {
-    searchPlaceholder: '🔎 find a session…',
     newSession: '+ New session',
   },
   handles: {

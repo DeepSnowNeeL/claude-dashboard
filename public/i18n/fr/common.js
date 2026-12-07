@@ -67,7 +67,6 @@ export default {
     tracker: 'Composer ton suivi : ce que montre le panneau Suivi, et ce que Claude y met',
   },
   side: {
-    searchPlaceholder: '🔎 retrouver une session…',
     newSession: '+ Nouvelle session',
   },
   handles: {

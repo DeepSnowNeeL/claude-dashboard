@@ -8,6 +8,7 @@ What changed for people who use the dashboard, newest first. The commit history 
   above the session list, as on the phone; a click opens the first session concerned.
 - "Log out of this device" (access from the internet) moved from the bottom of the session list to the end of
   ⚙ Options → General.
+- The "find a session" search field at the top of the session list is gone.
 
 ## 2026-12-03
 

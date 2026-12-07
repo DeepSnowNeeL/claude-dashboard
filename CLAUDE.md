@@ -38,7 +38,7 @@ and the design of what is about to be built in visual form, with all the availab
   the ticket read from the branch name, `branchTicket()`), ⊘ detached HEAD (short commit `head`, folder name, and its
   parent folder when it is not next to the repo). Only the main worktree and those with a session open or ended less
   than 7 days ago stay in view; the others fold under "N other worktrees" (key `o:<project>`, closed by default),
-  branches first, detached ones after; a search shows the matching ones directly. A "+" on each worktree opens the "New session" page of the
+  branches first, detached ones after. A "+" on each worktree opens the "New session" page of the
   folder: ▶ New session starts it in one click, empty (the first message is typed in its input), or the folder history
   resumes an old one. The folder is set by default (the "+" one, otherwise the one of the last displayed session),
   "change" opens the input; the permission mode and the **model** (list of `supportedModels()` read through the usage probe, engine route
@@ -79,7 +79,7 @@ and the design of what is about to be built in visual form, with all the availab
   **Categories** (labels, like GitLab's; `tree/category.js`, `~/.claude-dashboard/categories.json`
   `{ list: [{ id, name, color, compact }], sessions: { slug: [ids] } }`, route `/api/categories`): several per
   session, solid chips under the title, the first one colours the row (thick left edge, tint); a `compact` category
-  reduces its sessions to one line (title, blocked pill, status icon, age, unread badge). The search matches their names.
+  reduces its sessions to one line (title, blocked pill, status icon, age, unread badge).
   **Right click** (`tree/menu.js`, same box as the path menu; an entry with `sub` opens a submenu): on a session (open,
   show the parent session, open the ticket, rename, **category** (tick, new, manage), new session in its folder,
   explorer, copy the path, the `claude -r` command or the link, end, archive), on a worktree (new session, explorer,
