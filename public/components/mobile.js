@@ -1,5 +1,6 @@
 // Mobile (< 900 px): one panel at a time, chosen from the bottom bar. The bar and the top of the session list also say
-// where the sessions stand, as the title bar of the app does on the PC.
+// where the sessions stand, as the title bar of the app does on the PC (the pills above the list also show in a
+// browser on the PC, which has no title bar).
 import { $, esc } from '../core/dom.js';
 import { effect } from '../core/signals.js';
 import { sessions, current } from '../core/state.js';
@@ -38,7 +39,7 @@ export function mountMobile() {
   });
 
   const pills = document.createElement('div');
-  pills.className = 'mobile-pills';
+  pills.className = 'list-pills';
   $('#list').before(pills);
   let first = {}, queue = [];
   effect(() => {

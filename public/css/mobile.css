@@ -21,19 +21,22 @@
   .nav-mobile button[data-next] { color: var(--text); }
   .nav-mobile button[data-next].clear { color: var(--green); cursor: default; }
   .nav-toast { bottom: calc(70px + env(safe-area-inset-bottom)); border-color: var(--line); }
-  /* Above the session list: where the sessions stand, as the title bar of the app on the PC */
-  .mobile-pills:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
-  .mobile-pills .tb-pill { line-height: 26px; padding: 0 11px; border-radius: 13px; }
   .mobile-only { display: inline-flex; }
 }
 
-/* The pills above the list are for the phone only */
-.mobile-pills { display: none; }
+/* Pills above the list (components/mobile.js): in a browser and on the phone; the app on Windows has them in its
+   title bar, except in a narrow window */
+.list-pills { display: none; }
+.list-pills:not([hidden]) { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 0 8px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+@media (min-width: 901px) { body.has-title-bar .list-pills { display: none; } }
 
 /* Mobile, last so it wins: header reduced to the title, the mode and End */
 @media (max-width: 900px) {
   .header .stats, .steps, .head-row .commands > .m { display: none !important; }
   .head .title { font-size: calc(15px * var(--fs)); }
+  /* Above the session list: where the sessions stand, pills big enough for a finger */
+  .list-pills:not([hidden]) { gap: 6px; padding: 8px 0; }
+  .list-pills .tb-pill { line-height: 26px; padding: 0 11px; border-radius: 13px; }
   .commands { margin-top: 4px; gap: 8px; width: 100%; }
   /* Mode, End, Archive: big enough for a finger, on one line (16 px on the select: no automatic iOS zoom) */
   .commands .btn, .commands select { min-height: 40px; padding: 8px 12px; font-size: calc(15px * var(--fs)); border-radius: 8px; }

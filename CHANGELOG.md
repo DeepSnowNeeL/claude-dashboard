@@ -2,6 +2,11 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-07
+
+- In a browser on the PC, the session counters of the app's title bar (blocked, waiting, working, unread) now show
+  above the session list, as on the phone; a click opens the first session concerned.
+
 ## 2026-12-03
 
 - The achievements window has a new **Statistics** tab: how many decisions you take per day and per project

@@ -542,7 +542,8 @@ backward-compatibility code: its French names are recognised on purpose. Tests: 
   (`components/title-bar.js`, `css/title-bar.css`, mounted only when `window.desktop.titleBar`; 36 px,
   `--title-bar`, `body.has-title-bar`) in the colours of the theme: app name, then where the sessions stand (blocked,
   waiting, working, unread: `barCounts()`; a click opens the first session concerned). It moves the window
-  (`-webkit-app-region: drag`, the pills `no-drag`). The three window buttons stay those of Windows, laid over the
+  (`-webkit-app-region: drag`, the pills `no-drag`). In a browser on the PC, which has no such bar, the same pills show above the session list
+  (`.list-pills` of `components/mobile.js`, also the phone's). The three window buttons stay those of Windows, laid over the
   top right corner (`titleBarOverlay`) and recoloured by the page when the theme changes (`setTitleBarColors`, IPC
   `title-bar-colors`). The windows over the page (editor, full view) start below the bar. A page that does not draw
   the bar (login page, an older server in remote mode, an error page) gets a strip to move the window, inserted by
