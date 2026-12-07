@@ -134,6 +134,7 @@ export default {
     missing: 'introuvable (ou hors des projets du tableau de bord)',
     openInBrowser: 'Ouvrir dans le navigateur (serveur web)',
     openFileInBrowser: 'Ouvrir dans le navigateur (file://)',
+    download: 'Télécharger',
     viewInEditor: 'Voir dans l\'éditeur (diff si modifié)',
     openWithDefault: 'Ouvrir avec l\'application par défaut',
     openInVsCode: 'Ouvrir dans VS Code',

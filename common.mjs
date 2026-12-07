@@ -164,10 +164,17 @@ export function fileHeaders(file, sandboxed = false) {
   return headers;
 }
 
-export function serveFile(res, file, { sandboxed = false } = {}) {
+/** `download`: saved by the browser under its own name instead of being displayed. */
+export function serveFile(res, file, { sandboxed = false, download = false } = {}) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); res.end(t('server.errors.notFound')); return; }
-    res.writeHead(200, fileHeaders(file, sandboxed));
+    const headers = fileHeaders(file, sandboxed);
+    if (download) {
+      const name = path.basename(file);
+      headers['Content-Disposition'] = `attachment; filename="${name.replace(/[^\x20-\x7e]|["\\]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+      headers['Content-Length'] = st.size;
+    }
+    res.writeHead(200, headers);
     fs.createReadStream(file).pipe(res);
   });
 }

@@ -1,5 +1,5 @@
 // Menu of a path clicked in the conversation (or right click in the explorer and the modified files): editor, tab,
-// VS Code, Windows explorer, copy.
+// VS Code, Windows explorer, download (outside the app), copy.
 import { esc } from '../core/dom.js';
 import { localFileUrl, pathExists, showInExplorer, openWithDefault, openInVsCode, openFileInBrowser } from '../services/desktop.js';
 import { openViewer } from './editor/viewer.js';
@@ -42,6 +42,7 @@ export async function pathMenu(a, x, y) {
       : !exists ? `<div class="m missing">${t('tree.pathMenu.missing')}</div>` : ''}
     ${exists && !isDir && VIEWABLE.test(path) ? `<button data-act="tab"><span class="ic">↗</span>${t('tree.pathMenu.openInBrowser')}</button>` : ''}
     ${desktop && exists && !isDir && !sensitive && BROWSABLE.test(path) ? `<button data-act="file"><span class="ic">↗</span>${t('tree.pathMenu.openFileInBrowser')}</button>` : ''}
+    ${!window.desktop && exists && !isDir ? `<button data-act="download"><span class="ic">⬇</span>${t('tree.pathMenu.download')}</button>` : ''}
     ${exists && !isDir ? `<button data-act="editor"><span class="ic">🔍</span>${t('tree.pathMenu.viewInEditor')}</button>` : ''}
     ${desktop && exists && !isDir && !EXECUTABLES.test(path) ? `<button data-act="default"><span class="ic">🗔</span>${t('tree.pathMenu.openWithDefault')}</button>` : ''}
     ${desktop && exists && !sensitive ? `<button data-act="vscode"><span class="ic">⌨</span>${t('tree.pathMenu.openInVsCode')}</button>` : ''}
@@ -53,7 +54,12 @@ export async function pathMenu(a, x, y) {
     m.remove();
     // In the Electron app (window.desktop), the explorer and the browser open in the foreground
     if (act === 'editor') openViewer(path);
-    else if (act === 'tab') {
+    else if (act === 'download') {
+      const link = Object.assign(document.createElement('a'), { href: localFileUrl(path) + '?download=1', download: '' });
+      document.body.append(link);
+      link.click();
+      link.remove();
+    } else if (act === 'tab') {
       if (window.desktop) window.desktop.openExternal(location.origin + localFileUrl(path));
       else window.open(localFileUrl(path), '_blank');
     } else if (act === 'file') {

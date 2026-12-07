@@ -134,6 +134,7 @@ export default {
     missing: 'not found (or outside the dashboard projects)',
     openInBrowser: 'Open in browser (web server)',
     openFileInBrowser: 'Open in browser (file://)',
+    download: 'Download',
     viewInEditor: 'View in editor (diff if modified)',
     openWithDefault: 'Open with default app',
     openInVsCode: 'Open in VS Code',

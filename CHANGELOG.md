@@ -9,6 +9,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 - "Log out of this device" (access from the internet) moved from the bottom of the session list to the end of
   ⚙ Options → General.
 - The "find a session" search field at the top of the session list is gone.
+- In a browser or on the phone, the menu of a file path clicked in the conversation has a **Download** entry: the
+  file is saved to the device instead of being displayed.
 
 ## 2026-12-03
 
