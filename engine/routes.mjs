@@ -7,7 +7,7 @@ import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { feedFromHistory, agentFeedFromHistory, MODES, FILES_DIR, attachmentUrl } from '../driver.mjs';
-import { sendJson, readBody, readBinary, serveFile, applyLanguage, norm, logError } from '../common.mjs';
+import { sendJson, readBody, readBinary, serveFile, applyLanguage, norm, logError, claudeExecutable } from '../common.mjs';
 import { t, LANGUAGES } from '../public/i18n/index.js';
 import * as trackers from '../trackers.mjs';
 import { sessions, drivers, resumable, newSession, resume, backfillWorkDirs, endSession, reloadSession, summarize, workInProgress } from './sessions.mjs';
@@ -304,7 +304,7 @@ async function release(req, res) {
   try { body = JSON.parse((await readBody(req)) || '{}'); } catch {}
   const id = String(body.id || '');
   if (!/^[\w-]{4,64}$/.test(id)) return sendJson(res, 400, err('invalidId'));
-  const claude = [path.join(os.homedir(), '.local', 'bin', 'claude.exe'), path.join(os.homedir(), '.local', 'bin', 'claude')].find(f => fs.existsSync(f)) || 'claude';
+  const claude = claudeExecutable();
   const r = await new Promise(ok => execFile(claude, ['stop', id], { windowsHide: true, timeout: 30_000 }, (e, stdout, stderr) => ok({ e, text: `${stdout || ''}${stderr || ''}`.trim() })));
   return r.e ? sendJson(res, 500, { error: r.text || r.e.message }) : sendJson(res, 200, { ok: true, text: r.text });
 }

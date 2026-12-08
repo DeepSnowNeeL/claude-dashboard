@@ -98,7 +98,9 @@ and the design of what is about to be built in visual form, with all the availab
   `components/copy.js`) keeps the formatting (headings, bold, lists, tables, code, links) without the page colors.
 - **`/` commands**: typing `/` at the start of the input opens the autocompletion of the session's commands and skills
   (`supportedCommands()` of the SDK, minus the terminal-only ones); the command goes as is and Claude Code runs it.
-  `/login` and `/logout` open a terminal with `claude auth login` / `logout` (login through the browser).
+  `/login` and `/logout` open a terminal with `claude auth login` / `logout` (login through the browser). The
+  executable (`claudeExecutable()` of `common.mjs`, also for `/mcp` and `claude stop`): `~/.local/bin`, otherwise the
+  binary the SDK ships in `node_modules`, otherwise `claude` from the PATH.
   `/mcp` (handled by the page, headless Claude Code does not show it) opens the session's MCP servers window (search on
   server and tool names, case and accent insensitive): status (`mcpServerStatus()`), tools, ↻ Reconnect
   (`reconnectMcpServer`), Enable / Disable (`toggleMcpServer`); 🔑 Authenticate opens Claude Code in a terminal on

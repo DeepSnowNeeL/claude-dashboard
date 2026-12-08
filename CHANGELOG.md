@@ -2,6 +2,12 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-08
+
+- `/login`, `/logout` and the 🔑 Authenticate button of `/mcp` work when Claude Code is not installed on its own (no
+  `claude` in `~/.local/bin` nor in the PATH): they use the Claude Code that comes with the dashboard. Until now the
+  terminal opened on "command not found", so an expired login could not be renewed from the page.
+
 ## 2026-12-07
 
 - In a browser on the PC, the session counters of the app's title bar (blocked, waiting, working, unread) now show

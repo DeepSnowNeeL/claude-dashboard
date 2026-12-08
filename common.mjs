@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { t, setLanguage, resolveLanguage } from './public/i18n/index.js';
 
 /** Data folder of the installation; DASH_DIR allows an isolated test instance. */
@@ -125,6 +126,22 @@ export function readBinary(req, max = 30 * 1024 * 1024) {
 }
 
 export const norm = p => (WIN ? path.resolve(p).toLowerCase() : path.resolve(p));
+
+/**
+ * Claude Code executable for the commands run outside the SDK (`claude auth login`, `/mcp`, `claude stop`): the
+ * native install (~/.local/bin), otherwise the binary the SDK ships in node_modules (the one the sessions run, present
+ * even when Claude Code was never installed), otherwise `claude` from the PATH.
+ */
+export function claudeExecutable() {
+  const exe = WIN ? 'claude.exe' : 'claude';
+  const sdk = path.join(path.dirname(fileURLToPath(import.meta.url)), 'node_modules', '@anthropic-ai');
+  const candidates = [
+    path.join(os.homedir(), '.local', 'bin', exe),
+    path.join(sdk, `claude-agent-sdk-${process.platform}-${process.arch}`, exe),
+    path.join(sdk, `claude-agent-sdk-${process.platform}-${process.arch}-musl`, exe),
+  ];
+  return candidates.find(f => fs.existsSync(f)) || 'claude';
+}
 
 /**
  * Error worth keeping for later (failed worktree creation…): the engine and the page run detached, without a console,
