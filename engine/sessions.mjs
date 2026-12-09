@@ -1,5 +1,6 @@
 // Driven sessions: creation, resume, end, callbacks given to driver.mjs, summary for the list, work in progress.
 import { workDirsOfFeed } from './work-dirs.mjs';
+import fs from 'node:fs';
 import path from 'node:path';
 import { createSession, feedFromHistory } from '../driver.mjs';
 import { norm } from '../common.mjs';
@@ -7,7 +8,7 @@ import { t } from '../public/i18n/index.js';
 import { tree, readGroups } from '../projects.mjs';
 import { sessions, drivers } from './registry.mjs';
 import { broadcast, broadcastFeed } from './broadcast.mjs';
-import { updateBoard, count, clearBoard, markSeen } from './board.mjs';
+import { updateBoard, count, clearBoard, markSeen, SESSIONS_DIR } from './board.mjs';
 import { sessionAchievements } from './progress.mjs';
 import { onRateLimit } from './plan-achievements.mjs';
 import { onLaunch, recordParallel } from './achievement-counters.mjs';
@@ -59,15 +60,29 @@ function sessionMessage(from, text) {
   return `<session-message from="${from}" title="${String(title).replace(/"/g, "'")}">\n${text}\n</session-message>`;
 }
 
+/** Session created empty (▶ New session) that never received anything: no conversation, no message, no `!` command. */
+const isBlank = slug => {
+  const { data } = sessions.get(slug);
+  return !!data.driven && !data.sessionId && !(drivers.get(slug)?.feed || []).some(ev => ev.t === 'user' || ev.t === 'command');
+};
+
 /**
  * End a session (End button, end_session tool): its Claude process stops, it moves to "done" and stays
- * viewable; a message resumes it. Returns null, or the error.
+ * viewable; a message resumes it. A blank session (nothing ever written) is deleted instead: there is nothing to keep.
+ * Returns null, or the error.
  */
 export async function endSession(slug) {
   if (!sessions.has(slug)) return t('engine.errors.unknownSessionSlug', { slug });
+  const blank = isBlank(slug);
   const s = drivers.get(slug);
   drivers.delete(slug);
   await s?.close();
+  if (blank) {
+    sessions.delete(slug);
+    fs.rmSync(path.join(SESSIONS_DIR, `${slug}.json`), { force: true });
+    broadcast('*');
+    return null;
+  }
   markSeen(slug); // an ended session has nothing left to read: the title bar, tray and tree stop counting it
   updateBoard(slug, { status: 'done', statusSummary: t('engine.status.ended'), endedAt: new Date().toISOString() });
   return null;

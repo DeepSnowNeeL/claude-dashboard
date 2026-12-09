@@ -83,9 +83,10 @@ export function renderHeader(d) {
   });
   $('#end')?.addEventListener('click', async () => {
     if (d.busy && !confirm(t('conversation.header.confirmEnd'))) return;
-    try { await end(d.slug); } catch (err) { return alert(err.message); }
-    location.hash = ''; // the session leaves the screen; it stays in "ended" and a message resumes it
-    toast(t('conversation.header.ended', { title: d.title || d.slug }));
+    let r;
+    try { r = await end(d.slug); } catch (err) { return alert(err.message); }
+    location.hash = ''; // the session leaves the screen; it stays in "ended" and a message resumes it (a blank one is deleted)
+    toast(r?.deleted ? t('conversation.header.deletedBlank') : t('conversation.header.ended', { title: d.title || d.slug }));
   });
   $('#more')?.addEventListener('click', e => moreMenu(d, e.currentTarget));
   renderStats();

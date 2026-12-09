@@ -312,7 +312,8 @@ async function release(req, res) {
 // resumes it (same history). The displayed feed is kept as is until the resume.
 async function end(req, res, { params: { slug } }) {
   const error = await endSession(slug);
-  return error ? sendJson(res, 404, { error }) : sendJson(res, 200, { ok: true });
+  // deleted: blank session (nothing ever written), removed instead of moving to "ended"
+  return error ? sendJson(res, 404, { error }) : sendJson(res, 200, { ok: true, deleted: !sessions.has(slug) });
 }
 // Reload: Claude process restarted on the same conversation (MCP servers, settings, skills read again)
 async function reload(req, res, { params: { slug } }) {

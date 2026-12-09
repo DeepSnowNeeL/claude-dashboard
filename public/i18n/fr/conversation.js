@@ -127,6 +127,7 @@ export default {
     autoName: 'vide : nom automatique',
     confirmEnd: 'Claude travaille encore : interrompre le tour et terminer la session ?',
     ended: 'Session « {title} » terminée',
+    deletedBlank: 'Session vide supprimée',
     confirmArchive: 'Claude travaille encore : interrompre le tour et archiver la session ?',
     archived: 'Session « {title} » archivée (Reprendre dans l\'historique du dossier la remet avec son panneau)',
     stats: {

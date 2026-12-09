@@ -127,6 +127,7 @@ export default {
     autoName: 'empty: automatic name',
     confirmEnd: 'Claude is still working: interrupt the turn and end the session?',
     ended: 'Session “{title}” ended',
+    deletedBlank: 'Empty session deleted',
     confirmArchive: 'Claude is still working: interrupt the turn and archive the session?',
     archived: 'Session “{title}” archived (Resume in the folder history brings it back with its panel)',
     stats: {

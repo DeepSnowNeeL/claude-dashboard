@@ -47,6 +47,7 @@ export function readOptions() {
 export async function archiveSession(slug) {
   if (!sessions.has(slug)) return t('engine.errors.unknownSessionSlug', { slug });
   if (drivers.has(slug) || sessions.get(slug).data.status !== 'done') await endSession(slug);
+  if (!sessions.has(slug)) return null; // blank session: ending it deleted it, nothing to archive
   const data = { ...sessions.get(slug).data, archivedAt: new Date().toISOString() };
   const dir = path.join(ARCHIVE_DIR, slug);
   const roots = archiveRoots(data.cwd);

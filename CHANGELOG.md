@@ -2,6 +2,11 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-09
+
+- Ending a new session in which nothing was ever written deletes it, instead of leaving an empty session among the
+  ended ones.
+
 ## 2026-12-07
 
 - In a browser on the PC, the session counters of the app's title bar (blocked, waiting, working, unread) now show
