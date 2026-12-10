@@ -65,3 +65,8 @@ li.fresh { padding: 1px 4px; }
 .el pre.code { font-size: calc(12px * var(--fs)); }
 ul.list { margin: 6px 0 0; padding-left: 18px; }
 
+
+/* Tracker profile of the session, before the header steps (click: change it) */
+.tracker-pill { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; padding: 0 7px; font-size: calc(12px * var(--fs)); line-height: 20px; cursor: default; }
+button.tracker-pill { cursor: pointer; }
+button.tracker-pill:hover { border-color: var(--accent); }

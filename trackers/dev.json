@@ -1,6 +1,7 @@
 {
   "id": "dev",
   "name": { "fr": "Suivi de dev", "en": "Dev tracker" },
+  "icon": "🛠️",
   "description": {
     "fr": "Approche, points clés et arbitrages, maquettes, architecture UML, modèle BDD : une méthode de développement (cadrage, maquette, design, exécution, push).",
     "en": "Approach, key points and trade-offs, mockups, UML architecture, database model: a development method (framing, mockup, design, execution, push)."

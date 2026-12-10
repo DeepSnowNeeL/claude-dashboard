@@ -8,7 +8,7 @@ import { cleanMrUrls } from '../public/core/mr-url.js';
  * change its own mode or folder at its next resume, or fake its counters: ignored.
  */
 export const ENGINE_KEYS = new Set(['slug', 'cwd', 'project', 'mode', 'prePlanMode', 'autoMode', 'sessionId', 'driven', 'model', 'modelChoice', 'stats', 'seen',
-  'updatedAt', 'endedAt', 'archivedAt', 'titlePinned', 'autoTitle', 'trackerPreview', 'reportedSchemas', 'tracker',
+  'updatedAt', 'endedAt', 'archivedAt', 'titlePinned', 'autoTitle', 'trackerPreview', 'trackerChoice', 'reportedSchemas', 'tracker',
   'reviews', 'workDirs', 'workDir', 'parent', 'paused', 'stopped', 'busy', 'activity', 'receivedAt', '__proto__', 'constructor', 'prototype']);
 
 /** http(s) URL, or null: a link of the panel never gets another scheme (javascript:, file:…). */

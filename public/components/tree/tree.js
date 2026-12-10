@@ -65,6 +65,8 @@ export const byStatus = (a, b) => (STATUS_ORDER[a.status || 'working'] - STATUS_
  * Row of a session. `nest`: slug of the parent it is drawn under (a launched session, same worktree), '' otherwise;
  * `kids`: number of sessions drawn under it.
  */
+// Tracker of its own (not its project's): its icon on the title line
+const trackerMark = s => (s.trackerIcon ? `<span class="trk" title="${esc(t('tree.trackerTitle', { name: s.trackerName || '' }))}">${esc(s.trackerIcon)}</span>` : '');
 function sessionRow(s, worktree, { nest = '', kids = 0 } = {}) {
   const drag = worktree && s.status !== 'done' ? `draggable="true" data-drag-session="${esc(s.slug)}" data-wt="${esc(worktree)}" data-nest="${esc(nest)}"` : '';
   // New items not seen yet (Claude text, agent or shell finished): corner badge, except on the displayed session
@@ -81,7 +83,7 @@ function sessionRow(s, worktree, { nest = '', kids = 0 } = {}) {
     const g = s.status || 'working';
     const blocked = s.blocked ? t(s.blocked === 'permission' ? 'tree.blockedPermission' : s.blocked === 'plan' ? 'tree.blockedPlan' : 'tree.blockedQuestion') : '';
     return `<a class="sess compact ${cls}" href="#${s.slug}" ${badge}${color}>
-      ${s.driven ? `<span class="dot ${s.busy ? 'busy' : ''}" title="${t('tree.driven')}"></span>` : ''}<span class="t" title="${esc([s.title || s.slug, ...cats.map(c => c.name)].join(' · '))}">${displayName(s)}</span>${kids ? `<span class="kids-count" title="${t('tree.kidsTitle', { n: kids })}">↳ ${kids}</span>` : ''}
+      ${s.driven ? `<span class="dot ${s.busy ? 'busy' : ''}" title="${t('tree.driven')}"></span>` : ''}<span class="t" title="${esc([s.title || s.slug, ...cats.map(c => c.name)].join(' · '))}">${displayName(s)}</span>${kids ? `<span class="kids-count" title="${t('tree.kidsTitle', { n: kids })}">↳ ${kids}</span>` : ''}${trackerMark(s)}
       ${blocked ? `<span class="pill p-blocked" title="${esc(blocked)}">${esc(blocked.split(' ')[0])}</span>` : ''}
       <span class="st" title="${esc(s.statusSummary || s.step || '')}">${g === 'waiting' ? '⏳' : g === 'done' ? '✓' : '⚙'}</span>
       <span class="m">${timeAgo(s.updatedAt)}</span>
@@ -89,7 +91,7 @@ function sessionRow(s, worktree, { nest = '', kids = 0 } = {}) {
   }
   return `<a class="sess ${cls} ${cats.length ? 'has-cat' : ''}" href="#${s.slug}" ${badge}${color}>
     ${parent ? `<span class="parent" data-parent="${esc(parent.slug)}" title="${t('tree.parentTitle')}">↖ ${t('tree.launchedBy', { name: displayName(parent) })}</span>` : ''}
-    <div class="t">${s.driven ? `<span class="dot ${s.busy ? 'busy' : ''}" title="${t('tree.driven')}"></span>` : ''}${displayName(s)}${kids ? `<span class="kids-count" title="${t('tree.kidsTitle', { n: kids })}">↳ ${kids}</span>` : ''}</div>
+    <div class="t">${s.driven ? `<span class="dot ${s.busy ? 'busy' : ''}" title="${t('tree.driven')}"></span>` : ''}${displayName(s)}${kids ? `<span class="kids-count" title="${t('tree.kidsTitle', { n: kids })}">↳ ${kids}</span>` : ''}${trackerMark(s)}</div>
     ${ticketTag(s)}
     ${cats.length ? `<div class="cats">${cats.map(c => `<span class="cat" style="--c:${esc(c.color)}">${esc(c.name)}</span>`).join('')}</div>` : ''}
     ${s.description ? `<div class="d">${esc(s.description)}</div>` : ''}

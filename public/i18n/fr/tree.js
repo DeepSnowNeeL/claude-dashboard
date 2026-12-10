@@ -10,6 +10,7 @@ export default {
   runningAgents: 'sous-agents en cours',
   runningShells: 'shells en arrière-plan en cours',
   launchedBy: 'lancée par {name}',
+  trackerTitle: 'Suivi : {name} (pas celui du projet)',
   parentTitle: 'Ouvrir la session qui l’a lancée',
   kidsTitle: { one: '{n} session lancée par celle-ci, juste en dessous', other: '{n} sessions lancées par celle-ci, juste en dessous' },
   counters: {

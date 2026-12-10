@@ -135,7 +135,7 @@ const STATE_ICON = { done: '✓', working: '⏳', todo: '○' };
 export const sectionKeys = () => Object.keys(seenState.sections);
 
 // Where the profile comes from (tracker.source value → dictionary key)
-const SOURCES = { preview: 'preview', 'install-repo': 'installRepo', repo: 'repo', installation: 'installation', 'built-in': 'builtIn' };
+const SOURCES = { preview: 'preview', 'install-repo': 'installRepo', repo: 'repo', installation: 'installation', 'built-in': 'builtIn', session: 'session' };
 
 /** HTML of the tracker tab (without the tab bar): banner of the changed sections, profile blocks, footer. */
 export function trackerHtml(d) {

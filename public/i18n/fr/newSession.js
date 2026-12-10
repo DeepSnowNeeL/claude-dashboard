@@ -51,6 +51,8 @@ export default {
   model: 'Modèle',
   modelDefault: 'Par défaut (celui du compte)',
   modelDefaultIs: 'Par défaut du compte ({model})',
+  tracker: 'Suivi',
+  trackerHint: 'Ce que le panneau Suivi montre et ce que Claude y met. Changeable ensuite depuis l\'en-tête.',
   readyHint: 'La session s\'ouvre prête : tu écris ton premier message dans sa saisie. Elle charge tes réglages, CLAUDE.md, skills et plugins comme dans le terminal.',
   start: '▶ Nouvelle session',
 };

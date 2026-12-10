@@ -1,6 +1,7 @@
 // "New session" page: folder choice, one-click start, folder history to resume.
 import { $, esc, skeleton, sessionSkeleton, modelLabel, timeAgo } from '../core/dom.js';
-import { create, resume, readAvailableModels } from '../services/sessions.js';
+import { create, resume, readAvailableModels, readTrackerProfiles } from '../services/sessions.js';
+import { profileOptionsHtml } from './tracker/choices.js';
 import { readHistory, readFolders, readBranches, pathKey } from '../services/projects.js';
 import { projects, sessions, relativeDir, serverMode } from '../core/state.js';
 import { readWorkspace } from '../services/options.js';
@@ -66,6 +67,15 @@ function renderHistory() {
   }));
 }
 
+/** "Tracker" select: the folder's profile first (default, back at each opening), then the others of the installation. */
+function loadTrackers(dir) {
+  readTrackerProfiles(dir).then(list => {
+    const sel = $('#new-session-tracker');
+    if (!sel || pathKey($('#cwd')?.value) !== pathKey(dir)) return; // folder changed meanwhile
+    sel.innerHTML = profileOptionsHtml(list, '');
+  }).catch(() => {});
+}
+
 /** Center and panel as skeletons: the requested session is on its way (resume, creation). */
 function showLoading(title) {
   $('#center').innerHTML = sessionSkeleton(title);
@@ -117,18 +127,21 @@ export function renderNewSession(initialCwd) {
         <select id="new-session-mode">${modeOptions(lastMode())}</select></label>
       <label>${t('newSession.model')}
         <select id="new-session-model"><option value="default">${t('newSession.modelDefault')}</option></select></label>
+      <label title="${esc(t('newSession.trackerHint'))}">${t('newSession.tracker')}
+        <select id="new-session-tracker"><option value="">${t('tracker.choice.projectPlain')}</option></select></label>
       <div class="bar"><span class="m">${t('newSession.readyHint')}</span><button class="btn on large" type="submit">${t('newSession.start')}</button></div>
     </form></div>`;
   if (cwd0) $('#new-session-form button[type=submit]').focus(); // Enter starts the session
   else $('#cwd').focus();
   loadHistory(cwd0);
+  loadTrackers(cwd0);
 
   // Server mode: the workspace (DASH_WORKSPACE) is the default folder, its subfolders (cloned repositories) one click away
   const chooseFolder = dir => {
     $('#cwd').value = dir;
     $('#cwd-text').textContent = `📁 ${dir}`;
     $('.fixed-folder').hidden = false; $('#cwd-input').hidden = true;
-    loadHistory(dir); loadBranches(dir);
+    loadHistory(dir); loadBranches(dir); loadTrackers(dir);
     $('#new-session-form button[type=submit]').focus();
   };
   if (serverMode()) readWorkspace().then(ws => {
@@ -159,7 +172,7 @@ export function renderNewSession(initialCwd) {
     $('#cwd').select(); $('#cwd').focus(); loadRecent();
   });
   let pending = null;
-  $('#cwd').addEventListener('input', () => { clearTimeout(pending); pending = setTimeout(() => { loadHistory($('#cwd').value); loadBranches($('#cwd').value); }, 500); });
+  $('#cwd').addEventListener('input', () => { clearTimeout(pending); pending = setTimeout(() => { loadHistory($('#cwd').value); loadBranches($('#cwd').value); loadTrackers($('#cwd').value); }, 500); });
 
   // Branch, three choices (git folders only): the folder as it is (default, back at each opening), an existing branch
   // (its worktree, a new one, or `git switch` in the folder) or a new branch with its own worktree, from a base.
@@ -299,6 +312,7 @@ export function renderNewSession(initialCwd) {
     const mode = $('#new-session-mode').value, before = location.hash;
     write(MODE_KEY, mode);
     const model = $('#new-session-model')?.value || 'default';
+    const tracker = $('#new-session-tracker')?.value || ''; // '' = the folder's, not kept: it depends on the folder
     write(MODEL_KEY, model);
     // Branch: its worktree, a new worktree on it (a remote one gets its local branch), a switch in the folder, or a
     // new branch from `base`
@@ -312,7 +326,7 @@ export function renderNewSession(initialCwd) {
     showLoading(t('newSession.title'));
     try {
       // No first message: it opens ready, cursor in its input
-      const { slug } = await create(cwd, mode, branch, model, '', base, switchHere);
+      const { slug } = await create(cwd, mode, branch, model, '', base, switchHere, tracker);
       if (location.hash === before) location.hash = slug;
     } catch (err) { alert(err.message); if (location.hash === before) renderNewSession(cwd); }
   });

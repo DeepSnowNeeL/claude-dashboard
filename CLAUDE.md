@@ -43,7 +43,9 @@ and the design of what is about to be built in visual form, with all the availab
   resumes an old one. The folder is set by default (the "+" one, otherwise the one of the last displayed session),
   "change" opens the input; the permission mode and the **model** (list of `supportedModels()` read through the usage probe, engine route
   `GET /api/models`; "Default" passes none) are those of the last session started from this browser
-  (`dash-new-session-mode`, `dash-new-session-model` in `localStorage`); **Branch** (git folders only, three choices,
+  (`dash-new-session-mode`, `dash-new-session-model` in `localStorage`); the **tracker** ("Project tracker" by default, back
+  at each opening since it depends on the folder, then the profiles of `GET /api/tracker-profiles`, see "Tracker
+  profiles"); **Branch** (git folders only, three choices,
   back to the first at each opening): "Folder as is", "Existing branch" (its worktree, otherwise a new worktree, a
   remote branch getting its local tracking one, or with the box `git switch` in the folder itself: `switch` of
   `POST /api/sessions`, `switchBranch()` of `projects.mjs`, refused with uncommitted changes, the open sessions of the
@@ -58,7 +60,8 @@ and the design of what is about to be built in visual form, with all the availab
   `↖ launched by …` (click: the parent). Drag and drop moves a launched session among its sisters only.
   Each session has its quick-context title, its ticket on a small grey line under it (`ticketTag()` of `core/dom.js`,
   never in front of the title) and a one-sentence description; a dot marks the sessions driven
-  by the page, a 🤖 pill the running subagents. A session stopped on a card (question or command to approve, `blocked`
+  by the page, a 🤖 pill the running subagents, the icon of its tracker profile when it is not its folder's (`trackerIcon`
+  of the list). A session stopped on a card (question or command to approve, `blocked`
   in the summary) has a red border and a blinking red pill (❓ question, 🔐 command to approve); collapsed, the node
   shows ❗ n in red. **Unread**: a blue dot in the corner counts the new items (Claude text block, agent or shell
   finished, API error) since your last visit (`stats.newItems` and `seen: { n, id }` in the session JSON, `unread` in
@@ -88,7 +91,7 @@ and the design of what is about to be built in visual form, with all the availab
   a project (the same for its main worktree, edit, remove from the tree).
 - **In the middle, the conversation**: header (title, renamable in one click: the chosen name is pinned 📌, Claude no
   longer changes it, empty = automatic name; discreet counters: Claude's time, exchanges, your active time; the
-  session's folder 📁 (click: path menu) and its branch ⎇; steps, **model pill** (short name, colour per family;
+  session's folder 📁 (click: path menu) and its branch ⎇; steps (with the **tracker pill** before them: icon of the session's profile, click: change it), **model pill** (short name, colour per family;
   click: `supportedModels()` list, `setModel`, choice kept in `modelChoice` and passed again as `model` on resume),
   permission mode), subagent tabs, the feed (messages,
   one collapsed line per group of tools, decision, question, permission and subagent cards, output of `!` commands),
@@ -353,6 +356,21 @@ and the design of what is about to be built in visual form, with all the availab
   `/tracker`: local plugin `plugin/` passed to the SDK (`plugins`), named `/dashboard:tracker` for Claude Code, the page
   offers `/tracker`; tools `list_trackers` and `set_tracker` (scopes `preview`, `install-repo`, `repo`, `default`;
   profile `null` deletes the file).
+- **Tracker per session** (spec `docs/specs/2026-12-02-session-tracker.md`): `trackerChoice` in the session JSON
+  (engine key, kept on `/clear`), same shape as a tracker file: `{ "profile": "dev" }` for a built-in profile, a copy
+  of a full one. `trackerOfSession(data)` of `trackers.mjs` is **the only resolution of a session's profile**
+  (/tracker preview > `trackerChoice` > `profileOf(cwd)`), used by the driver (instructions), the session GET (panel,
+  steps), the archiving and `list_trackers`. The profiles offered (`availableProfiles(dir)`): built-in ones, then the
+  full profiles of the **library** (`~/.claude-dashboard/trackers/<id>.json`, applied to no project, `set_tracker`
+  scope `library`), `tracker.json`, `trackers/repos/*.json` and the `.claude/tracker.json` of the folder's repo,
+  deduplicated by id. Chosen in the New session page (`tracker` of `POST /api/sessions`) or from the header pill
+  (`POST /api/sessions/:slug/tracker`, `chooseTracker` of `engine/sessions.mjs`: the session is reloaded right away
+  when nothing runs, otherwise as soon as its turn, agents and shells are over; a paused or ended one reads the
+  instructions at resume). `launch_session` takes `tracker` (profile id); without it, the launched session inherits
+  its parent's choice in the same repo (`sameRepo`). `set_tracker` has `library` and `session` scopes.
+- **Icons of the profiles**: `icon` of a profile (`dev` 🛠️, `simple` 📋), overridden per installation in
+  `~/.claude-dashboard/tracker-icons.json` `{ id: emoji }` (⚙ Options → 📋 Tracker, "Profiles and icons",
+  `POST /api/trackers/icon`, PC only); `iconOf()`: override > own icon > 📋.
 - **Terminal sessions**: the terminal skill (in `~/.claude/skills`, outside this repo) and `dash.mjs push` still work;
   their answer is copied into the console.
 - For now **only new sessions**, launched from the page.

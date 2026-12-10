@@ -26,6 +26,11 @@ into the panel.
    - `repo`: in the repo (`.claude/tracker.json`), shared with the team through git; warn that it is versioned and
      that everyone can keep their own choice for this repo with `install-repo`;
    - `default`: their default profile, for all their projects (`~/.claude-dashboard/tracker.json`).
+   - `library`: kept in their library (`~/.claude-dashboard/trackers/<id>.json`), applied to no project: they
+     choose it for a session (New session page, or the icon before the steps of a session); for a profile meant for
+     one kind of work rather than one repo (a servers check, a review);
+   - `session`: this session only (kept in its JSON, the session is reloaded at the end of your turn so that you
+     get its instructions); for a one-off kind of work in a repo usually followed with another profile.
    `profile` can be the id of a built-in profile (`"dev"`, `"simple"`): the file points to it and follows its updates.
    `profile: null` deletes the file of that scope (falls back to the next level). To send it to someone: the written
    file is enough (give its path, returned by the tool).
@@ -36,7 +41,7 @@ into the panel.
 
 ```json
 {
-  "id": "graphic-design", "name": "Graphic design", "description": "visuals, deliverables, client feedback",
+  "id": "graphic-design", "name": "Graphic design", "icon": "🎨", "description": "visuals, deliverables, client feedback",
   "steps": [ { "key": "brief", "label": "Brief" }, { "key": "drafts", "label": "Drafts" }, { "key": "delivery", "label": "Delivery" } ],
   "method": "text added to Claude's instructions: its way of working for this job (optional)",
   "types": {
@@ -54,6 +59,8 @@ into the panel.
 
 - `id`: lowercase letters, digits, hyphens; not `dev` or `simple` (built-in profiles). To adapt a built-in profile,
   copy it under another id.
+- `icon`: optional, one emoji that names the profile in the header, the tree and the lists (the developer can change
+  it in ⚙ Options → 📋 Tracker).
 - `key`: the `update_board` field the block reads; unique; never `decisions`, `title`, `step`, `status`… (the
   dashboard handles those for every session).
 - `title` is optional; `{n}` in it is replaced by the number of items ("Feedback ({n})").
