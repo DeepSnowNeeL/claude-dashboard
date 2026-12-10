@@ -19,6 +19,16 @@ What changed for people who use the dashboard, newest first. The commit history 
   when you choose the tracker of a session.
 - Each tracker profile has an icon (🛠️ Dev tracker, 📋 Simple tracker), shown in the header, in the tree when a session
   does not follow its project's tracker, and in ⚙ Options → 📋 Tracker, where you can change it.
+- Activity reports (optional, off by default: ⚙ Options → General): a 📊 button next to ⚙ Options opens, in its own
+  window, what moved across all your sessions over a day, a week or a sprint. One row per ticket (or per session
+  without ticket) with one sentence on where it stands, its merge requests and its sessions; a click on a session
+  shows it in the dashboard. Filter by project group or project, and click a day of the week or sprint strip to keep
+  what moved that day. Sprints (length, first day, number) are set in ⚙ Options or from the ⚙ of the report. The
+  report only reads: it never writes to your ticketing tool. Once on, sessions add one short sentence when something
+  notable moved (a few tokens); off, nothing is recorded. Each session of the report says which tracker it worked
+  with (Dev tracker, Simple tracker, one of yours).
+- Ticket URL template of a project: `{key}` is replaced by the whole ticket key (`ABC-12`), for tools such as Jira or
+  Linear; `{n}` still gives the number alone.
 
 ## 2026-12-09
 

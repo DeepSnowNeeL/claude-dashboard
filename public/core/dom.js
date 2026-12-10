@@ -2,6 +2,7 @@
 import { relativeDir, projects } from './state.js';
 import { t, locale } from '../i18n/index.js';
 import { pathKey } from './path-key.js';
+import { ticketUrlFrom } from './ticket.js';
 
 export const $ = s => document.querySelector(s);
 
@@ -171,15 +172,14 @@ export const safeUrl = u => (/^https?:\/\/[^\s]/i.test(String(u || '').trim()) ?
 
 /**
  * Ticket link: the one given by the session, otherwise built from the `ticketUrl` template of its project
- * (project meta, `{n}` replaced by the ticket number).
+ * (project meta, `{n}` replaced by the ticket number, `{key}` by the whole key: core/ticket.js).
  */
 export function ticketLink(d) {
   if (d.ticketUrl) return safeUrl(d.ticketUrl);
-  const n = String(d.ticket || '').replace(/\D/g, '');
-  if (!n) return null;
+  if (!d.ticket) return null;
   const c = pathKey(d.cwd);
   const project = c && projects().find(p => p.worktrees?.some(w => c === w.id || c.startsWith(w.id + '/')));
-  return project?.ticketUrl ? safeUrl(project.ticketUrl.replaceAll('{n}', n)) : null;
+  return safeUrl(ticketUrlFrom(project?.ticketUrl, d.ticket));
 }
 
 /** Date to come: "in 12 min", "at 14:30", or the day and time. `bare`: without "in" for the first form ("12 min"). */

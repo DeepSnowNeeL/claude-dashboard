@@ -1,5 +1,7 @@
 // driver texts (fr).
 export default {
+  // Added to the instructions of a session when the activity reports are on (driver/index.mjs)
+  reportInstruction: "## Rapport d'activité\n\nLe développeur consulte un rapport d'activité (jour, semaine, sprint) qui regroupe toutes ses sessions par ticket. Quand quelque chose de notable a bougé (cause trouvée, étape livrée, MR créée ou fusionnée, travail bloqué par quelque chose), passe à `update_board` le champ `highlight` : **une seule phrase courte** (120 caractères au plus, sans nom de session ni numéro de ticket) qui dit où en est le sujet, lisible par quelqu'un qui n'a pas suivi la session. Joins-le à un appel `update_board` que tu fais déjà, pas à chaque tour : seulement quand l'état du sujet a changé. Renseigne aussi `ticket` (et `ticketUrl` si tu la connais) dès que la session porte sur un ticket.",
   feed: {
     reviewGuideAsked: '✨ guide de relecture demandé à Claude (onglet Relecture)',
     schemaNotRendered: '⚠ schéma « {key} » du panneau non rendu, renvoyé à Claude pour correction',

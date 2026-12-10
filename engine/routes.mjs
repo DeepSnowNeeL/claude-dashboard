@@ -25,6 +25,8 @@ import { lineStatsView } from './line-stats.mjs';
 import { originOf, onDevMessage, onOrigin, onCreate, onInterrupt, onWorktree, onSeen } from './achievement-counters.mjs';
 import { headCommit } from '../server/updates.mjs';
 import * as push from './push.mjs';
+import { report, reportSettings, forgetSettings, backfill, record, snapshot, recordChanges } from './journal.mjs';
+import { cleanReportSettings } from '../public/core/report.js';
 import { reviewRequest } from '../public/core/review-guide.js';
 import { parseMrUrl } from '../public/core/mr-url.js';
 import { subscriptionUsage, availableModels } from '../driver.mjs';
@@ -354,7 +356,7 @@ async function archive(req, res, { params: { slug } }) {
   const error = await archiveSession(slug);
   return error ? sendJson(res, 404, { error }) : sendJson(res, 200, { ok: true });
 }
-// App settings (Options window): { archiveAfterDays, autoCompact, language }
+// App settings (Options window): { archiveAfterDays, autoCompact, language, reports }
 async function options(req, res) {
   if (req.method === 'POST') {
     let body;
@@ -363,10 +365,14 @@ async function options(req, res) {
     if ('archiveAfterDays' in body) options.archiveAfterDays = Math.max(0, Math.min(365, Number(body.archiveAfterDays) || 0));
     if ('autoCompact' in body) options.autoCompact = ['default', 'off'].includes(body.autoCompact) ? body.autoCompact : Math.max(100000, Math.min(1000000, Number(body.autoCompact) || 0)) || 'default';
     if ('language' in body) options.language = ['auto', ...LANGUAGES].includes(body.language) ? body.language : 'auto';
+    // Activity reports: given whole or in part (the window of the report only sends the sprint settings)
+    if (body.reports && typeof body.reports === 'object') options.reports = cleanReportSettings({ ...cleanReportSettings(options.reports), ...body.reports });
     fs.mkdirSync(path.dirname(OPTIONS_FILE), { recursive: true });
     fs.writeFileSync(OPTIONS_FILE, JSON.stringify(options, null, 2));
     applyLanguage();
     autoArchive();
+    forgetSettings();
+    if (body.reports) { backfill(ARCHIVE_DIR); broadcast('*'); } // just turned on: a first report from the sessions present
     return sendJson(res, 200, options);
   }
   return sendJson(res, 200, readOptions());
@@ -433,8 +439,11 @@ async function session(req, res, { params: { slug } }) {
     try { data = JSON.parse(await readBody(req)); } catch (e) { return sendJson(res, 400, err('invalidJsonDetail', { message: e.message })); }
     if (data.slug !== slug) return sendJson(res, 400, err('slugMismatch', { json: data.slug, url: slug }));
     if (!data.title || !data.step) return sendJson(res, 400, err('titleStepRequired'));
+    const before = existing ? snapshot(existing.data) : null;
     sessions.set(slug, { data, receivedAt: new Date().toISOString() });
     broadcast(slug);
+    // Activity reports: a terminal session pushes its whole state, what moved is found by comparing
+    if (before) recordChanges(slug, before); else record(slug, 'started');
     return sendJson(res, 200, { ok: true });
   }
 
@@ -587,6 +596,9 @@ export default {
   'POST /api/sessions/:slug/tracker': valid(sessionTracker),
   'POST /api/sessions/:slug/archive': valid(archive),
   'GET /api/options': options,
+  // Activity reports (spec docs/specs/2026-12-02-activity-reports.md): the settings can be read from everywhere
+  'GET /api/reports/settings': async (req, res) => sendJson(res, 200, reportSettings()),
+  'GET /api/reports': async (req, res, { url }) => sendJson(res, 200, await report(url.searchParams.get('period'), url.searchParams.get('date'))),
   'GET /api/push': pushRoute,
   'POST /api/push/subscribe': pushRoute,
   'POST /api/push/device': pushRoute,

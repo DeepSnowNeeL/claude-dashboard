@@ -15,7 +15,8 @@ import * as trackers from './trackers.mjs';
 import { sessions } from './engine/registry.mjs';
 import { sseClients } from './engine/broadcast.mjs';
 import { SESSIONS_DIR } from './engine/board.mjs';
-import { autoArchive } from './engine/archives.mjs';
+import { autoArchive, ARCHIVE_DIR } from './engine/archives.mjs';
+import { startJournal } from './engine/journal.mjs';
 import { loadProgress, writeProgress } from './engine/progress.mjs';
 import { backfillDecisionStats, writeDecisionStats } from './engine/decision-stats.mjs';
 import { refreshLineStats, writeLineStats } from './engine/line-stats.mjs';
@@ -67,6 +68,7 @@ backfillDecisionStats().catch(e => console.warn(`decision stats: ${e.message}`))
   .then(() => setTimeout(refreshLineStats, 60_000).unref()); // lines of code: git history and blame of the projects, cached
 startPlanAchievements();
 startPush(); // phone notifications of the blocked sessions, when the PC is idle
+startJournal(ARCHIVE_DIR); // activity reports (optional): blocked cards watched, empty journal filled from the sessions
 setInterval(() => { for (const r of sseClients) r.write(': ping\n\n'); }, 25000);
 autoArchive();
 setInterval(autoArchive, 3600_000);

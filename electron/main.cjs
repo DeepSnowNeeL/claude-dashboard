@@ -394,7 +394,10 @@ function rememberPlacement() {
     if (!win || win.isMinimized()) return;
     fs.mkdirSync(path.dirname(WINDOW_FILE), { recursive: true });
     // getNormalBounds: the size before maximising, to get it back when leaving full screen
-    fs.writeFileSync(WINDOW_FILE, JSON.stringify({ bounds: win.getNormalBounds(), maximized: win.isMaximized() }, null, 2));
+    let saved = {};
+    try { saved = JSON.parse(fs.readFileSync(WINDOW_FILE, 'utf8')); } catch { /* no file yet */ }
+    // `report`: placement of the activity report window, kept as it is
+    fs.writeFileSync(WINDOW_FILE, JSON.stringify({ ...(saved.report ? { report: saved.report } : {}), bounds: win.getNormalBounds(), maximized: win.isMaximized() }, null, 2));
   }, 500);
 }
 // Windows: the page draws the title bar in its own colours (public/components/title-bar.js); the window has no
@@ -463,6 +466,56 @@ ipcMain.handle('restore-focus', () => {
   win.focus();
   win.webContents.focus();
 });
+// Activity report (public/report.html): a second window, so the dashboard stays usable next to it. One at a time,
+// its placement kept in window.json under `report`. A session asked from it brings the dashboard window forward.
+let reportWin = null;
+ipcMain.handle('open-report', () => {
+  if (reportWin && !reportWin.isDestroyed()) {
+    if (reportWin.isMinimized()) reportWin.restore();
+    reportWin.show();
+    reportWin.focus();
+    return;
+  }
+  let bounds = {};
+  try {
+    const b = JSON.parse(fs.readFileSync(WINDOW_FILE, 'utf8')).report;
+    const area = screen.getDisplayMatching(b).workArea;
+    if (b.x < area.x + area.width - 100 && b.x + b.width > area.x + 100 && b.y >= area.y - 10 && b.y < area.y + area.height - 100) bounds = b;
+  } catch { /* never opened, or its screen is gone: default placement */ }
+  reportWin = new BrowserWindow({
+    width: 1100, height: 900, ...bounds, title: t('report.title'), icon: APP_ICON, autoHideMenuBar: true, backgroundColor: '#0f1115',
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, additionalArguments: remote() ? ['--dash-remote'] : [] },
+  });
+  const origin = new URL(base()).origin;
+  reportWin.loadURL(`${origin}/report.html`);
+  // Tickets and merge requests leave for the browser; a link to the dashboard shows its window instead
+  const outside = url => {
+    let same = false;
+    try { same = new URL(url).origin === origin; } catch { /* not a URL */ }
+    if (same) show(); else if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+  };
+  reportWin.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: 'deny' }; });
+  reportWin.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(`${origin}/report.html`)) { e.preventDefault(); outside(url); } });
+  reportWin.webContents.on('before-input-event', (e, k) => {
+    if (k.type !== 'keyDown') return;
+    if (k.key === 'F5' || (k.control && k.key.toLowerCase() === 'r')) { e.preventDefault(); reportWin.webContents.reload(); }
+    else if (k.key === 'F12') { e.preventDefault(); reportWin.webContents.toggleDevTools(); }
+  });
+  let timer = null;
+  const remember = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!reportWin || reportWin.isDestroyed() || reportWin.isMinimized()) return;
+      let saved = {};
+      try { saved = JSON.parse(fs.readFileSync(WINDOW_FILE, 'utf8')); } catch { /* no file yet */ }
+      fs.mkdirSync(path.dirname(WINDOW_FILE), { recursive: true });
+      fs.writeFileSync(WINDOW_FILE, JSON.stringify({ ...saved, report: reportWin.getNormalBounds() }, null, 2));
+    }, 500);
+  };
+  for (const ev of ['resize', 'move']) reportWin.on(ev, remember);
+  reportWin.on('closed', () => { clearTimeout(timer); reportWin = null; });
+});
+ipcMain.handle('focus-main', () => show());
 // Colours of the window buttons, sent by the page when its theme changes
 ipcMain.handle('title-bar-colors', (_, c) => {
   const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);

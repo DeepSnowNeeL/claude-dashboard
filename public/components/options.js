@@ -13,6 +13,9 @@ import { pushBlocker, deviceSettings, enablePush, savePushSettings, testPush } f
 import { renderSpeechOptions, renderDictationOptions } from './speech-options.js';
 import { t } from '../i18n/index.js';
 import { serverMode, projects } from '../core/state.js';
+import { saveReportSettings } from '../services/reports.js';
+import { sprintFields, bindSprintFields } from './report/settings.js';
+import { cleanReportSettings } from '../core/report.js';
 
 async function loadAccess() {
   const z = $('#access-footer');
@@ -94,7 +97,8 @@ export async function openOptions(tab = 'general') {
       <div class="m">${t('options.autoCompact.help')}</div>
       <label>${t('options.upstreamCheck.label')}
         <select id="opt-upstream">${['on', 'off'].map(k => `<option value="${k}" ${(o.upstreamCheck !== false) === (k === 'on') ? 'selected' : ''}>${t(`options.upstreamCheck.${k}`)}</option>`).join('')}</select></label>
-      <div class="m">${t('options.upstreamCheck.help')}</div>` : '<div id="opt-push"></div>'}
+      <div class="m">${t('options.upstreamCheck.help')}</div>
+      <div id="opt-reports" class="options-group"></div>` : '<div id="opt-push"></div>'}
       ${location.protocol === 'https:' || serverMode() ? `<div class="options-group"><button class="btn" id="opt-logout">${t('options.logOutDevice')}</button></div>` : ''}`;
     body.querySelector('#opt-theme').onchange = e => applyTheme(e.target.value);
     body.querySelector('#opt-text-size').onchange = e => setTextSize(e.target.value);
@@ -103,6 +107,7 @@ export async function openOptions(tab = 'general') {
     renderSpeechOptions(body.querySelector('#opt-speech'), Boolean(o));
     if (body.querySelector('#opt-dictation')) renderDictationOptions(body.querySelector('#opt-dictation'), true);
     if (body.querySelector('#opt-push')) renderPushOptions(body.querySelector('#opt-push'));
+    if (body.querySelector('#opt-reports')) renderReportOptions(body.querySelector('#opt-reports'), cleanReportSettings(o.reports));
     // New language: the page reloads, simplest way to redraw everything in it
     if (body.querySelector('#opt-language')) body.querySelector('#opt-language').onchange = async e => {
       try { await saveOptions({ language: e.target.value }); location.reload(); } catch (err) { alert(err.message); }
@@ -120,6 +125,22 @@ export async function openOptions(tab = 'general') {
   backdrop.querySelectorAll('.tab-opt').forEach(b => b.onclick = () => show(b.dataset.tab));
   show(tab);
 }
+// --- Activity reports (PC only): on or off, and the sprints of the report ---------------------------------------------
+function renderReportOptions(el, settings) {
+  el.innerHTML = `<h4>📊 ${t('options.reports.title')}</h4>
+    <label>${t('options.reports.label')}
+      <select id="opt-reports-on">${['off', 'on'].map(k => `<option value="${k}" ${settings.enabled === (k === 'on') ? 'selected' : ''}>${t(`options.reports.${k}`)}</option>`).join('')}</select></label>
+    <div class="m">${t('options.reports.help')}</div>
+    ${settings.enabled ? sprintFields(settings) : ''}`;
+  el.querySelector('#opt-reports-on').onchange = async e => {
+    const enabled = e.target.value === 'on';
+    try { renderReportOptions(el, await saveReportSettings({ enabled })); toast(t(`options.reports.${enabled ? 'savedOn' : 'savedOff'}`)); } catch (err) { alert(err.message); }
+  };
+  if (settings.enabled) bindSprintFields(el, async values => {
+    try { await saveReportSettings(values); toast(t('options.saved')); } catch (err) { alert(err.message); }
+  });
+}
+
 // --- Notifications of this device (outside the PC): blocked sessions, when the PC is idle ----------------------------
 const PUSH_DELAYS = [2, 5, 10, 20, 30, 60, 0]; // minutes, 0 = always (even with the PC in use)
 async function renderPushOptions(el) {

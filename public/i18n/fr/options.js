@@ -129,6 +129,15 @@ export default {
     off: 'non',
     help: "Quand le dépôt public a des commits que ce dossier n'a pas encore (clone ou fork), une ligne discrète sous ⚙ Options propose une session Claude qui les intègre. À couper pour une copie qui ne suit pas GitHub.",
   },
+  reports: {
+    title: "Rapports d'activité",
+    label: "Rapports d'activité",
+    on: 'activés',
+    off: 'désactivés',
+    help: "Un rapport de ce qui a bougé sur la journée, la semaine ou le sprint, toutes sessions confondues, regroupé par ticket (bouton 📊 en bas de la liste). Activés, le dashboard tient un journal de ce qui avance et demande aux sessions une phrase quand quelque chose de notable a bougé (quelques jetons). Désactivés, rien n'est enregistré.",
+    savedOn: 'Rapports activés : les prochaines sessions y contribuent',
+    savedOff: 'Rapports désactivés',
+  },
   savedNextStart: 'Réglage enregistré : appliqué au prochain démarrage de chaque session',
   saved: 'Réglage enregistré',
   access: {

@@ -55,6 +55,9 @@ So the dashboard flips it around:
   pilot* to *Tower legend*, and 52 achievement families with generated images ("Swarm: 10 subagents in parallel",
   "Night owl", "Eyes closed: follow the recommendation 50 times in a row", and a few secret ones). Open them with the 🏆
   badge next to Options.
+- **Activity reports** (optional, off by default): what moved across all your sessions over a day, a week or a
+  sprint, one row per ticket with its merge requests and its sessions, in a window of its own. Read only: it never
+  writes to your ticketing tool. Turn it on in Options; off, nothing is recorded.
 - **English and French** interface; the language follows your computer and can be changed in Options.
 
 It uses your **Claude Code subscription** through the official

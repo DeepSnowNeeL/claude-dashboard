@@ -43,8 +43,8 @@ export function writeGroups(groups) {
   fs.writeFileSync(GROUPS_FILE, JSON.stringify(clean, null, 2));
 }
 const validColor = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
-/** Ticket link template of a project: an http(s) URL with `{n}` where the ticket number goes. */
-const validTicketUrl = u => typeof u === 'string' && u.length <= 500 && /^https?:\/\/\S+$/.test(u) && u.includes('{n}');
+/** Ticket link template of a project: an http(s) URL with `{n}` where the ticket number goes, or `{key}` for the whole key. */
+const validTicketUrl = u => typeof u === 'string' && u.length <= 500 && /^https?:\/\/\S+$/.test(u) && (u.includes('{n}') || u.includes('{key}'));
 
 // Manual order of the sessions in each worktree (drag and drop): { worktreeId: [slugs in order] }
 const ORDERS_FILE = path.join(DASH_DIR, 'orders.json');
