@@ -575,13 +575,10 @@ backward-compatibility code: its French names are recognised on purpose. Tests: 
   value; log `~/.claude-dashboard/access.log`. Changing the password logs out every
   device. The management routes (`/api/access/*`) and the "PC only" routes are refused from the wifi and the internet.
   Firewall: inbound TCP 443 rule for caddy.exe.
-  **Several PCs behind the box** (⚙ Options → 🔒 Remote access), two ways:
-  - **autonomous**: its own Caddy, `httpPort: 80` (the box sends it port 80 for the HTTP-01 validation, no http →
-    https redirect) and an HTTPS port of its own (e.g. box 8443 → its 443), address
-    `https://pc2.dash.example.com:8443` (CNAME to the main domain); works without the first PC;
-  - **relay** (the 443 PC must stay on): `relays: [{ domain, target }]` on the 443 PC, one Caddy block per subdomain to
-    `<local IP>:4749`; the other one (`viaRelay` = IP of the relay) does not start Caddy and opens its 4749 on its
-    local addresses, only to the relay's IP.
+  **Port 80** (⚙ Options → 🔒 Remote access, `httpPort: 80` of `access.json`): for a PC whose HTTPS comes through
+  another port of the box (e.g. a second PC: box 8443 → its 443, address `https://pc2.dash.example.com:8443`, the
+  box's 443 going to another PC), the box sends it port 80 and Let's Encrypt validates through it (HTTP-01; Caddy
+  `http_port 80`, no http → https redirect).
   Each PC keeps its own login (password, devices approved from its screen). A configuration change reloads Caddy hot
   (`POST /load` of its admin): stopping then restarting it failed, Windows releasing 443 too late.
 - **Electron app** (`electron/main.cjs`, `electron/preload.cjs`, `electron/language.cjs`): a window on the page, a tray

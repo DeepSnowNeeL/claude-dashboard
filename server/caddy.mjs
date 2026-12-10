@@ -22,19 +22,17 @@ const caddyAdmin = (route, method = 'GET', body = null, type = 'application/json
   r.end(body || undefined);
 });
 export const caddyAlive = async () => (await caddyAdmin('/config/')) === 200;
-/** Should Caddy run here? Not without a domain, a password or the executable, nor if this PC goes through a relay. */
-const caddyWanted = () => { const c = access.config(); return !!(c.domain && c.password && caddyExe() && !c.viaRelay); };
+/** Should Caddy run here? Not without a domain, a password or the executable. */
+const caddyWanted = () => { const c = access.config(); return !!(c.domain && c.password && caddyExe()); };
 /**
- * Caddy configuration. One block for this PC, one per other relayed PC (subdomain → its remote port on the local
- * network). Let's Encrypt validation: through 443 (TLS-ALPN, separate http_port, port 80 does not reach this PC), or
+ * Caddy configuration: the domain, relayed to the remote port. Let's Encrypt validation: through 443 (TLS-ALPN, separate http_port, port 80 does not reach this PC), or
  * through 80 (`httpPort: 80`) for a PC whose HTTPS comes through another port of the box (e.g. 8443 → 443 of this
  * PC): without the http → https redirect, which would send to the wrong port.
  */
 function caddyfileText() {
-  const { domain, relays, httpPort } = access.config();
-  const site = (name, target) => `${name} {\n\treverse_proxy ${target}\n\theader -Server\n}\n`;
+  const { domain, httpPort } = access.config();
   return `{\n\tadmin 127.0.0.1:2019\n\thttp_port ${httpPort === 80 ? 80 : PAGE_PORT + 3}\n${httpPort === 80 ? '\tauto_https disable_redirects\n' : ''}}\n\n`
-    + site(domain, `127.0.0.1:${REMOTE_PORT}`) + relays.map(r => `\n${site(r.domain, `${r.target}:${REMOTE_PORT}`)}`).join('');
+    + `${domain} {\n\treverse_proxy 127.0.0.1:${REMOTE_PORT}\n\theader -Server\n}\n`;
 }
 let caddyAttempt = 0; // Caddy that does not start (443 taken…): one attempt a minute, not every 5 s
 export async function ensureCaddy(force = false) {

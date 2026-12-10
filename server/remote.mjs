@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { sendJson, readBody, serveFile, isActiveFile, SERVER_MODE } from '../common.mjs';
 import { untoken, tokenedPath, requestedFile } from './file-tokens.mjs';
 import * as access from '../access.mjs';
-import { rawIp, lanAddresses } from './network.mjs';
+import { rawIp } from './network.mjs';
 import { REMOTE_PORT } from './caddy.mjs';
 import { t } from '../public/i18n/index.js';
 
@@ -110,31 +110,10 @@ export async function remoteGate(req, res, p) {
   return false;
 }
 
-/**
- * Listeners of the remote port: on 127.0.0.1 (Caddy relays here), and, for a PC reached through another PC's relay,
- * on its local network addresses. `handle(req, res, external)` handles a request, provided by server.mjs.
- */
-let createServer;
-let relayListeners = [];
-// PC reached by another PC's Caddy (⚙ Options → Remote access → "reached through a relay"): the remote port also
-// listens on its local network addresses, but accepts only the relay PC. Follows the setting without restarting the page.
-export function updateRelayListeners() {
-  const ip = access.config().viaRelay;
-  const wanted = ip ? lanAddresses() : [];
-  if (relayListeners.map(e => e.address).join() === wanted.join()) return;
-  for (const e of relayListeners) e.server.close();
-  relayListeners = wanted.map(address => {
-    const server = createServer()
-      .on('connection', socket => { if (rawIp(socket.remoteAddress) !== access.config().viaRelay) socket.destroy(); })
-      .on('error', () => {});
-    server.listen(REMOTE_PORT, address);
-    return { address, server };
-  });
-}
-
+/** Listener of the remote port, on 127.0.0.1 (Caddy relays here). `handle(req, res, external)`: provided by server.mjs. */
 export function startRemote(handle) {
   // Access from the internet: Caddy relays here, login required on every route (remoteGate)
-  createServer = () => http.createServer((req, res) => handle(req, res, true).catch(e => sendJson(res, 500, { error: e.message })))
+  const createServer = () => http.createServer((req, res) => handle(req, res, true).catch(e => sendJson(res, 500, { error: e.message })))
     .on('clientError', (e, socket) => socket.destroy());
   // Server mode: the gate is the only door of the container, on every interface (the user's proxy relays here)
   if (SERVER_MODE) {
@@ -142,6 +121,4 @@ export function startRemote(handle) {
     return;
   }
   createServer().listen(REMOTE_PORT, '127.0.0.1');
-  updateRelayListeners();
-  setInterval(updateRelayListeners, 5000);
 }

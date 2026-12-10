@@ -39,11 +39,11 @@ export function logLine(text) {
 
 export function config() {
   const e = read();
-  return { password: !!e.password, domain: e.domain || '', relays: e.relays || [], viaRelay: e.viaRelay || '', httpPort: e.httpPort || null };
+  return { password: !!e.password, domain: e.domain || '', httpPort: e.httpPort || null };
 }
 /**
- * `httpPort: 80`: this PC receives port 80 from the box and Let's Encrypt validates through it (HTTP-01). For a second
- * PC behind the same box, whose HTTPS comes through another port (e.g. 8443 → 443 of this PC): it stays standalone.
+ * `httpPort: 80`: the box forwards port 80 to this PC and Let's Encrypt validates through it (HTTP-01), for a PC whose
+ * HTTPS comes through another port of the box (e.g. 8443 → 443 of this PC, the box's 443 going to another PC).
  */
 export function setHttpPort(port) {
   const e = read();
@@ -51,33 +51,6 @@ export function setHttpPort(port) {
   write(e);
 }
 
-// --- Several PCs behind a single box -----------------------------------------------------------
-// The box forwards 443 to one PC only: its Caddy also serves the subdomains of the other PCs (`relays`) and relays
-// them on the local network. A PC reached this way (`viaRelay` = IP of the relay PC) does not start Caddy and opens
-// its remote port to that IP only; it keeps its own login (password, devices approved from its screen).
-
-const LOCAL_IPV4 = /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))(\.\d{1,3}){2,3}$/;
-const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
-/** `relays`: `[{ domain, target }]`, `target` = local IP of the other PC (its remote port is the same as this one's). */
-export function setRelays(relays) {
-  const clean = (Array.isArray(relays) ? relays : []).map(r => ({ domain: String(r?.domain || '').trim().toLowerCase(), target: String(r?.target || '').trim() }))
-    .filter(r => r.domain || r.target);
-  for (const r of clean) {
-    if (!DOMAIN.test(r.domain)) throw new Error(t('access.errors.invalidRelayDomain', { domain: r.domain || t('access.errors.empty') }));
-    if (!LOCAL_IPV4.test(r.target)) throw new Error(t('access.errors.invalidRelayTarget', { domain: r.domain }));
-  }
-  const e = read();
-  e.relays = clean;
-  write(e);
-}
-/** Local IP of the relay PC (empty: this PC is not reached through a relay). */
-export function setViaRelay(ip) {
-  const v = String(ip || '').trim();
-  if (v && !LOCAL_IPV4.test(v)) throw new Error(t('access.errors.invalidRelayIp'));
-  const e = read();
-  e.viaRelay = v;
-  write(e);
-}
 export function setPassword(pwd) {
   if (typeof pwd !== 'string' || pwd.length < 12) throw new Error(t('access.errors.passwordTooShort'));
   const salt = crypto.randomBytes(16);

@@ -4,6 +4,9 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-12-10
 
+- ⚙ Options → 🔒 Remote access: the "Several PCs behind the same router" block is gone (one PC relaying the others).
+  What stays is one checkbox, "The router sends port 80 to this PC", for a PC whose HTTPS comes through another port
+  of the router; a PC that had it ticked keeps working as before.
 - On a phone, a photo taken with 📷 (or a file attached with 📎) no longer disappears from the input when you come back
   from the camera: the page reconnecting used to empty the attachments.
 - `/login`, `/logout` and the 🔑 Authenticate button of `/mcp` work when Claude Code is not installed on its own (no

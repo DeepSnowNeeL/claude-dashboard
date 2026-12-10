@@ -1,10 +1,6 @@
 // access texts (fr).
 export default {
   errors: {
-    invalidRelayDomain: 'domaine invalide : {domain}',
-    empty: '(vide)',
-    invalidRelayTarget: "{domain} : la cible doit être l'IP locale de l'autre PC (ex. 10.0.0.20)",
-    invalidRelayIp: 'IP locale du PC relais attendue (ex. 10.0.0.10)',
     passwordTooShort: '12 caractères minimum',
     invalidDomain: 'nom de domaine invalide',
     notConfigured: 'accès distant non configuré',

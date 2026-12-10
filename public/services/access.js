@@ -20,15 +20,13 @@ export const logOut = () => fetch('/access/logout', { method: 'POST' });
  * Saves the entered settings (throws a readable error if the passwords differ or if a call fails).
  * `domain` is the domain already saved, so that Caddy is restarted only if it changes.
  */
-export async function saveAccess({ pwd, pwd2, current, dom, relays, via, port80 }) {
+export async function saveAccess({ pwd, pwd2, current, dom, port80 }) {
   const { domain } = state;
   if (pwd || pwd2) {
     if (pwd !== pwd2) throw new Error(t('options.access.passwordsDiffer'));
     await api('/api/access/password', { password: pwd, current });
   }
-  if (state.serverMode) return; // server mode: no domain, Caddy or relay (the reverse proxy is the user's)
+  if (state.serverMode) return; // server mode: no domain nor Caddy (the reverse proxy is the user's)
   if (dom !== domain || pwd) await api('/api/access/domain', { domain: dom }); // restarts Caddy
-  if (JSON.stringify(relays) !== JSON.stringify(state.relays || [])) await api('/api/access/relays', { relays });
-  if (via !== (state.viaRelay || '')) await api('/api/access/via-relay', { ip: via });
   if (port80 !== (state.httpPort === 80)) await api('/api/access/http-port', { httpPort: port80 ? 80 : null });
 }

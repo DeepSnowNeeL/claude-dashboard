@@ -4,14 +4,14 @@
 import { sendJson, readBody, SERVER_MODE } from '../../common.mjs';
 import * as access from '../../access.mjs';
 import { caddyAlive, caddyExe, restartCaddy } from '../caddy.mjs';
-import { updateRelayListeners, closeStreams } from '../remote.mjs';
+import { closeStreams } from '../remote.mjs';
 import { t } from '../../public/i18n/index.js';
 
 const readJson = async req => { try { return JSON.parse(await readBody(req)); } catch { return {}; } };
 
 /**
  * An access setting: applies it, reloads Caddy, or answers 400 with the error message. `caddy`: a Caddy setting
- * (domain, relays…), refused in server mode where the user's own reverse proxy does HTTPS.
+ * (domain, port 80), refused in server mode where the user's own reverse proxy does HTTPS.
  */
 const setting = (apply, caddy = true) => async (req, res, c, body) => {
   if (caddy && SERVER_MODE) return sendJson(res, 400, { error: t('server.errors.notInServerMode') });
@@ -42,14 +42,7 @@ export default {
     return device ? sendJson(res, 200, { ok: true, device }) : sendJson(res, 404, { error: t('server.errors.unknownDevice') });
   },
   'POST /api/access/domain': setting(async body => { access.setDomain(body.domain); await restartCaddy(); }),
-  // Other PCs relayed by the Caddy here; or this PC reached through another PC's relay (no more Caddy here)
-  'POST /api/access/relays': setting(async body => { access.setRelays(body.relays); await restartCaddy(); }),
-  'POST /api/access/via-relay': setting(async body => {
-    access.setViaRelay(body.ip);
-    await restartCaddy();
-    updateRelayListeners();
-  }),
-  // Certificate validation through port 80 (PC whose HTTPS comes through another port of the box, e.g. 8443)
+  // Certificate validation through port 80 (PC whose HTTPS comes through another port of the box, e.g. 8443 → 443)
   'POST /api/access/http-port': setting(async body => {
     access.setHttpPort(body.httpPort);
     await restartCaddy();

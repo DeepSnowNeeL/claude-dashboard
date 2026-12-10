@@ -221,7 +221,7 @@ function renderAccessModal(all = false) {
   const m = $('#access-modal');
   if (!m || !state) return;
   const { domain, password, devices, caddy, exe } = state;
-  const server = !!state.serverMode; // server mode: no domain, Caddy or relay (the reverse proxy is the user's)
+  const server = !!state.serverMode; // server mode: no domain nor Caddy (the reverse proxy is the user's)
   // Approval code shown on the device's waiting screen (server mode), to recognise it
   const code = a => (server && a.code ? ` <code class="device-code">${esc(a.code)}</code>` : '');
   const line = a => `<div class="device${a.approved ? '' : ' pending'}">
@@ -245,17 +245,11 @@ function renderAccessModal(all = false) {
     <input id="ac-pwd2" type="password" autocomplete="new-password" placeholder="${t('options.access.confirm')}">
     <div class="ed-label">${t('options.access.devices')}</div>
     <div id="ac-devices"></div>
-    <div class="ed-label">${t('options.access.severalPcs')}</div>
-    <div class="m">${t('options.access.severalPcsHelp')}</div>
-    <label>${t('options.access.relaysLabel')} <span class="m">${t('options.access.relaysHint')}</span>
-      <textarea id="ac-relays" rows="2" placeholder="${t('options.access.relaysPlaceholder')}">${esc((state.relays || []).map(r => `${r.domain} ${r.target}`).join('\n'))}</textarea></label>
-    <label>${t('options.access.viaLabel')} <span class="m">${t('options.access.viaHint')}</span>
-      <input id="ac-via" value="${esc(state.viaRelay || '')}" placeholder="10.0.0.10"></label>
-    <label class="check-row"><input type="checkbox" id="ac-port80" ${state.httpPort === 80 ? 'checked' : ''}> ${t('options.access.standalone')}
-      <span class="m">${t('options.access.standaloneHint')}</span></label>
+    <label class="check-row"><input type="checkbox" id="ac-port80" ${state.httpPort === 80 ? 'checked' : ''}> ${t('options.access.port80')}
+      <span class="m">${t('options.access.port80Hint')}</span></label>
     <div class="bar"><span></span><span><button class="btn on" id="ac-ok">${t('options.access.save')}</button></span></div>`;
   if (server) m.querySelector('#ac-state').innerHTML = t('options.access.serverMode');
-  else m.querySelector('#ac-state').innerHTML = `${t('options.access.fromInternet', { domain: esc(domain || t('options.access.domainWord')) })}${state.viaRelay ? ` ${t('options.access.viaRelay', { ip: esc(state.viaRelay) })}` : ''}
+  else m.querySelector('#ac-state').innerHTML = `${t('options.access.fromInternet', { domain: esc(domain || t('options.access.domainWord')) })}
     ${!exe ? `<br>${t('options.access.caddyMissing')}` : domain && password ? (caddy ? `<br>${t('options.access.caddyRunning')}` : `<br>${t('options.access.caddyNotRunning')}`) : ''}`;
   const list = m.querySelector('#ac-devices');
   list.innerHTML = devices.length ? [...devices].sort((a, b) => a.approved - b.approved).map(line).join('') : `<div class="m">${t('options.access.noDevice')}</div>`;
@@ -272,8 +266,7 @@ function renderAccessModal(all = false) {
     }
     const dom = m.querySelector('#ac-domain').value.trim();
     try {
-      const relays = m.querySelector('#ac-relays').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [d, c] = l.split(/\s+/); return { domain: d, target: c }; });
-      await saveAccess({ pwd, pwd2, dom, relays, via: m.querySelector('#ac-via').value.trim(), port80: m.querySelector('#ac-port80').checked });
+      await saveAccess({ pwd, pwd2, dom, port80: m.querySelector('#ac-port80').checked });
       toast(t('options.access.saved'));
       await loadAccess();
       renderAccessModal(true);
