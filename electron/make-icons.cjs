@@ -1,6 +1,7 @@
 // Makes the app icons from the chosen image (electron/icons/source.png):
 // white corners made transparent, multi-size app.ico (window, taskbar, shortcuts), app.png, and the
-// notification area icons (colour = a session needs attention, grey = nothing pending).
+// notification area icons (colour = a session needs attention, grey = nothing pending), and on macOS the menu bar
+// ones (tower silhouette: black template when nothing is pending, coloured otherwise).
 // Run: node_modules\electron\dist\electron.exe electron\make-icons.cjs
 const { app, nativeImage } = require('electron');
 const fs = require('node:fs');
@@ -44,6 +45,36 @@ function greyOut(img) {
   return nativeImage.createFromBitmap(px, { width: w, height: h });
 }
 
+/**
+ * macOS menu bar: the tower alone (its dark pixels), cropped and centered on a transparent square, in black for a
+ * template image (macOS tints it for a light or dark bar) or in the app colour for the alert state.
+ */
+function silhouette(img, [r, g, b]) {
+  const { width: w, height: h } = img.getSize();
+  const src = img.toBitmap(); // BGRA
+  const alpha = new Uint8Array(w * h);
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (src[i + 3] < 128) continue;
+    const lum = src[i] * 0.11 + src[i + 1] * 0.59 + src[i + 2] * 0.3;
+    const sat = Math.max(src[i], src[i + 1], src[i + 2]) - Math.min(src[i], src[i + 1], src[i + 2]);
+    const a = Math.max(0, Math.min(1, (110 - lum) / 40)) * (sat < 60 ? 1 : 0);
+    if (!a) continue;
+    alpha[y * w + x] = Math.round(a * 255);
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  const side = Math.max(x1 - x0, y1 - y0) + 1, ox = Math.floor((side - (x1 - x0 + 1)) / 2), oy = Math.floor((side - (y1 - y0 + 1)) / 2);
+  const px = Buffer.alloc(side * side * 4);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const a = alpha[y * w + x];
+    if (!a) continue;
+    const i = ((y - y0 + oy) * side + (x - x0 + ox)) * 4;
+    px[i] = b; px[i + 1] = g; px[i + 2] = r; px[i + 3] = a;
+  }
+  return nativeImage.createFromBitmap(px, { width: side, height: side });
+}
+
 /** .ico file made of PNG images (format accepted by Windows since Vista). */
 function ico(pngs) {
   const header = Buffer.alloc(6);
@@ -67,6 +98,10 @@ app.whenReady().then(() => {
   for (const n of [16, 32]) {
     fs.writeFileSync(path.join(DIR, `notif-alert-${n}.png`), sized(n).toPNG());
     fs.writeFileSync(path.join(DIR, `notif-idle-${n}.png`), greyOut(sized(n)).toPNG());
+  }
+  const mac = { template: silhouette(source, [0, 0, 0]), alert: silhouette(source, [224, 104, 64]) };
+  for (const [key, img] of Object.entries(mac)) for (const n of [18, 36]) {
+    fs.writeFileSync(path.join(DIR, `mac-tray-${key}-${n}.png`), img.resize({ width: n, height: n, quality: 'best' }).toPNG());
   }
   console.log('icons written to', DIR);
   app.quit();
