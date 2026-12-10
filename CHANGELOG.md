@@ -4,6 +4,8 @@ What changed for people who use the dashboard, newest first. The commit history 
 
 ## 2026-12-10
 
+- On a phone, a photo taken with 📷 (or a file attached with 📎) no longer disappears from the input when you come back
+  from the camera: the page reconnecting used to empty the attachments.
 - `/login`, `/logout` and the 🔑 Authenticate button of `/mcp` work when Claude Code is not installed on its own (no
   `claude` in `~/.local/bin` nor in the PATH): they use the Claude Code that comes with the dashboard. Until now the
   terminal opened on "command not found", so an expired login could not be renewed from the page.

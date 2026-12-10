@@ -33,6 +33,7 @@ addEventListener('resize', fitInput);
 
 // --- Attachments: Ctrl+V (images, copied files) as attachments, drag and drop = path in the text ----
 
+let attachmentsOf = null; // slug the current attachments belong to
 function addAttachments(files) {
   for (const f of files) {
     // A pasted image has no meaningful name: give it a timestamped one
@@ -292,7 +293,9 @@ export function attachInput(d) {
     e.preventDefault(); e.stopPropagation();
   });
   $('#command-menu')?.addEventListener('mousedown', e => { const it = e.target.closest('[data-k]'); if (it) { e.preventDefault(); pickCommand(+it.dataset.k); } });
-  attachments.set([]);
+  // Same session rendered again (SSE reopened after the phone camera, a refresh): its attachments stay
+  if (attachmentsOf !== d.slug) { attachmentsOf = d.slug; attachments.set([]); }
+  renderAttachments();
   if (driven) {
     // 📎 and 📷 (mobile): as in the Claude app, the chosen file or the photo taken becomes an attachment
     for (const [button, field] of [['#attach', '#attach-file'], ['#take-photo', '#attach-photo']]) {
