@@ -2,6 +2,16 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-10
+
+- `/login`, `/logout` and the 🔑 Authenticate button of `/mcp` work when Claude Code is not installed on its own (no
+  `claude` in `~/.local/bin` nor in the PATH): they use the Claude Code that comes with the dashboard. Until now the
+  terminal opened on "command not found", so an expired login could not be renewed from the page.
+- On macOS, the menu bar icon is the control tower's silhouette, tinted by macOS for a light or dark bar (orange when
+  a session needs you), instead of the shrunk app icon.
+- On Windows, the dashboard's secret files (remote access password, engine token) stay protected when the data folder
+  is given by its short 8.3 name (`C:\Users\FIRSTN~1.LAS\…`).
+
 ## 2026-12-09
 
 - Ending a new session in which nothing was ever written deletes it, instead of leaving an empty session among the

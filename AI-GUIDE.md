@@ -121,7 +121,7 @@ Tell the user, in a few lines:
 | Symptom | What to check |
 | --- | --- |
 | Page does not load | `node dash.mjs ensure` output; is another process on 4747? |
-| Sessions fail to start ("not logged in", 401) | `claude` in a terminal: log in again; `/login` in a session opens a terminal for it |
+| Sessions fail to start ("not logged in", 401) | Log in again: `/login` in a session opens a terminal for it (it works without Claude Code installed: the SDK's own binary is used), or `claude auth login` in a terminal |
 | Sessions start but tools fail on Windows | Git for Windows installed? (Git Bash is used for `!commands`) |
 | App window blank after an update | press F5; or `node dash.mjs restart` (page only, never cuts a session) |
 | Engine changes not taken into account | `node dash.mjs restart-engine --wait` (waits for running turns); from a session driven by the dashboard, always `--deferred` |

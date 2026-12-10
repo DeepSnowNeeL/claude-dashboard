@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn, execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { sendJson, readBody, SERVER_MODE } from '../../common.mjs';
+import { sendJson, readBody, SERVER_MODE, claudeExecutable } from '../../common.mjs';
 import { isPathAllowed, isSensitive } from '../paths.mjs';
 import { git, topLevel } from '../git.mjs';
 import { gitArg, fromGit } from '../../git-exec.mjs';
@@ -89,7 +89,7 @@ async function openVsCode(req, res) {
 // terminal (`claude auth login`), as one would do by hand
 const auth = action => async (req, res) => {
   if (foreignOrigin(req)) return sendJson(res, 403, { error: t('server.errors.originRefused') });
-  const claude = [path.join(os.homedir(), '.local', 'bin', 'claude.exe'), path.join(os.homedir(), '.local', 'bin', 'claude')].find(f => fs.existsSync(f)) || 'claude';
+  const claude = claudeExecutable();
   // Authenticating an MCP server (OAuth): only the interactive Claude Code can do it; it is opened on /mcp in the
   // session folder, then "Reconnect" in the page picks up the authenticated server
   if (action === 'mcp') {
