@@ -46,14 +46,14 @@ async function placeOf(cwd, fallbackName) {
 }
 
 /**
- * Tracker profile a driven session works with (`{ id, name }`: the /tracker preview, otherwise the one of its folder);
- * null for a terminal session, which follows no profile of the dashboard.
+ * Tracker profile a driven session works with (`{ id, name, icon }`: the /tracker preview, its own choice, otherwise the
+ * one of its folder); null for a terminal session, which follows no profile of the dashboard.
  */
 function trackerOf(data) {
   if (!data.driven) return null;
   try {
-    const p = data.trackerPreview ? trackers.localizeProfile(data.trackerPreview) : trackers.profileOf(data.cwd).profile;
-    return p?.id ? { id: String(p.id), name: String(p.name || p.id) } : null;
+    const { profile: p, icon } = trackers.trackerOfSession(data);
+    return p?.id ? { id: String(p.id), name: String(p.name || p.id), icon } : null;
   } catch { return null; }
 }
 

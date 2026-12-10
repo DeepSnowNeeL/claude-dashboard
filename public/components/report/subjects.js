@@ -24,7 +24,7 @@ function mrChip(url) {
 }
 
 /** Tracker profile the session worked with (Dev tracker, Simple tracker, one of yours…), as a small tag in its chip. */
-const trackerTag = s => (s.tracker ? `<i class="rp-tracker" data-tracker="${esc(s.tracker.id)}" title="${esc(t('report.session.tracker', { name: s.tracker.name }))}">${esc(s.tracker.name)}</i>` : '');
+const trackerTag = s => (s.tracker ? `<i class="rp-tracker" data-tracker="${esc(s.tracker.id)}" title="${esc(t('report.session.tracker', { name: s.tracker.name }))}">${s.tracker.icon ? `${esc(s.tracker.icon)} ` : ''}${esc(s.tracker.name)}</i>` : '');
 const sessionChip = s => (s.open
   ? `<a class="rp-chip session" href="/#${esc(s.slug)}" data-slug="${esc(s.slug)}" title="${t('report.session.open')}">${esc(s.title)}${trackerTag(s)}</a>`
   : `<span class="rp-chip session gone" title="${t('report.session.archived')}">${esc(s.title)}${trackerTag(s)}</span>`);
