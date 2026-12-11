@@ -17,6 +17,7 @@ import { ARCHIVE_DIR, readOptions, OPTIONS_FILE, archiveSession, archiveOf, auto
 import { isAllowed } from './guard.mjs';
 import { isSensitive } from '../server/sensitive.mjs';
 import { createWorktree, switchBranch, tree } from '../projects.mjs';
+import { folderMissing, missingFolderInfo, relocate } from './relocate.mjs';
 
 import { readProcesses, killProcess } from './processes.mjs';
 import { progressView, markAchievementsSeen, announcementsSince } from './progress.mjs';
@@ -48,7 +49,17 @@ async function resumeSession(req, res) {
   const { sessionId, cwd } = body;
   if (!sessionId || !cwd || !fs.existsSync(cwd)) return sendJson(res, 400, err('sessionIdCwdRequired'));
   const already = [...sessions].find(([, v]) => v.data.sessionId === sessionId);
-  if (already) return sendJson(res, 200, { slug: already[0] });
+  if (already) {
+    // Conversation attached to another folder (dash.mjs move): the session follows it, its old folder may be gone
+    const { data } = already[1];
+    if (data.cwd && norm(data.cwd) !== norm(cwd)) {
+      data.cwd = cwd;
+      data.project = path.basename(cwd);
+      updateBoard(already[0], {});
+      if (drivers.has(already[0])) await reloadSession(already[0]);
+    }
+    return sendJson(res, 200, { slug: already[0] });
+  }
   // Archived conversation: it comes back with its panel (decisions, architecture, copied mockups…)
   const archived = archiveOf(sessionId);
   if (archived) {
@@ -352,6 +363,16 @@ async function reload(req, res, { params: { slug } }) {
   const error = await reloadSession(slug);
   return error ? sendJson(res, 404, { error }) : sendJson(res, 200, { ok: true });
 }
+// Folder of a session that no longer exists: what the dialog needs, then the way out chosen in it
+async function missingFolder(req, res, { params: { slug } }) {
+  if (!sessions.has(slug)) return sendJson(res, 404, err('unknownSession'));
+  return sendJson(res, 200, { info: await missingFolderInfo(slug) });
+}
+async function relocateSession(req, res, { params: { slug } }) {
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch (e) { return sendJson(res, 400, err('invalidJsonDetail', { message: e.message })); }
+  try { return sendJson(res, 200, { cwd: await relocate(slug, body) }); } catch (e) { logError('relocate', e.message); return sendJson(res, 400, { error: e.message }); }
+}
 async function archive(req, res, { params: { slug } }) {
   const error = await archiveSession(slug);
   return error ? sendJson(res, 404, { error }) : sendJson(res, 200, { ok: true });
@@ -389,6 +410,8 @@ const action = name => async (req, res, { params: { slug } }) => {
   }
   if (req.method !== 'POST') { res.writeHead(405); res.end(); return; }
   if (!drivers.has(slug) && !resumable(data)) return sendJson(res, 409, err('cannotResume'));
+  // Folder gone (worktree deleted): nothing is started; the page offers to recreate it or to pick another one, then sends again
+  if (folderMissing(slug)) return sendJson(res, 409, { ...err('folderMissing', { path: data.cwd }), folderMissing: true });
   const s = await resume(slug);
   let body;
   try { body = JSON.parse((await readBody(req)) || '{}'); } catch (e) { return sendJson(res, 400, err('invalidJsonDetail', { message: e.message })); }
@@ -593,6 +616,8 @@ export default {
   'POST /api/sessions/:slug/release': valid(release),
   'POST /api/sessions/:slug/end': valid(end),
   'POST /api/sessions/:slug/reload': valid(reload),
+  'GET /api/sessions/:slug/folder': valid(missingFolder),
+  'POST /api/sessions/:slug/folder': valid(relocateSession),
   'POST /api/sessions/:slug/tracker': valid(sessionTracker),
   'POST /api/sessions/:slug/archive': valid(archive),
   'GET /api/options': options,

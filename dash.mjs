@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { DASH_DIR, applyLanguage } from './common.mjs';
 import { migrateSession } from './migration.mjs';
+import { moveConversation } from './session-move.mjs';
 import { t } from './public/i18n/index.js';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -106,33 +107,7 @@ try {
     // Attaches a Claude Code session to another folder (started from the wrong project): transcript and
     // subagents copied into the projects folder of the new cwd, cwd rewritten; the old one is kept as .moved.
     const [sessionId, folder] = args.filter(a => !a.startsWith('--'));
-    if (!sessionId || !folder || !fs.existsSync(folder)) throw new Error(t('server.cli.moveUsage'));
-    const root = path.join(os.homedir(), '.claude', 'projects');
-    const source = fs.readdirSync(root).map(d => path.join(root, d)).find(d => fs.existsSync(path.join(d, `${sessionId}.jsonl`)));
-    if (!source) throw new Error(t('server.cli.sessionNotFound', { id: sessionId, path: root }));
-    const transcript = path.join(source, `${sessionId}.jsonl`);
-    if (Date.now() - fs.statSync(transcript).mtimeMs < 60_000 && !args.includes('--force')) {
-      throw new Error(t('server.cli.sessionTooRecent'));
-    }
-    const newDir = path.resolve(folder);
-    const target = path.join(root, newDir.replace(/[^a-zA-Z0-9]/g, '-'));
-    if (path.resolve(target) === path.resolve(source)) throw new Error(t('server.cli.alreadyAttached'));
-    fs.mkdirSync(target, { recursive: true });
-    const rewrite = (from, to) => fs.writeFileSync(to, fs.readFileSync(from, 'utf8').split('\n').map(l => {
-      if (!l.includes('"cwd"')) return l;
-      try { const o = JSON.parse(l); if (typeof o.cwd === 'string') o.cwd = newDir; return JSON.stringify(o); } catch { return l; }
-    }).join('\n'));
-    rewrite(transcript, path.join(target, `${sessionId}.jsonl`));
-    const extra = path.join(source, sessionId); // subagents/, tool-results/
-    if (fs.existsSync(extra)) {
-      fs.cpSync(extra, path.join(target, sessionId), { recursive: true });
-      for (const f of fs.readdirSync(path.join(target, sessionId), { recursive: true })) {
-        const p = path.join(target, sessionId, f);
-        if (p.endsWith('.jsonl')) rewrite(p, p);
-      }
-      if (!args.includes('--copy')) fs.renameSync(extra, `${extra}.moved`);
-    }
-    if (!args.includes('--copy')) fs.renameSync(transcript, `${transcript}.moved`); // --copy: the original stays in place
+    const { newDir, transcript } = moveConversation(sessionId, folder, { copy: args.includes('--copy'), force: args.includes('--force') });
     console.log(args.includes('--copy') ? t('server.cli.movedCopy', { id: sessionId, path: newDir })
       : t('server.cli.moved', { id: sessionId, path: newDir, old: `${transcript}.moved` }));
     if (args.includes('--resume')) {

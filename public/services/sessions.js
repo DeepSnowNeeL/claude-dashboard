@@ -16,6 +16,10 @@ export const setModel = (slug, model) => api(`/api/sessions/${slug}/model`, { mo
 export const end = slug => api(`/api/sessions/${slug}/end`, {});
 /** Restarts the Claude process on the same conversation: MCP servers, settings, skills and CLAUDE.md read again. */
 export const reload = slug => api(`/api/sessions/${slug}/reload`, {});
+/** Folder of a session that was deleted: `{ info }` (repo, last branch, where the branch stands), `info` null if it exists. */
+export const readMissingFolder = slug => api(`/api/sessions/${slug}/folder`);
+/** Gives the session a folder again: `{ mode: 'recreate', branch?, base? }` or `{ mode: 'folder', folder }`. */
+export const relocateFolder = (slug, body) => api(`/api/sessions/${slug}/folder`, body);
 export const archive = slug => api(`/api/sessions/${slug}/archive`, {});
 export const rename = (slug, title) => api(`/api/sessions/${slug}/rename`, { title });
 /** Mermaid schema of the panel that failed to render: the engine sends it back to Claude (once per version of the schema). */

@@ -448,6 +448,16 @@ and the design of what is about to be built in visual form, with all the availab
   (`parent`, engine key) and sends its first message in that envelope; the parent's feed gets a `launched` event (rebuilt
   from the tool result after a restart): a live purple card (`cards/launched.js`, status and unread read from the list,
   where it runs: same folder, branch, other project), a click opens the session. Its header links to the parent.
+- **Folder gone** (worktree deleted; `engine/relocate.mjs`, `session-move.mjs`, `components/conversation/folder-missing.js`):
+  reading a session never needs its folder. Only an action that would start Claude in it (`action()` of
+  `engine/routes.mjs`, no live driver) is answered `409 { folderMissing: true }` and nothing is started; the page
+  (`sendWithFolder()` of the input) asks `GET /api/sessions/:slug/folder` (`missingFolderInfo`: repo found by
+  `projectOf()`, branch read at the end of the Claude transcript by `branchOfConversation()`, `branchState()`) and opens
+  the dialog: **recreate** (`createWorktree(repo, branch, base, at)` at the very same path, `git worktree prune` first;
+  a branch only on origin is created tracking it, a branch gone needs a base; a branch open in another worktree offers
+  that folder instead) or **another folder** (`moveConversation(..., { copy: true })`, the same code as `dash.mjs move`).
+  Both go through `POST /api/sessions/:slug/folder`; the session's status is untouched, the page then sends the message
+  again. Cancel sends nothing and keeps the text in the input. Tests: `tests/relocate.test.mjs`.
 - **End, reload, archive**: End stops the Claude process, the session goes into "ended" (a message resumes it); a
   blank one (created empty, never a message nor a `!` command, no Claude conversation: `isBlank` of
   `engine/sessions.mjs`) is deleted instead, its JSON removed.
