@@ -315,3 +315,15 @@ a.card.launched:hover { border-color: color-mix(in srgb, #a855f7 60%, var(--line
 @keyframes dictation-blink { 50% { opacity: .25; } }
 @keyframes dictation-spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) { .bar .dictation { display: none; } }
+
+/* Dialog "the folder of this session no longer exists" (components/conversation/folder-missing.js) */
+.modal.folder-missing { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
+.folder-missing .fm-option { border: 1px solid var(--line-light); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: calc(13px * var(--fs)); }
+.folder-missing .fm-option h4 { margin: 0; font-size: calc(13px * var(--fs)); }
+.folder-missing [hidden] { display: none !important; }
+.folder-missing .fm-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.folder-missing .fm-row label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.folder-missing .fm-row label input { width: 100%; box-sizing: border-box; }
+.folder-missing .fm-row input { flex: 1; min-width: 140px; font: inherit; padding: 5px 8px; border: 1px solid var(--line-light); border-radius: 6px; background: var(--card); color: inherit; }
+.folder-missing .fm-error { color: var(--red); font-size: calc(12px * var(--fs)); }
+.folder-missing .fm-foot { display: flex; justify-content: flex-end; }
