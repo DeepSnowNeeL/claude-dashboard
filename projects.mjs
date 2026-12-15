@@ -202,14 +202,18 @@ export async function branches(dir) {
  * (D:\code\App + 1234-export → D:\code\App-1234-export), as done by hand. Returns its path.
  * Existing branch: the worktree takes it; otherwise it is created from `base` (default: HEAD of the main worktree).
  * A `base` given for a branch that already exists is refused: the worktree would silently ignore it.
+ * `at`: recreate the worktree at that exact folder instead of the usual name.
  */
-export async function createWorktree(dir, branch, base) {
+export async function createWorktree(dir, branch, base, at) {
   branch = String(branch || '').trim();
   if (!branch) throw new Error(t('server.worktree.emptyBranch'));
   const list = await runGitLogged('worktree', dir, ['worktree', 'list', '--porcelain']).catch(() => { throw new Error(t('server.worktree.notInRepo', { path: dir })); });
   const main = path.normalize(fromGit(dir, list.match(/^worktree (.+)$/m)[1]));
-  const target = path.join(path.dirname(main), `${path.basename(main)}-${branch.replace(/[\\/:*?"<>|\s]+/g, '-')}`);
+  // `at`: the exact folder of a worktree that was deleted; otherwise the usual name next to the repo
+  const target = at ? path.resolve(at) : path.join(path.dirname(main), `${path.basename(main)}-${branch.replace(/[\\/:*?"<>|\s]+/g, '-')}`);
   if (fs.existsSync(target)) throw new Error(t('server.worktree.folderExists', { path: target }));
+  // The registration of a deleted worktree would make git refuse to add one at the same place
+  if (at) await runGit(main, ['worktree', 'prune']).catch(() => {});
   const exists = await runGit(main, ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`]).then(() => true, () => false);
   if (exists && base) throw new Error(t('server.worktree.branchExists', { branch }));
   const to = gitArg(main, target);
@@ -312,4 +316,15 @@ export async function tree(dirs) {
     });
   }
   return [...projects.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Where `branch` stands in the repo of `dir`: kept locally, only on origin, or gone; and the worktree that has it
+ * checked out (git refuses a second one). Used to recreate the worktree of a session whose folder was deleted.
+ * @returns {Promise<{ local: boolean, remote: boolean, worktree: string|null }>}
+ */
+export async function branchState(dir, branch) {
+  const has = ref => runGit(dir, ['rev-parse', '--verify', '--quiet', ref]).then(() => true, () => false);
+  const [local, remote, wts] = await Promise.all([has(`refs/heads/${branch}`), has(`refs/remotes/origin/${branch}`), worktrees(dir)]);
+  return { local, remote, worktree: (wts || []).find(w => w.branch === branch)?.path || null };
 }

@@ -46,6 +46,17 @@
   .insertions { display: none; }
   /* If an input dialog opens anyway: 16 px to avoid the automatic iOS zoom */
   .modal input:not([type=color]), .modal select { font-size: calc(16px * var(--fs)); }
+  /* "Folder gone" dialog (components/conversation/folder-missing.js): almost full screen, one field per line at the
+     full width, buttons a finger can hit, the cancel button pinned at the bottom of what scrolls */
+  .modal.folder-missing { width: calc(100vw - 16px); max-height: calc(100dvh - 24px); padding: 14px 12px; }
+  .folder-missing .fm-option { padding: 10px; }
+  .folder-missing .fm-row { flex-direction: column; align-items: stretch; }
+  .folder-missing .fm-row label { display: flex; flex-direction: column; gap: 4px; }
+  .folder-missing .fm-row input { width: 100%; box-sizing: border-box; min-width: 0; min-height: 36px; flex: none; }
+  .folder-missing .btn { min-height: 36px; padding: 6px 14px; font-size: calc(14px * var(--fs)); border-radius: 8px; }
+  .folder-missing .fm-row .btn { align-self: flex-start; }
+  .folder-missing .fm-foot { position: sticky; bottom: -14px; padding: 8px 0 2px; background: var(--card); }
+  .folder-missing .fm-option p { overflow-wrap: anywhere; }
 }
 
 /* First opening on the phone: offer of the notifications of the blocked sessions (components/push-banner.js) */

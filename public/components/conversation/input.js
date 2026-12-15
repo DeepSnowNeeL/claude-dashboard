@@ -9,6 +9,7 @@ import { commandsOf, openAuth } from '../../services/commands.js';
 import { readDraft, writeDraft } from '../../services/draft.js';
 import { saveInputDraft } from '../cards/decisions.js';
 import { openMcp } from '../mcp.js';
+import { sendWithFolder } from './folder-missing.js';
 import { openUsage } from '../usage-view.js';
 import { hasQueued, commandRunning, feedBottom } from './feed.js';
 import { t } from '../../i18n/index.js';
@@ -170,7 +171,8 @@ async function runCommand(what) {
     const sent = await Promise.all(attachments().map(p => p.uploaded || upload(d.slug, p.file)));
     // /tracker: the dashboard plugin skill is called /dashboard:tracker for Claude Code
     const body = text.replace(/^\/(tracker|suivi)(?=\s|$)/, '/dashboard:tracker'); // /suivi: its former French name
-    await send(d.slug, { text: body, when, attachments: sent });
+    // Folder of the session gone: a dialog offers a way out first; cancelled, nothing is sent and the message stays
+    if (!(await sendWithFolder(d, () => send(d.slug, { text: body, when, attachments: sent })))) return;
     attachments.set([]);
     renderAttachments();
     // What was typed during the send stays in the input
