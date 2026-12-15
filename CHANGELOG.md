@@ -2,6 +2,12 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-15
+
+- Right click on a session → "Mark as unread", as in Discord: its blue dot comes back with 1, and the "new since
+  your last visit" line goes before its last item. On the session you are looking at, it stays unread until you show
+  another one.
+
 ## 2026-12-10
 
 - ⚙ Options → 🔒 Remote access: the "Several PCs behind the same router" block is gone (one PC relaying the others).

@@ -2,7 +2,7 @@
 // which closes it on a click elsewhere or Escape).
 import { sessions, projects, categories, serverMode } from '../../core/state.js';
 import { esc, ticketLink } from '../../core/dom.js';
-import { end, reload, archive, rename } from '../../services/sessions.js';
+import { end, reload, archive, rename, markUnseen } from '../../services/sessions.js';
 import { showInExplorer } from '../../services/desktop.js';
 import { removeWorktree } from '../../services/git.js';
 import { loadList, removeProject, pathKey, saveCategories } from '../../services/projects.js';
@@ -101,6 +101,7 @@ function sessionMenu(s, x, y) {
       const title = await ask({ title: t('tree.menu.renameTitle'), label: t('tree.menu.renameLabel'), value: s.title || '' });
       if (title) { await rename(s.slug, title); await loadList(); }
     } },
+    s.driven && !finished && !s.unread && { ic: '●', label: t('tree.menu.markUnread'), run: async () => { await markUnseen(s.slug); await loadList(); } },
     { ic: '🏷️', label: t('tree.categories.menu'), sub: categorySub(s) },
     s.cwd && { ic: '＋', label: t('tree.menu.newSessionInFolder'), run: () => newSession(s.cwd) },
     '-',

@@ -2,7 +2,7 @@
 // to another (Ctrl+Tab).
 import { $, esc, skeleton, sessionSkeleton } from '../../core/dom.js';
 import { sessions, current, detail, activity, relativeDir } from '../../core/state.js';
-import { readSession, readFeed, markSeen } from '../../services/sessions.js';
+import { readSession, readFeed, markSeen, keptUnread } from '../../services/sessions.js';
 import { loadList } from '../../services/projects.js';
 import { syncDraft, readDraft } from '../../services/draft.js';
 import { revealInTree } from '../tree/tree.js';
@@ -42,6 +42,7 @@ const inForeground = () => document.visibilityState === 'visible' && document.ha
  */
 export function markNewsRead(separator) {
   const slug = current(), d = detail();
+  if (keptUnread(slug)) return;
   const n = sessions().find(s => s.slug === slug)?.unread;
   if (!n || d?.slug !== slug || !d.driven || !inForeground()) return;
   if (separator && d.seen?.id) placeSeparator(d.seen.id, n);

@@ -53,6 +53,19 @@ export function markSeen(slug, id) {
 }
 
 /**
+ * "Mark as unread" (right click in the tree, as in Discord): the last new item counts as unread again, the
+ * separator goes before it (`id` = feed event before the last one).
+ */
+export function markUnread(slug, id) {
+  const s = sessions.get(slug);
+  if (!s) return false;
+  s.data.seen = { n: (s.data.stats?.newItems || 0) - 1, ...(id ? { id } : {}) };
+  writeSession(slug);
+  broadcast(slug);
+  return true;
+}
+
+/**
  * Merges fields into the state of a session (null clears), writes it to disk and notifies the page. Merge requests
  * (`mrs`, Review tab) add up: those Claude declares and those the driver saw being created; reading guides (`reviews`)
  * merge per target; `workDir` (a git folder the session just edited in) goes first in `workDirs`. What moved (step,

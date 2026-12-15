@@ -12,7 +12,7 @@ import { t, LANGUAGES } from '../public/i18n/index.js';
 import * as trackers from '../trackers.mjs';
 import { sessions, drivers, resumable, newSession, resume, backfillWorkDirs, endSession, reloadSession, chooseTracker, summarize, workInProgress } from './sessions.mjs';
 import { sseClients, broadcast, broadcastRestarting } from './broadcast.mjs';
-import { SESSIONS_DIR, updateBoard, count, markSeen } from './board.mjs';
+import { SESSIONS_DIR, updateBoard, count, markSeen, markUnread } from './board.mjs';
 import { ARCHIVE_DIR, readOptions, OPTIONS_FILE, archiveSession, archiveOf, autoArchive } from './archives.mjs';
 import { isAllowed } from './guard.mjs';
 import { isSensitive } from '../server/sensitive.mjs';
@@ -146,6 +146,13 @@ async function seen(req, res, { params: { slug } }) {
   const feed = drivers.get(slug)?.feed;
   markSeen(slug, feed?.length ? feed[feed.length - 1].id : null);
   onSeen([...sessions].reduce((n, [s, v]) => n + summarize(s, v).unread, 0));
+  return sendJson(res, 200, { ok: true });
+}
+
+// Right click "Mark as unread": the session shows one unread item again
+async function unseen(req, res, { params: { slug } }) {
+  const feed = drivers.get(slug)?.feed;
+  if (!markUnread(slug, feed?.length > 1 ? feed[feed.length - 2].id : null)) return sendJson(res, 404, { error: 'unknown session' });
   return sendJson(res, 200, { ok: true });
 }
 
@@ -574,6 +581,7 @@ export default {
   'GET /api/sessions': async (req, res) => sendJson(res, 200, [...sessions].map(([s, v]) => summarize(s, v))),
   'POST /api/sessions/:slug/active': valid(active),
   'POST /api/sessions/:slug/seen': valid(seen),
+  'POST /api/sessions/:slug/unseen': valid(unseen),
   'POST /api/sessions/:slug/files': valid(files),
   'GET /api/sessions/:slug/files/:name': valid(files),
   'GET /api/sessions/:slug/agents/:key/feed': valid(agent('feed')),

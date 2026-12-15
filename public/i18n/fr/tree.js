@@ -103,6 +103,7 @@ export default {
   },
   menu: {
     open: 'Ouvrir',
+    markUnread: 'Marquer comme non lu',
     openParent: 'Afficher la session mère ({name})',
     openTicket: 'Ouvrir le ticket {ticket}',
     rename: 'Renommer…',

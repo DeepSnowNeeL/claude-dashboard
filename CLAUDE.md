@@ -85,7 +85,7 @@ and the design of what is about to be built in visual form, with all the availab
   session, solid chips under the title, the first one colours the row (thick left edge, tint); a `compact` category
   reduces its sessions to one line (title, blocked pill, status icon, age, unread badge).
   **Right click** (`tree/menu.js`, same box as the path menu; an entry with `sub` opens a submenu): on a session (open,
-  show the parent session, open the ticket, rename, **category** (tick, new, manage), new session in its folder,
+  show the parent session, open the ticket, rename, **mark as unread** (as in Discord: `POST /api/sessions/:slug/unseen`, `seen.n` one below `newItems`, separator before the last event; the displayed session stays unread until another one is shown, `keptUnread`), **category** (tick, new, manage), new session in its folder,
   explorer, copy the path, the `claude -r` command or the link, end, archive), on a worktree (new session, explorer,
   copy path and branch, **remove the worktree**: `POST /api/worktree/remove`, PC only, never the main one, refused if
   it has open sessions, one more confirmation if it has uncommitted changes, branch kept, ended sessions archived), on

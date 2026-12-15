@@ -38,6 +38,17 @@ export const stopShell = (slug, key) => api(`/api/sessions/${slug}/shells/${key}
 export const readShellOutput = (slug, key) => api(`/api/sessions/${slug}/shells/${key}/output`);
 /** The session is in front of the developer: its new items are read. */
 export const markSeen = slug => api(`/api/sessions/${slug}/seen`, {});
+/**
+ * Right click "Mark as unread": one unread item again. Marked on the displayed session, it stays unread until
+ * another session is shown (`keptUnread`), otherwise the page would read it right away.
+ */
+let unreadKept = null;
+export function markUnseen(slug) { unreadKept = slug; return api(`/api/sessions/${slug}/unseen`, {}); }
+/** True while `slug` is the session marked unread by hand; showing another one ends it. */
+export function keptUnread(slug) {
+  if (unreadKept !== slug) unreadKept = null;
+  return unreadKept === slug;
+}
 /** Active time (ms) of the tab in the foreground. */
 export const sendActive = (slug, ms) => api(`/api/sessions/${slug}/active`, { ms });
 /** Same thing when the page closes (sendBeacon, without waiting for an answer). */
