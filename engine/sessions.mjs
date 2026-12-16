@@ -101,6 +101,17 @@ export async function endSession(slug) {
 }
 
 /**
+ * Reopen an ended session (right click in the tree): back among the active ones, paused, as after a restart. No Claude
+ * process is started: the next message resumes the conversation. Returns null, or the error.
+ */
+export function reopenSession(slug) {
+  const data = sessions.get(slug)?.data;
+  if (!data) return t('engine.errors.unknownSessionSlug', { slug });
+  if (data.status === 'done') updateBoard(slug, { status: 'waiting', statusSummary: null, endedAt: null });
+  return null;
+}
+
+/**
  * Reload (⋯ menu of the header): stops the Claude process and starts it again on the same conversation, as quitting the
  * terminal and `claude -r`: MCP servers, settings, skills, plugins and CLAUDE.md are read again. The displayed feed is
  * kept (permission cards and turn ends included), a line marks the reload. Returns null, or the error.

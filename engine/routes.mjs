@@ -10,7 +10,7 @@ import { feedFromHistory, agentFeedFromHistory, MODES, FILES_DIR, attachmentUrl 
 import { sendJson, readBody, readBinary, serveFile, applyLanguage, norm, logError, claudeExecutable } from '../common.mjs';
 import { t, LANGUAGES } from '../public/i18n/index.js';
 import * as trackers from '../trackers.mjs';
-import { sessions, drivers, resumable, newSession, resume, backfillWorkDirs, endSession, reloadSession, chooseTracker, summarize, workInProgress } from './sessions.mjs';
+import { sessions, drivers, resumable, newSession, resume, backfillWorkDirs, endSession, reopenSession, reloadSession, chooseTracker, summarize, workInProgress } from './sessions.mjs';
 import { sseClients, broadcast, broadcastRestarting } from './broadcast.mjs';
 import { SESSIONS_DIR, updateBoard, count, markSeen, markUnread } from './board.mjs';
 import { ARCHIVE_DIR, readOptions, OPTIONS_FILE, archiveSession, archiveOf, autoArchive } from './archives.mjs';
@@ -356,6 +356,11 @@ async function end(req, res, { params: { slug } }) {
   // deleted: blank session (nothing ever written), removed instead of moving to "ended"
   return error ? sendJson(res, 404, { error }) : sendJson(res, 200, { ok: true, deleted: !sessions.has(slug) });
 }
+// Reopen: an ended session goes back among the active ones, paused (the next message resumes it)
+async function reopen(req, res, { params: { slug } }) {
+  const error = reopenSession(slug);
+  return error ? sendJson(res, 404, { error }) : sendJson(res, 200, { ok: true });
+}
 // Reload: Claude process restarted on the same conversation (MCP servers, settings, skills read again)
 async function reload(req, res, { params: { slug } }) {
   const error = await reloadSession(slug);
@@ -605,6 +610,7 @@ export default {
   'POST /api/sessions/:slug/release': valid(release),
   'POST /api/sessions/:slug/end': valid(end),
   'POST /api/sessions/:slug/reload': valid(reload),
+  'POST /api/sessions/:slug/reopen': valid(reopen),
   'POST /api/sessions/:slug/tracker': valid(sessionTracker),
   'POST /api/sessions/:slug/archive': valid(archive),
   'GET /api/options': options,

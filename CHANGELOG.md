@@ -8,6 +8,8 @@ What changed for people who use the dashboard, newest first. The commit history 
   you approve, the server reconnects by itself in the window. From a phone, where the sign-in page ends on an error,
   paste that page's address in the field that shows up. The terminal stays available as a backup ("Through the
   terminal"), and opens by itself if the page cannot start the sign-in.
+- Right click on an ended session → "Put back among the active sessions": it leaves the ended ones and comes back
+  paused, without starting Claude; your next message resumes it as usual.
 
 ## 2026-12-15
 

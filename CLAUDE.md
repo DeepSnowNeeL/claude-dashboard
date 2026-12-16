@@ -86,7 +86,7 @@ and the design of what is about to be built in visual form, with all the availab
   reduces its sessions to one line (title, blocked pill, status icon, age, unread badge).
   **Right click** (`tree/menu.js`, same box as the path menu; an entry with `sub` opens a submenu): on a session (open,
   show the parent session, open the ticket, rename, **mark as unread** (as in Discord: `POST /api/sessions/:slug/unseen`, `seen.n` one below `newItems`, separator before the last event; the displayed session stays unread until another one is shown, `keptUnread`), **category** (tick, new, manage), new session in its folder,
-  explorer, copy the path, the `claude -r` command or the link, end, archive), on a worktree (new session, explorer,
+  explorer, copy the path, the `claude -r` command or the link, end, **put back among the active sessions** for an ended one (`POST /api/sessions/:slug/reopen`, `reopenSession` of `engine/sessions.mjs`: paused, no Claude process started, the next message resumes it), archive), on a worktree (new session, explorer,
   copy path and branch, **remove the worktree**: `POST /api/worktree/remove`, PC only, never the main one, refused if
   it has open sessions, one more confirmation if it has uncommitted changes, branch kept, ended sessions archived), on
   a project (the same for its main worktree, edit, remove from the tree).
