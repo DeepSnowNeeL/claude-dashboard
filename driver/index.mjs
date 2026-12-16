@@ -161,6 +161,19 @@ export function createSession({ slug, cwd, mode = 'all', prePlan, model, tracker
   }));
   s.mcpReconnect = name => s.q.reconnectMcpServer(name);
   s.mcpToggle = (name, active) => s.q.toggleMcpServer(name, !!active);
+  // OAuth of a server without the interactive Claude Code (control requests the SDK has but does not declare yet):
+  // gives the sign-in URL; Claude Code waits for the redirect on localhost and reconnects the server by itself.
+  // From another device the redirect cannot reach this PC: its address is pasted back (mcpCallback).
+  s.mcpAuthenticate = async name => {
+    if (typeof s.q.mcpAuthenticate !== 'function') throw new Error('mcpAuthenticate unavailable in this SDK');
+    let timer;
+    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('mcpAuthenticate: no answer')), 30000); });
+    try { return (await Promise.race([s.q.mcpAuthenticate(name), late])) || {}; } finally { clearTimeout(timer); }
+  };
+  s.mcpCallback = (name, url) => {
+    if (typeof s.q.mcpSubmitOAuthCallbackUrl !== 'function') throw new Error('mcpSubmitOAuthCallbackUrl unavailable in this SDK');
+    return s.q.mcpSubmitOAuthCallbackUrl(name, url);
+  };
 
   /** "/" commands and skills of the session (page autocompletion), without those tied to the terminal (/exit…). */
   s.commands = async () => (await s.q.supportedCommands())

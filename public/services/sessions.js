@@ -59,6 +59,9 @@ export const removeSession = slug => fetch(`/api/sessions/${slug}`, { method: 'D
 /** MCP servers of the session; `action` = reconnect | toggle, returns the updated list. */
 export const readMcp = slug => api(`/api/sessions/${slug}/mcp`);
 export const mcpAction = (slug, action, name, active) => api(`/api/sessions/${slug}/mcp/${action}`, { name, active });
+/** OAuth of an MCP server: `{ authUrl, callbackExpected, requiresUserAction }`; the return address pasted when it could not reach the PC. */
+export const mcpAuth = (slug, name) => api(`/api/sessions/${slug}/mcp/auth`, { name });
+export const mcpCallback = (slug, name, url) => api(`/api/sessions/${slug}/mcp/callback`, { name, url });
 
 /** Creates an empty session in a folder (`branch`: new worktree, or `git switch` in the folder with `switchHere`); returns { slug }. */
 export const create = (cwd, mode, branch, model, text, base, switchHere, tracker) => api('/api/sessions', { cwd, mode, ...(branch ? { branch } : {}), ...(base ? { base } : {}), ...(switchHere ? { switch: true } : {}), ...(model ? { model } : {}), ...(text ? { text } : {}), ...(tracker ? { tracker } : {}) });

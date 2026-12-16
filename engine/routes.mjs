@@ -219,7 +219,9 @@ const mcp = action => async (req, res, { params: { slug } }) => {
     if (!action) return sendJson(res, 200, await s.mcp());
     const body = JSON.parse((await readBody(req)) || '{}');
     if (!body.name) return sendJson(res, 400, err('serverNameMissing'));
-    if (action === 'reconnect') await s.mcpReconnect(body.name); else await s.mcpToggle(body.name, body.active);
+    if (action === 'auth') return sendJson(res, 200, await s.mcpAuthenticate(body.name));
+    if (action === 'callback') await s.mcpCallback(body.name, String(body.url || ''));
+    else if (action === 'reconnect') await s.mcpReconnect(body.name); else await s.mcpToggle(body.name, body.active);
     return sendJson(res, 200, await s.mcp());
   } catch (e) { return sendJson(res, 500, { error: e.message }); }
 };
@@ -593,6 +595,8 @@ export default {
   'GET /api/sessions/:slug/mcp': valid(mcp(undefined)),
   'POST /api/sessions/:slug/mcp/reconnect': valid(mcp('reconnect')),
   'POST /api/sessions/:slug/mcp/toggle': valid(mcp('toggle')),
+  'POST /api/sessions/:slug/mcp/auth': valid(mcp('auth')),
+  'POST /api/sessions/:slug/mcp/callback': valid(mcp('callback')),
   'POST /api/sessions/:slug/recall-queue': valid(recallQueue),
   'POST /api/sessions/:slug/push-queue': valid(pushQueue),
   'POST /api/sessions/:slug/rename': valid(rename),

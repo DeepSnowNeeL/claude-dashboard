@@ -107,8 +107,13 @@ and the design of what is about to be built in visual form, with all the availab
   binary the SDK ships in `node_modules`, otherwise `claude` from the PATH.
   `/mcp` (handled by the page, headless Claude Code does not show it) opens the session's MCP servers window (search on
   server and tool names, case and accent insensitive): status (`mcpServerStatus()`), tools, ↻ Reconnect
-  (`reconnectMcpServer`), Enable / Disable (`toggleMcpServer`); 🔑 Authenticate opens Claude Code in a terminal on
-  `/mcp` (OAuth through the browser), then Reconnect.
+  (`reconnectMcpServer`), Enable / Disable (`toggleMcpServer`); 🔑 Authenticate (`mcpAuthenticate` of the query,
+  present in the SDK but not declared in its types; engine route `mcp/auth`) opens the server's sign-in page in the
+  browser: Claude Code waits for the redirect on `localhost:<port>` and reconnects the server by itself, the window
+  reads the list every 2 s until it is connected. From another device (or the container) the redirect cannot reach
+  the PC: its address is pasted in the window (`mcpSubmitOAuthCallbackUrl`, route `mcp/callback`). A claude.ai
+  connector only gets its claude.ai page, then Reconnect. Backup (PC only, button "Through the terminal", and
+  automatically when the call fails): Claude Code in a terminal on `/mcp`, then Reconnect.
   `/usage` (or `/cost`, handled by the page) opens the usage window: what the CLI's `/usage`, `/cost` and `/context`
   show (`usageCli` of the driver: `usage_EXPERIMENTAL…` without `skipBehaviors` and `getContextUsage`, engine route
   `usage-cli`: cost in $ per model, what consumes over 24 h / 7 days with the split per agent, skill, plugin and MCP

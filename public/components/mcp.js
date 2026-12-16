@@ -1,6 +1,6 @@
 // /mcp window: MCP servers of the session.
 import { esc, toast, skeleton } from '../core/dom.js';
-import { readMcp, mcpAction, reload } from '../services/sessions.js';
+import { readMcp, mcpAction, mcpAuth, mcpCallback, reload } from '../services/sessions.js';
 import { openMcpAuth } from '../services/commands.js';
 import { t } from '../i18n/index.js';
 import { serverMode, sessions } from '../core/state.js';
@@ -33,6 +33,7 @@ export async function openMcp(d) {
   setTimeout(() => field.focus());
   let last = null; // last list read, filtered again at every keystroke
   const notes = new Map(); // server → message shown in its block (instead of an alert)
+  const auth = new Map(); // server → OAuth in progress { url, expected }: sign-in link, return address field
   // Search: a server whose name matches keeps all its tools; otherwise only its matching tools
   // remain, expanded, the match highlighted. Case and accent insensitive.
   const flat = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -43,6 +44,8 @@ export async function openMcp(d) {
   const paint = servers => {
     if (servers) last = servers;
     if (!last) return;
+    // The return address being typed survives the redraw
+    const typed = new Map([...z.querySelectorAll('[data-mcp-callback]')].map(f => [f.dataset.mcpCallback, f.elements.url.value]));
     if (!last.length) { z.innerHTML = `<p class="m">${t('mcp.noServer')}</p>`; return; }
     const q = flat(field.value.trim());
     const shown = [...last].sort((a, b) => a.name.localeCompare(b.name)).map(sv => {
@@ -60,15 +63,75 @@ export async function openMcp(d) {
         ${sv.error ? `<div class="mcp-err">${esc(sv.error)}</div>` : ''}
         ${sv.status === 'needs-auth' ? `<div class="m">${t(serverMode() ? 'mcp.authHelpServer' : 'mcp.authHelp', { name: esc(sv.name) })}</div>` : ''}
         ${notes.has(sv.name) ? `<div class="mcp-note">${esc(notes.get(sv.name))}</div>` : ''}
+        ${auth.has(sv.name) ? authBlock(sv.name, auth.get(sv.name), typed.get(sv.name)) : ''}
         ${tools.length ? `<details${open ? ' open' : ''}><summary class="m">${tools.length < sv.tools.length ? t('mcp.toolsOf', { k: tools.length, n: sv.tools.length }) : t('mcp.tools', { n: sv.tools.length })}</summary><div class="mcp-tools">${tools.map(o => `<code>${highlight(o, q)}</code>`).join(' ')}</div></details>` : ''}
         ${internal ? '' : `<div class="mcp-actions">
-          ${!serverMode() && (sv.status === 'needs-auth' || sv.status === 'failed') ? `<button class="btn" data-mcp-auth="${esc(sv.name)}" title="${t('mcp.authenticateTitle')}">${t('mcp.authenticate')}</button>` : ''}
+          ${sv.status === 'needs-auth' || sv.status === 'failed' ? `<button class="btn" data-mcp-auth="${esc(sv.name)}" title="${t('mcp.authenticateTitle')}">${t('mcp.authenticate')}</button>` : ''}
           ${sv.status !== 'disabled' ? `<button class="btn" data-mcp="reconnect" data-name="${esc(sv.name)}">${t('mcp.reconnect')}</button>` : ''}
           <button class="btn" data-mcp="toggle" data-name="${esc(sv.name)}" data-active="${sv.status === 'disabled' ? 1 : 0}">${sv.status === 'disabled' ? t('mcp.enable') : t('mcp.disable')}</button>
         </div>`}
       </div>`;
     }).join('');
   };
+  // OAuth in progress: link to the sign-in page (also when the browser blocked the window opened by itself), then,
+  // for a server that expects the redirect, the field for its address (another device cannot reach the PC's
+  // localhost), and the terminal as a backup
+  const authBlock = (name, a, typed = '') => `<div class="mcp-auth">
+    <a href="${esc(a.url)}" target="_blank" rel="noopener">${t('mcp.oauth.open')}</a>
+    <div class="m">${t(a.expected ? 'mcp.oauth.waiting' : 'mcp.oauth.claudeai')}</div>
+    ${a.expected ? `<form data-mcp-callback="${esc(name)}"><input name="url" type="url" placeholder="${t('mcp.oauth.pastePlaceholder')}" value="${esc(typed)}" autocomplete="off" spellcheck="false"><button class="btn">${t('mcp.oauth.submit')}</button></form>
+      <div class="m">${t('mcp.oauth.pasteHint')}</div>` : ''}
+    ${serverMode() ? '' : `<button class="btn" data-mcp-terminal="${esc(name)}" title="${t('mcp.authenticateTerminalTitle')}">${t('mcp.oauth.terminal')}</button>`}
+  </div>`;
+  const terminal = async name => {
+    try { await openMcpAuth(d.cwd); toast(t('mcp.terminalOpened', { name })); } catch (err) { alert(err.message); }
+  };
+  // Claude Code reconnects the server by itself once signed in: the list is read again until it is connected
+  const watch = async name => {
+    const until = Date.now() + 5 * 60000;
+    while (Date.now() < until && backdrop.isConnected && auth.has(name)) {
+      await new Promise(r => setTimeout(r, 2000));
+      let servers;
+      try { servers = await readMcp(d.slug); } catch { continue; }
+      const sv = servers.find(x => x.name === name);
+      const changed = JSON.stringify(servers) !== JSON.stringify(last);
+      if (sv?.status === 'connected') { auth.delete(name); notes.set(name, t('mcp.oauth.done')); paint(servers); return; }
+      if (changed) paint(servers);
+    }
+  };
+  const authenticate = async (name, b) => {
+    b.disabled = true;
+    b.textContent = t('mcp.oauth.starting');
+    try {
+      const r = await mcpAuth(d.slug, name);
+      notes.delete(name);
+      if (!r.authUrl) { auth.delete(name); notes.set(name, t('mcp.oauth.already')); load(); return; }
+      auth.set(name, { url: r.authUrl, expected: r.callbackExpected !== false });
+      window.open(r.authUrl, '_blank', 'noopener');
+      paint();
+      if (r.callbackExpected !== false) watch(name);
+    } catch (err) {
+      auth.delete(name);
+      // The SDK does not (or no longer) offer it: backup, Claude Code on /mcp in a terminal
+      if (serverMode()) notes.set(name, err.message);
+      else { notes.set(name, t('mcp.oauth.fallback', { error: err.message })); await terminal(name); }
+      paint();
+    }
+  };
+  z.addEventListener('submit', async e => {
+    const f = e.target.closest('[data-mcp-callback]');
+    if (!f) return;
+    e.preventDefault();
+    const name = f.dataset.mcpCallback, url = f.elements.url.value.trim();
+    if (!url) return;
+    f.querySelector('button').disabled = true;
+    try {
+      const servers = await mcpCallback(d.slug, name, url);
+      notes.set(name, t('mcp.oauth.sent'));
+      f.elements.url.value = '';
+      paint(servers);
+    } catch (err) { notes.set(name, err.message); paint(); }
+  });
   const load = async () => {
     try { paint(await readMcp(d.slug)); } catch (e) { z.innerHTML = `<p class="m">${esc(e.message)}</p>`; }
   };
@@ -88,12 +151,10 @@ export async function openMcp(d) {
     load();
   };
   z.addEventListener('click', async e => {
-    const b = e.target.closest('[data-mcp], [data-mcp-auth]');
+    const b = e.target.closest('[data-mcp], [data-mcp-auth], [data-mcp-terminal]');
     if (!b) return;
-    if (b.dataset.mcpAuth) {
-      try { await openMcpAuth(d.cwd); toast(t('mcp.terminalOpened', { name: b.dataset.mcpAuth })); } catch (err) { alert(err.message); }
-      return;
-    }
+    if (b.dataset.mcpAuth) return authenticate(b.dataset.mcpAuth, b);
+    if (b.dataset.mcpTerminal) return terminal(b.dataset.mcpTerminal);
     const name = b.dataset.name;
     b.disabled = true;
     b.textContent = b.dataset.mcp === 'reconnect' ? t('mcp.reconnecting') : '…';

@@ -50,6 +50,9 @@
 .mcp-note { font-size: calc(12px * var(--fs)); background: var(--chip); border-radius: 6px; padding: 4px 8px; word-break: break-word; }
 .mcp-tools { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 4px; }
 .mcp-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.mcp-auth { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: calc(12px * var(--fs)); border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; }
+.mcp-auth form { display: flex; gap: 6px; width: 100%; }
+.mcp-auth input { flex: 1; min-width: 0; }
 .shell-view .sh-cmd { display: block; white-space: pre-wrap; word-break: break-all; max-height: 6em; overflow: auto; }
 .shell-view .sh-output { height: min(60vh, 560px); overflow: auto; margin: 0; white-space: pre-wrap; word-break: break-word; }
 .shell-view .sh-file { font-size: calc(11px * var(--fs)); word-break: break-all; }
