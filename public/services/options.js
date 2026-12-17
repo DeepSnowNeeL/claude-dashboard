@@ -1,5 +1,7 @@
 // Page settings (archiving, language…), PC only.
 import { api } from '../core/api.js';
+import { quickReplies } from '../core/state.js';
+import { cleanQuickReplies } from '../core/quick-replies.js';
 
 export const readOptions = () => api('/api/options');
 export const saveOptions = options => api('/api/options', options);
@@ -19,3 +21,11 @@ export const readLanguage = () => api('/api/language').then(r => r.setting || 'a
 export const readLanguageInfo = () => api('/api/language');
 /** Server mode: workspace folder and its first-level subfolders `{ dir, folders: [{ name, path, git }] }`. */
 export const readWorkspace = () => api('/api/workspace');
+
+/** Quick replies under the input (from everywhere); `null` goes back to the default ones. */
+export async function saveQuickReplies(list) {
+  const next = list === null ? null : cleanQuickReplies(list);
+  const r = await fetch('/api/quick-replies', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
+  quickReplies.set(next);
+}

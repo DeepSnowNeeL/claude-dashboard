@@ -1,13 +1,18 @@
 // Projects, groups, sessions and orders of the tree: loading, saving (groups, orders, metadata,
 // added projects), recent folders and history of a folder.
 import { batch } from '../core/signals.js';
-import { sessions, projects, groups, orders, categories, listLoaded } from '../core/state.js';
+import { sessions, projects, groups, orders, categories, quickReplies, listLoaded } from '../core/state.js';
 import { api } from '../core/api.js';
 
 /** Loads the list; the projects come with their meta (name, color, icon, ticketUrl), read by core/dom.js ticketLink. */
 export async function loadList() {
-  const [list, pageProjects, pageGroups, pageOrders, pageCategories] = await Promise.all([api('/api/sessions'), api('/api/projects').catch(() => []), api('/api/groups').catch(() => []), api('/api/orders').catch(() => ({})), api('/api/categories').catch(() => null)]);
-  batch(() => { sessions.set(list); projects.set(pageProjects); groups.set(pageGroups); orders.set(pageOrders); if (pageCategories) categories.set(pageCategories); listLoaded.set(true); });
+  const [list, pageProjects, pageGroups, pageOrders, pageCategories, pageReplies] = await Promise.all([api('/api/sessions'), api('/api/projects').catch(() => []), api('/api/groups').catch(() => []), api('/api/orders').catch(() => ({})), api('/api/categories').catch(() => null), api('/api/quick-replies').catch(() => null)]);
+  batch(() => {
+    sessions.set(list); projects.set(pageProjects); groups.set(pageGroups); orders.set(pageOrders); if (pageCategories) categories.set(pageCategories);
+    // Same list again: kept as is, the buttons under the input are not redrawn on every update
+    if (pageReplies && JSON.stringify(pageReplies.list) !== JSON.stringify(quickReplies())) quickReplies.set(pageReplies.list);
+    listLoaded.set(true);
+  });
 }
 
 /** Same path key as the server (projects.mjs): see core/path-key.js. */

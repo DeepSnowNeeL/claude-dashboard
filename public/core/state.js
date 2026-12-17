@@ -8,6 +8,7 @@ export const projects = signal([]);   // tree projects, with their meta (name, c
 export const groups = signal([]);
 export const orders = signal({});     // manual order of the sessions per worktree
 export const categories = signal({ list: [], sessions: {} }); // session categories and their assignment (slug → ids)
+export const quickReplies = signal(null); // quick replies under the input [{ label, text }] (null: the default ones)
 export const current = signal(null);  // displayed slug
 export const detail = signal(null);   // JSON of the displayed session
 export const view = signal(null);     // null: main conversation; otherwise the key of the displayed subagent

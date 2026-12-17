@@ -2,6 +2,12 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-17
+
+- The quick reply buttons under the input ("go", "commit and push"…) are yours to set in ⚙ Options → ⚡ Quick replies:
+  add, delete, reorder, and give a short label to a long text (the button shows the label, sends the text). The same
+  list follows you on every device. Shift+click on a button sends it right away, as if you pressed Enter.
+
 ## 2026-12-16
 
 - `/mcp`: 🔑 Authenticate no longer goes through a terminal. It opens the server's sign-in page in your browser; once

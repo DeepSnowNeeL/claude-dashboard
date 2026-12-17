@@ -50,6 +50,7 @@ details.tools summary { cursor: pointer; white-space: nowrap; overflow: hidden; 
 /* Shortcuts on the left; dictation and the send buttons grouped on the right, on one line (their own row when the
    shortcuts need the room): the main button (Send, Queue, Run) is always the last one, in the bottom right corner */
 .input .choices { margin: 0; flex: 1 1 240px; min-width: 0; }
+.input .quick-replies { display: contents; } /* its buttons wrap with 📎 and 📷 */
 .input .send-group { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none; max-width: 100%; }
 .input .actions { display: flex; justify-content: flex-end; gap: 6px; }
 .input .actions .btn { white-space: nowrap; }

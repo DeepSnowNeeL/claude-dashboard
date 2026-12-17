@@ -122,6 +122,11 @@ and the design of what is about to be built in visual form, with all the availab
   comparison over 7 days. Computed in `server/consumption.mjs`, from the transcripts in `~/.claude/projects`
   (instructions measured in the `api-request-shape` lines, tokens weighted by their price; cache per file, first
   computation ≈ 6 s).
+- **Quick replies** (buttons under the input, after 📎): `[{ label, text }]` in `~/.claude-dashboard/quick-replies.json`
+  (route `* /api/quick-replies`, from everywhere; no file: the defaults of `conversation.center.shortcuts`; PUT `null`
+  deletes it), cleaned by `cleanQuickReplies()` of `public/core/quick-replies.js` (page and server, tested), signal
+  `quickReplies` read with the list. Click: the text (otherwise the label) goes into the input; Shift+click: added and
+  sent as Enter. Edited in ⚙ Options → ⚡ Quick replies (`components/quick-replies-options.js`, every device).
 - **Send commands**, as buttons depending on the situation and on the keyboard: Enter sends (during a turn: queues it,
   it leaves at the end of the turn; queued messages, including another session's, stay at the end of the feed and
   scroll with it, not in a fixed area); Ctrl+Enter sends right away (Claude reads it at the next tool); Ctrl+X Ctrl+S

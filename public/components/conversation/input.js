@@ -2,7 +2,8 @@
 // The typed text is never rerendered by an effect; only the send buttons (#actions) are.
 import { signal, effect } from '../../core/signals.js';
 import { $, esc, toast } from '../../core/dom.js';
-import { detail, attachments, view, agents, serverMode } from '../../core/state.js';
+import { detail, attachments, view, agents, serverMode, quickReplies } from '../../core/state.js';
+import { repliesOrDefault, replyText } from '../../core/quick-replies.js';
 import { upload } from '../../core/api.js';
 import { send, sendToAgent, interrupt, pushQueue, recallQueue } from '../../services/sessions.js';
 import { commandsOf, openAuth } from '../../services/commands.js';
@@ -319,14 +320,30 @@ export function attachInput(d) {
       dropFiles([...e.dataTransfer.files]);
     };
   }
-  document.querySelectorAll('[data-shortcut]').forEach(b => b.addEventListener('click', () => {
-    const z = $('#input');
-    z.value = z.value.trim() ? `${z.value.replace(/\s+$/, '')}\n${b.dataset.shortcut}` : b.dataset.shortcut;
+  paintQuickReplies();
+  renderActions();
+}
+
+/**
+ * Quick replies (⚙ Options → Quick replies): a click adds the text to the input, Shift+click adds it and sends it as
+ * Enter would (queued during a turn). The tooltip gives the whole text when the label sums it up.
+ */
+function paintQuickReplies() {
+  const zone = $('#quick-replies');
+  if (!zone) return;
+  const list = repliesOrDefault(quickReplies());
+  zone.innerHTML = list.map((r, i) =>
+    `<button class="btn" data-shortcut="${i}" title="${esc(`${r.text ? `${r.text}\n\n` : ''}${t('conversation.center.quickReplyTitle')}`)}">${esc(r.label)}</button>`).join('');
+  zone.onclick = e => {
+    const b = e.target.closest('[data-shortcut]'), r = b && list[Number(b.dataset.shortcut)];
+    if (!r) return;
+    const z = $('#input'), text = replyText(r);
+    z.value = z.value.trim() ? `${z.value.replace(/\s+$/, '')}\n${text}` : text;
     saveInputDraft();
     renderActions();
-    z.focus();
-  }));
-  renderActions();
+    if (e.shiftKey && detail()?.driven) runCommand('end');
+    else z.focus();
+  };
 }
 
 /**
@@ -339,4 +356,5 @@ export function mountInput(el) {
   document.addEventListener('input-changed', () => renderActions()); // a decision choice put text in the input
   // Read first: #actions may be missing at this point
   effect(() => { detail(); attachments(); actionsTick(); hasQueued(); commandRunning(); view(); agents(); paintActions(); });
+  effect(() => { quickReplies(); paintQuickReplies(); }); // edited in ⚙ Options, here or on another device
 }

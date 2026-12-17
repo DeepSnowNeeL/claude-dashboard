@@ -86,6 +86,7 @@ export default {
   },
   center: {
     shortcuts: 'go|commit et push|explique-moi plus en détail',
+    quickReplyTitle: 'Clic : dans la saisie · Maj+clic : envoyer · à modifier dans ⚙ Options',
     stoppedDriven: 'Cette session était pilotée par la page, mais le serveur a redémarré depuis. La reprise viendra plus tard ; son panneau reste consultable.',
     terminal: 'Session lancée depuis le terminal : réponds dans sa console (bouton Copier).',
     placeholderMobile: 'Écris à la session… (/ pour les commandes)',

@@ -160,3 +160,16 @@
 .tracker-icons td, .tracker-icons th { padding: 4px 6px; border-bottom: 1px solid var(--line-light); }
 .modal .tracker-icons input.icon { width: 3.2em; text-align: center; font-size: calc(15px * var(--fs)); padding: 2px; }
 .tracker-icons .link { font-size: calc(11px * var(--fs)); }
+
+/* ⚡ Quick replies: one row per button (label, text sent, tools) */
+.qr-list { display: flex; flex-direction: column; }
+.qr-head, .qr-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 8px; align-items: start; }
+.qr-head { font-size: calc(11px * var(--fs)); color: var(--muted); padding-bottom: 4px; }
+.qr-row { padding: 6px 0; border-top: 1px solid var(--line-light); }
+.qr-row input, .qr-row textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: calc(13px * var(--fs)); background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.qr-row textarea { resize: vertical; min-height: 30px; }
+.qr-tools { display: flex; gap: 2px; padding-top: 4px; }
+.qr-tools .link { text-decoration: none; color: var(--muted); padding: 2px 5px; }
+.qr-tools .link:disabled { opacity: .3; cursor: default; }
+.qr-tools .qr-del:hover { color: var(--red); }
+.qr-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

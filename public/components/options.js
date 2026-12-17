@@ -11,6 +11,7 @@ import { checkUpstream } from './upstream-update.js';
 import { rerenderSide } from './side/tabs.js';
 import { pushBlocker, deviceSettings, enablePush, savePushSettings, testPush } from '../services/push.js';
 import { renderSpeechOptions, renderDictationOptions } from './speech-options.js';
+import { renderQuickRepliesOptions } from './quick-replies-options.js';
 import { t } from '../i18n/index.js';
 import { serverMode, projects } from '../core/state.js';
 import { saveReportSettings } from '../services/reports.js';
@@ -46,7 +47,7 @@ function applyTheme(th) {
 const LANGUAGES = ['auto', 'fr', 'en'];
 
 // --- Options window: one tab per topic (from the PC only) ---------------------------------------------
-const OPTION_TABS = ['general', 'tracker', 'access'];
+const OPTION_TABS = ['general', 'replies', 'tracker', 'access'];
 // Claude Code auto-compact: threshold (window size taken into account), applied at the next start of each session
 // (Claude Code compacts at the window minus ≈ 33k of margin for the summary: 300k → 267k)
 const autoCompactChoices = () => [['default', t('options.autoCompact.default')],
@@ -58,7 +59,7 @@ export async function openOptions(tab = 'general') {
   backdrop.className = 'modal-backdrop';
   backdrop.innerHTML = `<div class="modal options" role="dialog">
     <button class="close-x" title="${t('common.closeEsc')}">×</button><h3>⚙ ${t('options.title')}</h3>
-    <div class="options-tabs">${OPTION_TABS.filter(k => k === 'general' || accessState()).map(k => `<button class="tab-opt" data-tab="${k}">${t(`options.tabs.${k}`)}</button>`).join('')}</div>
+    <div class="options-tabs">${OPTION_TABS.filter(k => k === 'general' || k === 'replies' || accessState()).map(k => `<button class="tab-opt" data-tab="${k}">${t(`options.tabs.${k}`)}</button>`).join('')}</div>
     <div class="options-body"></div>
   </div>`;
   const close = () => backdrop.remove();
@@ -70,6 +71,7 @@ export async function openOptions(tab = 'general') {
   const show = async k => {
     backdrop.querySelectorAll('.tab-opt').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
     if (k === 'tracker') return renderTrackerOptions(body);
+    if (k === 'replies') return renderQuickRepliesOptions(body);
     if (k === 'access') {
       body.innerHTML = '<div class="access" id="access-modal"></div>';
       renderAccessModal(true);
