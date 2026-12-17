@@ -31,7 +31,7 @@ export default {
     transcribing: 'Transcription de {duration}…',
     nothing: 'Rien entendu',
     toDraft: 'Dictée ajoutée au brouillon de la session où elle a commencé',
-    notInstalled: "Whisper n'est pas installé : à installer dans ⚙ Options → Général",
+    notInstalled: "Whisper n'est pas installé : à installer dans ⚙ Options → Voix et dictée",
     micError: 'Micro indisponible : {message}',
     error: 'Transcription impossible : {message}',
   },

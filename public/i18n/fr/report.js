@@ -71,7 +71,7 @@ export default {
   },
   disabled: {
     title: "Les rapports d'activité sont désactivés",
-    help: "Active-les dans ⚙ Options → Général du dashboard : le journal commence ce jour-là.",
+    help: "Active-les dans ⚙ Options → Rapports d'activité du dashboard : le journal commence ce jour-là.",
   },
   settings: {
     title: 'Sprints',

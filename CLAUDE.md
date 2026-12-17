@@ -126,7 +126,7 @@ and the design of what is about to be built in visual form, with all the availab
   (route `* /api/quick-replies`, from everywhere; no file: the defaults of `conversation.center.shortcuts`; PUT `null`
   deletes it), cleaned by `cleanQuickReplies()` of `public/core/quick-replies.js` (page and server, tested), signal
   `quickReplies` read with the list. Click: the text (otherwise the label) goes into the input; Shift+click: added and
-  sent as Enter. Edited in ⚙ Options → ⚡ Quick replies (`components/quick-replies-options.js`, every device).
+  sent as Enter. Edited in ⚙ Options → Quick replies (`components/quick-replies-options.js`, every device).
 - **Send commands**, as buttons depending on the situation and on the keyboard: Enter sends (during a turn: queues it,
   it leaves at the end of the turn; queued messages, including another session's, stay at the end of the feed and
   scroll with it, not in a fixed area); Ctrl+Enter sends right away (Claude reads it at the next tool); Ctrl+X Ctrl+S
@@ -237,7 +237,7 @@ and the design of what is about to be built in visual form, with all the availab
   a browser on the PC posts its interactions (`watchPcActivity()` of `services/push.js`, once a minute) to
   `POST /api/presence` (PC only). Keys and subscriptions (one per device, by endpoint, with `enabled`, `idleMinutes`)
   in `~/.claude-dashboard/push.json`; a subscription answered 404 / 410 is dropped. Phone: banner shown once
-  (`components/push-banner.js`, under 900 px, `dash-push-asked`), ⚙ Options → General outside the PC (on/off, delay,
+  (`components/push-banner.js`, under 900 px, `dash-push-asked`), ⚙ Options → Notifications outside the PC (on/off, delay,
   test, or why it cannot: http, iPhone not added to the home screen); `sw.js` shows the notification, a tap opens
   `/#slug`. HTTPS only (the internet access), not the wifi address.
 - **Text to speech** (spec `docs/specs/2026-12-01-text-to-speech.md`): ▶ next to ⧉ on a Claude answer
@@ -245,7 +245,7 @@ and the design of what is about to be built in visual form, with all the availab
   bar above the input (`#speech-bar`) pauses or stops it and changes the speed (`RATES` 0.8× to 2.5×, `setRate`: the chunk starts again at it), one reading at a time (`services/speech.js`, signal
   `speaking`). Text cut per rendered block (paragraph, list item, table row, code block read as "code block"), then
   into sentences under 200 characters, paths read by their name (`core/speech-text.js`, tested). Engines, chosen per
-  device in ⚙ Options → General (`dash-tts` in `localStorage`, `components/speech-options.js`): the device voice
+  device in ⚙ Options → Voice and dictation (`dash-tts` in `localStorage`, `components/speech-options.js`): the device voice
   (`speechSynthesis`, default) or **Piper** run by the page server (`server/tts.mjs`: binary 2023.11.14-2 and the voice
   of the interface language in `DASH_DIR/piper`, diphthongs dropped from the voice map, which this binary refuses;
   `GET` / `POST /api/tts` from everywhere, `POST /api/tts/install` PC only), one WAV per chunk, the next one fetched
@@ -259,10 +259,10 @@ and the design of what is about to be built in visual form, with all the availab
   and ticket (`vocabulary()`; a hint, not a guarantee: a word pronounced far from its spelling still comes out wrong). `server/stt.mjs`: whisper.cpp `b5907` in
   `DASH_DIR/whisper` (CUDA 12.4 build when `nvidia-smi` answers, CPU otherwise; a first run on silence at install
   compiles the CUDA kernels for the card), model large-v3-turbo q5, language of the interface, one transcription at a
-  time. ⚙ Options → General, 🎤 Dictation (PC only): microphone (`dash-stt`), state, `POST /api/stt/install` (PC
+  time. ⚙ Options → Voice and dictation, Dictation (PC only): microphone (`dash-stt`), state, `POST /api/stt/install` (PC
   only). Hidden under 900 px: the phone keyboard dictates.
 - **Activity reports** (spec `docs/specs/2026-12-02-activity-reports.md`; optional, **off by default**: `reports` of
-  `options.json`, `{ enabled, sprintStart, sprintDays, sprintNumber }`, ⚙ Options → General, PC only; off, nothing is
+  `options.json`, `{ enabled, sprintStart, sprintDays, sprintNumber }`, ⚙ Options → Activity reports, PC only; off, nothing is
   recorded, no button, no instruction): what moved across all the sessions over a day, a week or a sprint, one row
   per **subject** (the ticket of the session, otherwise the session; a session without ticket launched by another
   joins its parent), with its ticket link, its merge requests and its sessions. Read only: nothing is ever written to
@@ -385,7 +385,7 @@ and the design of what is about to be built in visual form, with all the availab
   (steps, a dev method that takes precedence over a brainstorming skill, and the blocks above). **No setting: the
   presence of a file decides**, the first one found: `~/.claude-dashboard/trackers/repos/<main worktree>.json` (the
   installation's choice for this repo) > `<root>/.claude/tracker.json` (repo, shared) >
-  `~/.claude-dashboard/tracker.json` (installation default) > Simple tracker. ⚙ Options → 📋 Tracker (PC only, engine
+  `~/.claude-dashboard/tracker.json` (installation default) > Simple tracker. ⚙ Options → Tracker (PC only, engine
   routes `GET` / `POST /api/trackers`, `trackerSettings()`) writes the installation default and the per-project choice
   (`install-repo`; "Default" deletes it) as references to a built-in profile; a full profile made with `/tracker` shows
   as such until another choice replaces it. Each file: a full profile, or a reference
@@ -408,7 +408,7 @@ and the design of what is about to be built in visual form, with all the availab
   instructions at resume). `launch_session` takes `tracker` (profile id); without it, the launched session inherits
   its parent's choice in the same repo (`sameRepo`). `set_tracker` has `library` and `session` scopes.
 - **Icons of the profiles**: `icon` of a profile (`dev` 🛠️, `simple` 📋), overridden per installation in
-  `~/.claude-dashboard/tracker-icons.json` `{ id: emoji }` (⚙ Options → 📋 Tracker, "Profiles and icons",
+  `~/.claude-dashboard/tracker-icons.json` `{ id: emoji }` (⚙ Options → Tracker, "Profiles and icons",
   `POST /api/trackers/icon`, PC only); `iconOf()`: override > own icon > 📋.
 - **Terminal sessions**: the terminal skill (in `~/.claude/skills`, outside this repo) and `dash.mjs push` still work;
   their answer is copied into the console.
@@ -469,15 +469,19 @@ and the design of what is about to be built in visual form, with all the availab
   `archiveAfterDays` in `~/.claude-dashboard/options.json`) removes it from the tree: its JSON goes to
   `sessions/archive/<slug>.json`, its mockups are copied there. "Resume" a conversation in the folder history (📋 if
   its panel is archived) brings it back with its panel.
-- **⚙ Options** (bottom of the list): General tab (**text size** 90 to 140%: the feed and the input follow it fully, the rest of the interface half as
-  much, only font sizes scale (`calc(Npx * var(--fs))`, `--text-scale` / `--ui-scale` of `base.css`), not paddings;
-  theme follow the computer / light / dark; both kept per browser in
-  `localStorage` and set before display by `index.html`; PC only: **language** auto / Français / English, archiving and
-  auto-compact: `autoCompact` `default` (Claude Code compacts around 967k on the 1M window), a number of tokens
-  (env `CLAUDE_CODE_AUTO_COMPACT_WINDOW` of the query, threshold = window − 33k) or `off` (`DISABLE_AUTO_COMPACT`), read
-  when each query starts; a compaction puts a 🗜 line in the feed), 📋 Tracker (PC only: default and per-project tracker
-  profile, see "Tracker profiles") and 🔒 Remote access (PC only). Outside the PC, only
-  the theme is offered.
+- **⚙ Options** (bottom of the list): a landscape window (`components/options.js`), navigation on the left in two groups,
+  one page per topic on the right; each setting is a row, label and help on the left, control on the right
+  (`optRow`, `segmented`, `toggle` of `components/options-row.js`), with a `this browser` / `this PC` chip where a page
+  mixes both; under 760 px the navigation becomes a scrolling strip and the rows stack. **Interface** (every device):
+  Display (**text size** 90 to 140%: the feed and the input follow it fully, the rest of the interface half as much,
+  only font sizes scale (`calc(Npx * var(--fs))`, `--text-scale` / `--ui-scale` of `base.css`), not paddings; theme
+  follow the computer / light / dark; both kept per browser in `localStorage` and set before display by `index.html`;
+  PC only: **language** auto / Français / English), Quick replies, Voice and dictation, Notifications (outside the PC).
+  **How it runs** (PC only): Sessions (archiving and auto-compact: `autoCompact` `default` (Claude Code compacts around
+  967k on the 1M window), a number of tokens (env `CLAUDE_CODE_AUTO_COMPACT_WINDOW` of the query, threshold = window −
+  33k) or `off` (`DISABLE_AUTO_COMPACT`), read when each query starts; a compaction puts a 🗜 line in the feed),
+  Tracker (default and per-project tracker profile, see "Tracker profiles"), Activity reports, Updates, Remote access.
+  `openOptions(page)` opens on a page (`general` still means Display).
 - **`/clear`** (and `/reset`, `/new`): the SDK's `conversation_reset` message empties the feed (a line marks it) and
   keeps the new conversation id for resuming; the Tracker panel and the header start from scratch like a new session
   (`clearBoard` of `engine/board.mjs`: automatic title, ticket, description, step, counters; what stays: folder, mode,
@@ -579,13 +583,13 @@ backward-compatibility code: its French names are recognised on purpose. Tests: 
   (Let's Encrypt through 443, renewed by itself; `Caddyfile` and `caddy.log` in that folder; admin on
   127.0.0.1:2019, queried with `node:http`, not `fetch` which it refuses) and relays to **127.0.0.1:4749**, where
   everything goes through the login (`remoteGate`): page `login.html`, master password (scrypt), then the device waits
-  to be **approved from the PC** (⚙ Options → 🔒 Remote access, at the bottom of the list, or an app notification).
+  to be **approved from the PC** (⚙ Options → Remote access, at the bottom of the list, or an app notification).
   Cookie `HttpOnly Secure SameSite=Lax` 90 days (Lax: a link opened from the PWA into the browser counts as cross-site), extended on each visit; Origin checked on POSTs; 5 failures per IP
   → 15 min, doubled at each new lockout of that IP (24 h max), no global cut; client IP = last `X-Forwarded-For`
   value; log `~/.claude-dashboard/access.log`. Changing the password logs out every
   device. The management routes (`/api/access/*`) and the "PC only" routes are refused from the wifi and the internet.
   Firewall: inbound TCP 443 rule for caddy.exe.
-  **Port 80** (⚙ Options → 🔒 Remote access, `httpPort: 80` of `access.json`): for a PC whose HTTPS comes through
+  **Port 80** (⚙ Options → Remote access, `httpPort: 80` of `access.json`): for a PC whose HTTPS comes through
   another port of the box (e.g. a second PC: box 8443 → its 443, address `https://pc2.dash.example.com:8443`, the
   box's 443 going to another PC), the box sends it port 80 and Let's Encrypt validates through it (HTTP-01; Caddy
   `http_port 80`, no http → https redirect).
@@ -630,7 +634,7 @@ backward-compatibility code: its French names are recognised on purpose. Tests: 
   `CHANGELOG.md` since the common ancestor. The line under ⚙ Options (✕ hides it until the next upstream commit,
   `dash-upstream-dismissed` in `localStorage`) opens those bullets, then starts a session in the repo with the
   update prompt (`common.upstream.prompt`: merge, never rebase, keep local changes, `npm install`, restarts, no push),
-  in the last permission mode. Setting `upstreamCheck` of `options.json` (⚙ Options → General, PC only, on by default),
+  in the last permission mode. Setting `upstreamCheck` of `options.json` (⚙ Options → Updates, PC only, on by default),
   written by the page server like the language.
 - **Working on the dashboard from a session it drives**: its engine holds that very session. `node dash.mjs restart`
   (page) is safe; for the engine, **always** `node dash.mjs restart-engine --deferred` (it stops as soon as the turn

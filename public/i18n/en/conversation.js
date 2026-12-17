@@ -31,7 +31,7 @@ export default {
     transcribing: 'Transcribing {duration}…',
     nothing: 'Nothing heard',
     toDraft: 'Dictation added to the draft of the session it started in',
-    notInstalled: 'Whisper is not installed: install it in ⚙ Options → General',
+    notInstalled: 'Whisper is not installed: install it in ⚙ Options → Voice and dictation',
     micError: 'Microphone unavailable: {message}',
     error: 'Transcription failed: {message}',
   },

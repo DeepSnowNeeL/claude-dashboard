@@ -12,7 +12,7 @@ export function renderQuickRepliesOptions(el) {
     rows = [...el.querySelectorAll('.qr-row')].map(r => ({ label: r.querySelector('.qr-label').value, text: r.querySelector('.qr-text').value }));
   };
   const paint = () => {
-    el.innerHTML = `<div class="m">${t('options.quickReplies.help')}</div>
+    el.innerHTML = `<p class="opt-note">${t('options.quickReplies.help')}</p>
       <div class="qr-list">
         <div class="qr-head"><span>${t('options.quickReplies.label')}</span><span>${t('options.quickReplies.text')}</span><span></span></div>
         ${rows.map((r, i) => `<div class="qr-row" data-i="${i}">

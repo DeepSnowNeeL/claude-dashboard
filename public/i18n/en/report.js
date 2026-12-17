@@ -71,7 +71,7 @@ export default {
   },
   disabled: {
     title: 'Activity reports are turned off',
-    help: 'Turn them on in ⚙ Options → General of the dashboard: the journal starts that day.',
+    help: 'Turn them on in ⚙ Options → Activity reports of the dashboard: the journal starts that day.',
   },
   settings: {
     title: 'Sprints',

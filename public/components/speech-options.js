@@ -1,25 +1,21 @@
-// ⚙ Options → General, 🔊 Text to speech: settings of this device (engine, voice, speed) and, with Piper, its state
+// ⚙ Options → Voice and dictation: text to speech: settings of this device (engine, voice, speed) and, with Piper, its state
 // on the PC (installed from the PC only); 🎤 Dictation: microphone and Whisper's state (PC only).
 import { esc } from '../core/dom.js';
 import { RATES, speechSettings, saveSpeechSettings, deviceVoices, deviceSpeechSupported, piperStatus, installPiper, play, stop } from '../services/speech.js';
 import { dictationSettings, saveDictationSettings, dictationSupported, microphones, sttStatus, installWhisper } from '../services/dictation.js';
+import { optRow, optCluster, selectOf } from './options-row.js';
 import { t } from '../i18n/index.js';
 
 export async function renderSpeechOptions(el, onPc) {
   const s = speechSettings();
   const voices = deviceVoices();
-  el.innerHTML = `<h4>🔊 ${t('options.speech.title')}</h4>
-    <label>${t('options.speech.engine')}
-      <select id="opt-tts-engine">${['device', 'piper'].map(k => `<option value="${k}" ${s.engine === k ? 'selected' : ''}>${t(`options.speech.engines.${k}`)}</option>`).join('')}</select></label>
-    ${s.engine === 'device' ? `<label>${t('options.speech.voice')}
-      <select id="opt-tts-voice">${voices.length ? `<option value="">${t('options.speech.voiceAuto', { name: esc(voices[0].name) })}</option>`
+  el.innerHTML = `${optCluster(t('options.speech.title'))}
+    ${optRow({ label: t('options.speech.engine'), scope: 'device', control: selectOf('opt-tts-engine', ['device', 'piper'].map(k => [k, t(`options.speech.engines.${k}`)]), s.engine) })}
+    ${s.engine === 'device' ? optRow({ label: t('options.speech.voice'), help: t('options.speech.voiceHelp'), control: `<select id="opt-tts-voice">${voices.length ? `<option value="">${t('options.speech.voiceAuto', { name: esc(voices[0].name) })}</option>`
         + voices.map(v => `<option value="${esc(v.voiceURI)}" ${s.voice === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('')
-        : `<option>${deviceSpeechSupported() ? t('options.speech.noVoice') : t('options.speech.unsupported')}</option>`}</select></label>
-      <div class="m">${t('options.speech.voiceHelp')}</div>` : '<div class="m" id="opt-tts-piper">…</div>'}
-    <label>${t('options.speech.rate')}
-      <select id="opt-tts-rate">${RATES.map(r => `<option value="${r}" ${Number(s.rate) === r ? 'selected' : ''}>${r.toLocaleString()}×</option>`).join('')}</select></label>
-    <button class="btn" id="opt-tts-test">▶ ${t('options.speech.test')}</button>
-    <div class="m">${t('options.speech.perDevice')}</div>`;
+        : `<option>${deviceSpeechSupported() ? t('options.speech.noVoice') : t('options.speech.unsupported')}</option>`}</select>` })
+      : optRow({ label: 'Piper', control: '<span class="m" id="opt-tts-piper">…</span>' })}
+    ${optRow({ label: t('options.speech.rate'), control: `<span class="opt-inline">${selectOf('opt-tts-rate', RATES.map(r => [r, `${r.toLocaleString()}×`]), Number(s.rate))}<button class="btn" id="opt-tts-test">▶ ${t('options.speech.test')}</button></span>` })}`;
   el.querySelector('#opt-tts-engine').onchange = e => { stop(); saveSpeechSettings({ engine: e.target.value }); renderSpeechOptions(el, onPc); };
   const voice = el.querySelector('#opt-tts-voice');
   if (voice) voice.onchange = e => saveSpeechSettings({ voice: e.target.value });
@@ -55,15 +51,11 @@ export async function renderDictationOptions(el, onPc) {
   if (!dictationSupported()) { el.innerHTML = ''; return; }
   const { mic, words } = dictationSettings();
   const mics = await microphones().catch(() => []);
-  el.innerHTML = `<h4>🎤 ${t('options.dictation.title')}</h4>
-    <div class="m">${t('options.dictation.help')}</div>
-    <label>${t('options.dictation.mic')}
-      <select id="opt-stt-mic"><option value="">${t('options.dictation.micDefault')}</option>
-        ${mics.filter(d => d.deviceId && d.deviceId !== 'default').map(d => `<option value="${esc(d.deviceId)}" ${mic === d.deviceId ? 'selected' : ''}>${esc(d.label || d.deviceId.slice(0, 8))}</option>`).join('')}</select></label>
-    <label>${t('options.dictation.words')}
-      <textarea id="opt-stt-words" rows="3" placeholder="${esc(t('options.dictation.wordsPlaceholder'))}">${esc(words)}</textarea></label>
-    <div class="m">${t('options.dictation.wordsHelp')}</div>
-    <div class="m" id="opt-stt-state">…</div>`;
+  el.innerHTML = `${optCluster(t('options.dictation.title'))}
+    ${optRow({ label: 'Whisper', help: t('options.dictation.help'), control: '<span class="m" id="opt-stt-state">…</span>' })}
+    ${optRow({ label: t('options.dictation.mic'), scope: 'browser', control: `<select id="opt-stt-mic"><option value="">${t('options.dictation.micDefault')}</option>
+        ${mics.filter(d => d.deviceId && d.deviceId !== 'default').map(d => `<option value="${esc(d.deviceId)}" ${mic === d.deviceId ? 'selected' : ''}>${esc(d.label || d.deviceId.slice(0, 8))}</option>`).join('')}</select>` })}
+    ${optRow({ label: t('options.dictation.words'), help: t('options.dictation.wordsHelp'), control: `<textarea id="opt-stt-words" rows="3" placeholder="${esc(t('options.dictation.wordsPlaceholder'))}">${esc(words)}</textarea>` })}`;
   el.querySelector('#opt-stt-mic').onchange = e => saveDictationSettings({ mic: e.target.value });
   el.querySelector('#opt-stt-words').onchange = e => saveDictationSettings({ words: e.target.value });
   renderWhisper(el.querySelector('#opt-stt-state'), onPc);

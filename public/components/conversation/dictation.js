@@ -49,7 +49,7 @@ async function toggle() {
     return;
   }
   const st = await sttStatus().catch(() => null);
-  if (!st?.installed) { toast(t('conversation.dictation.notInstalled')); return openOptions('general'); }
+  if (!st?.installed) { toast(t('conversation.dictation.notInstalled')); return openOptions('voice'); }
   started = current();
   try { await start(); } catch (e) { toast(t('conversation.dictation.micError', { message: e.message })); }
 }

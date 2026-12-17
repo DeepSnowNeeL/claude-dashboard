@@ -7,6 +7,10 @@ What changed for people who use the dashboard, newest first. The commit history 
 - The quick reply buttons under the input ("go", "commit and push"…) are yours to set in ⚙ Options → ⚡ Quick replies:
   add, delete, reorder, and give a short label to a long text (the button shows the label, sends the text). The same
   list follows you on every device. Shift+click on a button sends it right away, as if you pressed Enter.
+- ⚙ Options is now a wide window: topics on the left (Display, Quick replies, Voice and dictation, then what runs on
+  the PC: Sessions, Tracker, Activity reports, Updates, Remote access), one page per topic on the right, each setting
+  with its explanation next to it and a tag saying whether it applies to this browser or to the whole PC. On a phone
+  the topics scroll along the top.
 
 ## 2026-12-16
 
