@@ -11,6 +11,8 @@ import { readDraft, writeDraft } from '../../services/draft.js';
 import { saveInputDraft } from '../cards/decisions.js';
 import { openMcp } from '../mcp.js';
 import { openUsage } from '../usage-view.js';
+import { openOptions } from '../options.js';
+import { openMenu } from '../tree/menu.js';
 import { hasQueued, commandRunning, feedBottom } from './feed.js';
 import { t } from '../../i18n/index.js';
 
@@ -326,7 +328,7 @@ export function attachInput(d) {
 
 /**
  * Quick replies (⚙ Options → Quick replies): a click adds the text to the input, Shift+click adds it and sends it as
- * Enter would (queued during a turn). The tooltip gives the whole text when the label sums it up.
+ * Enter would (queued during a turn), right click edits it. The tooltip gives the whole text when the label sums it up.
  */
 function paintQuickReplies() {
   const zone = $('#quick-replies');
@@ -343,6 +345,16 @@ function paintQuickReplies() {
     renderActions();
     if (e.shiftKey && detail()?.driven) runCommand('end');
     else z.focus();
+  };
+  // Right click: edit this button, or add one, in ⚙ Options → Quick replies
+  zone.oncontextmenu = e => {
+    const b = e.target.closest('[data-shortcut]');
+    if (!b) return;
+    e.preventDefault();
+    openMenu(list[Number(b.dataset.shortcut)].label, [
+      { ic: '✏️', label: t('conversation.center.quickReplyEdit'), run: () => openOptions('replies', Number(b.dataset.shortcut)) },
+      { ic: '＋', label: t('conversation.center.quickReplyAdd'), run: () => openOptions('replies', 'new') },
+    ], e.clientX, e.clientY);
   };
 }
 

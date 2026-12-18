@@ -2,6 +2,11 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-18
+
+- Right click on a quick reply button → Edit opens ⚙ Options → Quick replies right on that button; "Add a button"
+  opens it on a new empty row.
+
 ## 2026-12-17
 
 - The quick reply buttons under the input ("go", "commit and push"…) are yours to set in ⚙ Options → ⚡ Quick replies:

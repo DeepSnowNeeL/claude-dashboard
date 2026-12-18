@@ -213,6 +213,7 @@
 .qr-head, .qr-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 8px; align-items: start; }
 .qr-head { font-size: calc(11px * var(--fs)); color: var(--muted); padding-bottom: 4px; }
 .qr-row { padding: 6px 0; border-top: 1px solid var(--line-light); }
+.qr-row.qr-focus { background: var(--accent-bg); box-shadow: -8px 0 0 var(--accent-bg), 8px 0 0 var(--accent-bg); } /* the button right clicked */
 .qr-row input, .qr-row textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: calc(13px * var(--fs)); background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
 .qr-row textarea { resize: vertical; min-height: 30px; }
 .qr-tools { display: flex; gap: 2px; padding-top: 4px; }

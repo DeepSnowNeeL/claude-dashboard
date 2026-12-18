@@ -1,13 +1,15 @@
 // ⚙ Options → Quick replies: the buttons under the input (label, text sent; empty text = the label), from every
-// device. Rows added, deleted and moved up or down; saved on "Save", back to the defaults on "Reset".
+// device. Rows added, deleted and moved up or down; saved on "Save", back to the defaults on "Reset". Opened from a
+// right click on a button (`focus`: its index, or 'new' for a row to fill).
 import { esc, toast } from '../core/dom.js';
 import { quickReplies } from '../core/state.js';
 import { repliesOrDefault, MAX_REPLIES, MAX_LABEL, MAX_TEXT } from '../core/quick-replies.js';
 import { saveQuickReplies } from '../services/options.js';
 import { t } from '../i18n/index.js';
 
-export function renderQuickRepliesOptions(el) {
+export function renderQuickRepliesOptions(el, focus) {
   let rows = repliesOrDefault(quickReplies()).map(r => ({ label: r.label, text: r.text || '' }));
+  if (focus === 'new' && rows.length < MAX_REPLIES) { rows.push({ label: '', text: '' }); focus = rows.length - 1; }
   const read = () => {
     rows = [...el.querySelectorAll('.qr-row')].map(r => ({ label: r.querySelector('.qr-label').value, text: r.querySelector('.qr-text').value }));
   };
@@ -44,4 +46,12 @@ export function renderQuickRepliesOptions(el) {
     };
   };
   paint();
+  const row = el.querySelector(`.qr-row[data-i="${Number(focus)}"]`);
+  if (row) {
+    row.classList.add('qr-focus');
+    row.scrollIntoView({ block: 'center' });
+    const field = row.querySelector('.qr-label').value ? row.querySelector('.qr-text') : row.querySelector('.qr-label');
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
 }

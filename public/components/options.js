@@ -56,7 +56,8 @@ const autoCompactChoices = () => [['default', t('options.autoCompact.default')],
   ...[200, 300, 400, 500, 700].map(k => [String(k * 1000), t('options.autoCompact.at', { at: k - 33, window: k })]), ['off', t('options.autoCompact.off')]];
 const OLD_TABS = { general: 'display' }; // tab name of the former window, still accepted
 
-export async function openOptions(tab = 'display') {
+/** `focus`: what to put the cursor on in the page (Quick replies: index of a button, or 'new' for a new one). */
+export async function openOptions(tab = 'display', focus) {
   document.querySelector('.modal-backdrop')?.remove();
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
@@ -93,14 +94,15 @@ export async function openOptions(tab = 'display') {
     backdrop.querySelector('#opt-title').textContent = t(`options.pages.${k}.title`);
     backdrop.querySelector('#opt-desc').textContent = t(`options.pages.${k}.desc`);
     body.scrollTop = 0;
-    renderPage(k, body, o);
+    renderPage(k, body, o, k === wanted ? focus : undefined);
   };
   backdrop.querySelectorAll('.opt-nav [data-page]').forEach(b => b.onclick = () => show(b.dataset.page));
-  show(OLD_TABS[tab] || tab);
+  const wanted = OLD_TABS[tab] || tab;
+  show(wanted);
 }
 
-function renderPage(k, body, o) {
-  if (k === 'replies') return renderQuickRepliesOptions(body);
+function renderPage(k, body, o, focus) {
+  if (k === 'replies') return renderQuickRepliesOptions(body, focus);
   if (k === 'tracker') return renderTrackerOptions(body);
   if (k === 'notifications') return renderPushOptions(body);
   if (k === 'reports') return renderReportOptions(body, cleanReportSettings(o.reports));

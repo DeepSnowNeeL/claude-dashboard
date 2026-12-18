@@ -86,7 +86,9 @@ export default {
   },
   center: {
     shortcuts: 'go|commit and push|explain in more detail',
-    quickReplyTitle: 'Click: into the input · Shift+click: send · edit in ⚙ Options',
+    quickReplyTitle: 'Click: into the input · Shift+click: send · right click: edit',
+    quickReplyEdit: 'Edit',
+    quickReplyAdd: 'Add a button',
     stoppedDriven: 'This session was driven by the page, but the server has restarted since. Resuming will come later; its panel can still be viewed.',
     terminal: 'Session started from the terminal: answer in its console (Copy button).',
     placeholderMobile: 'Write to the session… (/ for commands)',
