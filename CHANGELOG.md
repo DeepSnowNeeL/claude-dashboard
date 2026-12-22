@@ -2,6 +2,11 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-22
+
+- Decisions can now have several answers: Claude asks them as checkboxes ("which formats to offer?"), you tick
+  the ones you want, or click "As recommended" to tick Claude's picks in one go.
+
 ## 2026-12-18
 
 - Right click on a quick reply button → Edit opens ⚙ Options → Quick replies right on that button; "Add a button"

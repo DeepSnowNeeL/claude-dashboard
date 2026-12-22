@@ -24,6 +24,8 @@ export default {
     // Sentence sent to Claude, matched by the instructions and the achievements: do not change it
     explainAnswer: 'explain in more detail',
     yourAnswer: 'Your answer…',
+    multiple: 'several choices',
+    asRecommended: 'As recommended',
   },
   permission: {
     cancelled: 'cancelled:',

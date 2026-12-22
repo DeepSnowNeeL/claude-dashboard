@@ -18,9 +18,19 @@ export function analyzeMessage(text, decisions = []) {
     if (!dec) continue;
     // French button text kept on purpose: the French UI still sends « Explique-moi plus en détail »
     if (/explique-moi plus en d[ée]tail|explain in more detail/i.test(m[2])) { lines.push({ n: Number(m[1]), explain: true }); continue; }
-    const reco = (dec.choices || []).find(c => c.label === dec.recommendation);
     // The page strips an "N." Claude may have put at the start of the answer: same here
-    const expected = norm(String(reco?.answer || '').replace(/^\d+\.\s*/, ''));
+    const answerOf = c => norm(String(c?.answer || '').replace(/^\d+\.\s*/, ''));
+    if (dec.multiple === true) {
+      // Checkboxes: "a ; b. Note: …", followed when the checked items are exactly the recommended ones
+      const recos = new Set([dec.recommendation].flat());
+      const expected = (dec.choices || []).filter(c => recos.has(c.label)).map(answerOf).filter(Boolean);
+      const items = norm(m[2]).split(';').map(x => x.trim()).filter(Boolean);
+      const follows = expected.length > 0 && items.length === expected.length && expected.every(e => items.some(x => x === e || x.startsWith(`${e}.`)));
+      lines.push({ n: Number(m[1]), follows });
+      continue;
+    }
+    const recommendation = [dec.recommendation].flat()[0];
+    const expected = answerOf((dec.choices || []).find(c => c.label === recommendation));
     lines.push({ n: Number(m[1]), follows: !!expected && norm(m[2]).startsWith(expected) });
   }
   return {

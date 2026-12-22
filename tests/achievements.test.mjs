@@ -86,6 +86,11 @@ test('analyzeMessage', () => {
   assert.deepEqual(analyzeMessage('1. clé aléatoire ok\n2. explique-moi plus en détail\n3. non\n4. rien', decisions).lines,
     [{ n: 1, follows: true }, { n: 2, explain: true }, { n: 3, follows: false }]);
   assert.deepEqual(analyzeMessage('2. Explain in more detail', decisions).lines, [{ n: 2, explain: true }]);
+  // Checkboxes: followed when exactly the recommended answers are checked, whatever the order and the clarification
+  const multi = [{ multiple: true, recommendation: ['CSV', 'PDF'], choices: [{ label: 'CSV', answer: 'csv' }, { label: 'PDF', answer: 'pdf' }, { label: 'Excel', answer: 'excel' }] }];
+  assert.deepEqual(analyzeMessage('1. pdf ; csv. Précision : paysage', multi).lines, [{ n: 1, follows: true }]);
+  assert.deepEqual(analyzeMessage('1. csv', multi).lines, [{ n: 1, follows: false }]);
+  assert.deepEqual(analyzeMessage('1. csv ; pdf ; excel', multi).lines, [{ n: 1, follows: false }]);
 });
 
 test('momentOf', () => {

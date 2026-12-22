@@ -96,7 +96,10 @@ and the design of what is about to be built in visual form, with all the availab
   click: `supportedModels()` list, `setModel`, choice kept in `modelChoice` and passed again as `model` on resume),
   permission mode), subagent tabs, the feed (messages,
   one collapsed line per group of tools, decision, question, permission and subagent cards, output of `!` commands),
-  the input. A click on a choice selects it without sending it. Messages rendered in markdown (`markdown()` of
+  the input. A click on a choice selects it without sending it. A decision with `multiple: true` has checkboxes (badge "several choices",
+  `recommendation` an array of labels, an "As recommended" button that ticks them): its line lists the checked answers
+  separated by ` ; `, then the clarification; "Other" adds its text as one more item (`cards/decisions.js`; followed
+  for the achievements when exactly the recommended ones are ticked, `analyzeMessage`). Messages rendered in markdown (`markdown()` of
   `core/dom.js`: quotes, nested lists, tables, headings…; the panel keeps the `rich()` subset); a Claude answer is
   highlighted as a whole on hover, ⧉ at the top right copies its markdown text. A copied selection (Ctrl+C,
   `components/copy.js`) keeps the formatting (headings, bold, lists, tables, code, links) without the page colors.

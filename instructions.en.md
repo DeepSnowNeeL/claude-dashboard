@@ -83,6 +83,9 @@ The tracker profile (blocks, steps, method) is composed with the `/tracker` skil
   `{ id, question, context, recommendation, choices: [{ label, answer }], example, explanation? }`.
   `recommendation` is the `label` of one of the choices; `answer` is the sentence the developer will send, **without
   a number** (the page adds `N. ` in front).
+  **Several answers possible** (formats to keep, screens affected…): add `multiple: true`, the choices become
+  checkboxes and the line sent lists the checked answers separated by ` ; ` (`2. CSV ; PDF`); `recommendation` is then
+  an array of `label`s. One checkbox decision rather than a series of yes / no ones.
   **A concrete `example` is mandatory**: `{ type: "situation", text }`, `{ type: "code", code }`, `{ type: "mockup",
   path, height }` or `{ type: "comparison", left, right }` (each side: `title`, `tone` good/bad/neutral, `text`,
   `code`, or `path` to a small self-contained HTML mockup as soon as it is UI). A decision must be decidable without

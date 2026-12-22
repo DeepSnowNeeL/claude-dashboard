@@ -85,6 +85,9 @@ disponibles et celui de la session) et `set_tracker` (aperçu ou enregistrement)
   `{ id, question, context, recommendation, choices: [{ label, answer }], example, explanation? }`.
   `recommendation` est le `label` d'un des choix ; `answer` est la phrase que le développeur enverra, **sans
   numéro** (la page ajoute `N. ` devant).
+  **Plusieurs réponses possibles** (formats à garder, écrans touchés…) : ajoute `multiple: true`, les choix deviennent
+  des cases à cocher et la ligne envoyée liste les réponses cochées séparées par ` ; ` (`2. CSV ; PDF`) ;
+  `recommendation` est alors un tableau de `label`. Une décision à cases plutôt qu'une suite de oui / non.
   **`example` concret obligatoire** : `{ type: "situation", text }`, `{ type: "code", code }`, `{ type: "mockup",
   path, height }` ou `{ type: "comparison", left, right }` (chaque côté : `title`, `tone` good/bad/neutral,
   `text`, `code`, ou `path` vers une mini maquette HTML autonome dès que c'est de l'UI). Une décision doit pouvoir se

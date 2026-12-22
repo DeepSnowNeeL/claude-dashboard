@@ -24,6 +24,8 @@ export default {
     // Phrase envoyée à Claude, reconnue par les consignes et les hauts faits : ne pas la changer
     explainAnswer: 'explique-moi plus en détail',
     yourAnswer: 'Ta réponse…',
+    multiple: 'plusieurs choix',
+    asRecommended: 'Comme recommandé',
   },
   permission: {
     cancelled: 'annulée :',
