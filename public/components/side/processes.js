@@ -3,7 +3,7 @@
 // sessions of other projects, editors and terminals, orphans in the projects, unknown origin. Stop kills the tree
 // after an inline confirmation.
 import { signal } from '../../core/signals.js';
-import { detail, sideTab, sessions } from '../../core/state.js';
+import { sideTarget, sideTab, sessions } from '../../core/state.js';
 import { $, esc, skeleton } from '../../core/dom.js';
 import { read, write } from '../../core/storage.js';
 import { readProcesses, killProcess, onPc } from '../../services/processes.js';
@@ -83,7 +83,7 @@ const groupBy = (items, keyFn, labelFn, first) => {
 };
 
 function sections(d, r) {
-  const here = r.projects?.[d.slug] || null;
+  const here = r.projects?.[d.slug] || d.project || null; // a folder without a session: the project it belongs to
   const items = r.items.slice().sort((a, b) => b.ram - a.ram);
   const sess = items.filter(x => x.kind === 'session');
   const mine = sess.filter(x => x.project === here || (!here && x.slug === d.slug));
@@ -128,7 +128,7 @@ function listen() {
   listening = true;
   $('#right').addEventListener('click', async e => {
     if (!$('#processes')) return;
-    const d = detail();
+    const d = sideTarget();
     const sec = e.target.closest('[data-pr-section]');
     if (sec) {
       const id = sec.dataset.prSection;

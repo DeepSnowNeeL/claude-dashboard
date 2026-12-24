@@ -2,6 +2,12 @@
 
 What changed for people who use the dashboard, newest first. The commit history has the technical detail.
 
+## 2026-12-24
+
+- A folder without any open session now has the Modified files, Review, Explorer and Processes tabs too: click the
+  name of a worktree in the list (or of a project with a single one), or its "+". Its "New session" page shows them
+  on the right, next to the History of its past sessions; the folder shown is outlined in the list.
+
 ## 2026-12-22
 
 - Decisions can now have several answers: Claude asks them as checkboxes ("which formats to offer?"), you tick

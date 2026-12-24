@@ -2,6 +2,7 @@
 export default {
   tabs: {
     tracker: 'Tracker',
+    history: 'History',
     files: 'Modified files',
     review: 'Review',
     reviewTitle: 'What the session produced, as one diff: its branch against its base, and its merge requests',

@@ -38,9 +38,12 @@ and the design of what is about to be built in visual form, with all the availab
   the ticket read from the branch name, `branchTicket()`), ⊘ detached HEAD (short commit `head`, folder name, and its
   parent folder when it is not next to the repo). Only the main worktree and those with a session open or ended less
   than 7 days ago stay in view; the others fold under "N other worktrees" (key `o:<project>`, closed by default),
-  branches first, detached ones after. A "+" on each worktree opens the "New session" page of the
+  branches first, detached ones after. A "+" on each worktree, or a click on its name (or on that of a project with a single worktree; the arrow only
+  folds), opens the "New session" page of the
   folder: ▶ New session starts it in one click, empty (the first message is typed in its input), or the folder history
-  resumes an old one. The folder is set by default (the "+" one, otherwise the one of the last displayed session),
+  resumes an old one. Its right panel shows the folder as a session's: History (in place of the Tracker), Modified
+  files, Review (branch and its merge request, no guide), Explorer, Processes (`folder` of `state.js`, read with the
+  session through `sideTarget`; the folder shown is outlined in the tree, `.node.shown`). The folder is set by default (the "+" one, otherwise the one of the last displayed session),
   "change" opens the input; the permission mode and the **model** (list of `supportedModels()` read through the usage probe, engine route
   `GET /api/models`; "Default" passes none) are those of the last session started from this browser
   (`dash-new-session-mode`, `dash-new-session-model` in `localStorage`); the **tracker** ("Project tracker" by default, back

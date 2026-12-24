@@ -1,7 +1,7 @@
 // Left tree: groups → projects → worktrees → sessions, each level collapsible (the state is kept in the
 // browser). An effect redraws it when the sessions, projects, groups, orders, the displayed session or the folds change.
 import { signal, effect } from '../../core/signals.js';
-import { sessions, projects, groups, orders, categories, current, listLoaded, serverMode } from '../../core/state.js';
+import { sessions, projects, groups, orders, categories, current, folder, listLoaded, serverMode } from '../../core/state.js';
 import { $, esc, timeAgo, displayName, ticketTag, statusPills, isWorking } from '../../core/dom.js';
 import { read, write } from '../../core/storage.js';
 import { pathKey, saveGroups as storeGroups, loadList, addProject, saveProjectMeta, removeProject, saveOrder, projectLogoUrl, categoriesOf } from '../../services/projects.js';
@@ -164,6 +164,9 @@ function renderList() {
   // "+": the folder's "New session" page, where a session starts with one click or an old one is resumed
   const newSession = w => `<a class="plus" href="#new?cwd=${encodeURIComponent(w.path)}" title="${esc(t('tree.newSessionIn', { path: w.path }))}">+</a>`;
   const sessionsOf = p => p.worktrees.flatMap(w => byWt.get(w.id));
+  // The folder shown by the "New session" page (its right panel tabs) is marked in the tree
+  const shownKey = folder() && pathKey(folder().cwd);
+  const shown = w => (pathKey(w.path) === shownKey ? 'shown' : '');
   const projectBlock = p => {
     const sessP = sessionsOf(p);
     const kp = `p:${p.id}`;
@@ -179,7 +182,7 @@ function renderList() {
       const where = w.branch ? '' : baseName(w.path) + (pathKey(parentDir(w.path)) !== mainParent ? ` · ${parentDir(w.path)}` : '');
       const tk = branchTicket(w.branch);
       return `<div class="wt">
-        <div class="node ${w.detached ? 'det' : ''}" data-fold="${esc(kw)}" data-wt-path="${esc(w.path)}" title="${esc(t('tree.worktreeTitle', { path: w.path }))}"><span class="fl">${open(kw) ? '▾' : '▸'}</span>
+        <div class="node ${w.detached ? 'det' : ''} ${shown(w)}" data-fold="${esc(kw)}" data-wt-path="${esc(w.path)}" title="${esc(t('tree.worktreeTitle', { path: w.path }))}"><span class="fl">${open(kw) ? '▾' : '▸'}</span>
           <span class="ic" title="${esc(icTitle)}">${ic}</span><span class="nm">${esc(name)}</span>${where ? `<span class="sub">${esc(where)}</span>` : ''}${tk ? `<span class="wt-tk">${esc(tk)}</span>` : ''}${open(kw) ? '' : counters(sess)}${newSession(w)}</div>
         ${open(kw) ? `<div class="children">${sessionRows(sess, w.id)}</div>` : ''}
       </div>`;
@@ -199,7 +202,7 @@ function renderList() {
       </div>` : '');
     }
     return `<div class="project">
-      <div class="node np" data-fold="${esc(kp)}" draggable="true" data-project="${esc(p.id)}" title="${esc(t('tree.projectTitle', { path: p.path }))}"><span class="fl">${open(kp) ? '▾' : '▸'}</span>
+      <div class="node np ${single ? shown(p.worktrees[0]) : ''}" data-fold="${esc(kp)}" draggable="true" data-project="${esc(p.id)}"${single ? ` data-wt-path="${esc(p.worktrees[0].path)}"` : ''} title="${esc(t('tree.projectTitle', { path: p.path }))}"><span class="fl">${open(kp) ? '▾' : '▸'}</span>
         ${p.icon ? `<span class="project-icon">${esc(p.icon)}</span>` : p.logo ? `<img class="project-logo" src="${projectLogoUrl(p.id)}" alt="">` : ''}<span class="nm" ${p.color ? `style="color:${esc(p.color)}"` : ''}>${esc(p.name)}</span>${open(kp) ? '' : counters(sessP)}${single ? newSession(p.worktrees[0]) : ''}<button class="plus menu" data-edit-project="${esc(p.id)}" title="${t('tree.editProject')}">⋯</button></div>
       ${open(kp) ? `<div class="children">${wts}</div>` : ''}
     </div>`;
@@ -234,7 +237,13 @@ function renderList() {
 
   $('#list').innerHTML = (html || `<p class="m">${t('tree.noSession')}</p>`)
     + `<div class="insertions"><button class="btn" id="add-project">${t('tree.addProject')}</button><button class="btn" id="add-group">${t('tree.addGroup')}</button></div>`;
-  $('#list').querySelectorAll('[data-fold]').forEach(n => n.addEventListener('click', e => { if (!e.target.closest('.plus')) toggleFold(n.dataset.fold); }));
+  // A click folds or unfolds; on the name of a worktree (or of a project with a single one), it also opens the folder
+  // ("New session" page, its right panel tabs: modified files, review, explorer, processes). The arrow only folds.
+  $('#list').querySelectorAll('[data-fold]').forEach(n => n.addEventListener('click', e => {
+    if (e.target.closest('.plus')) return;
+    toggleFold(n.dataset.fold);
+    if (n.dataset.wtPath && !e.target.closest('.fl')) location.hash = `new?cwd=${encodeURIComponent(n.dataset.wtPath)}`;
+  }));
   // "↖ launched by": opens the parent (the rest of the row opens the session itself)
   $('#list').querySelectorAll('[data-parent]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); location.hash = x.dataset.parent; }));
   $('#add-project').addEventListener('click', async () => {
@@ -375,7 +384,7 @@ export function mountTree(el) {
     document.title = n ? `(${n}) ${t('tree.windowTitle')}` : t('tree.windowTitle');
   });
   // Nothing before the first list load (otherwise "No sessions." would flash for a moment)
-  effect(() => { if (!listLoaded()) return; sessions(); projects(); groups(); orders(); categories(); current(); foldsChanged(); renderList(); });
+  effect(() => { if (!listLoaded()) return; sessions(); projects(); groups(); orders(); categories(); current(); folder(); foldsChanged(); renderList(); });
   mountTreeMenu(el); // right click on a session, a project or a worktree
   for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) el.addEventListener(ev, dropAim, { passive: true });
   setInterval(renderList, 60000);

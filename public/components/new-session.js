@@ -3,7 +3,7 @@ import { $, esc, skeleton, sessionSkeleton, modelLabel, timeAgo } from '../core/
 import { create, resume, readAvailableModels, readTrackerProfiles } from '../services/sessions.js';
 import { profileOptionsHtml } from './tracker/choices.js';
 import { readHistory, readFolders, readBranches, pathKey } from '../services/projects.js';
-import { projects, sessions, relativeDir, serverMode } from '../core/state.js';
+import { projects, sessions, relativeDir, serverMode, folder, sideTarget, sideTab } from '../core/state.js';
 import { readWorkspace } from '../services/options.js';
 import { modeOptions, MODE_KEYS } from '../core/modes.js';
 import { read, write } from '../core/storage.js';
@@ -17,18 +17,49 @@ const defaultLabel = m => (m.resolvedModel ? t('newSession.modelDefaultIs', { mo
 const BRANCH_MODES = ['here', 'existing', 'new'];
 const lastMode = () => { const m = read(MODE_KEY, 'all'); return MODE_KEYS.includes(m) ? m : 'all'; };
 
-// On the right of "New session": the folder's past sessions (terminal and page alike), searchable, to resume.
-let history = [];
-async function loadHistory(dir) {
+// The right panel of "New session" shows the folder as it shows a session (Modified files, Review, Explorer,
+// Processes: `folder` of state.js, read through `sideTarget`), its Tracker tab giving way to the folder's history.
+const folderTarget = dir => {
+  const k = pathKey(dir);
+  const project = projects().find(p => p.worktrees.some(w => pathKey(w.path) === k))?.name || null;
+  return { slug: `folder:${k}`, cwd: dir, folder: true, project };
+};
+/** Shows `dir` in the right panel (nothing to show without a folder). */
+function showFolder(dir) {
+  dir = dir?.trim();
+  if (!dir) {
+    folder.set(null);
+    $('#right').innerHTML = `<p class="m">${t('newSession.chooseFolder')}</p>`;
+    return;
+  }
+  if (folder()?.slug !== `folder:${pathKey(dir)}`) folder.set(folderTarget(dir));
+}
+
+// "History" tab: the folder's past sessions (terminal and page alike), searchable, to resume. Read again at each
+// opening of the page, kept while it stays open (a change of tab does not read it again).
+let history = [], historyDir = null, historyQuery = '';
+export async function renderFolderHistory(d, bar) {
   const z = $('#right');
-  if (!dir?.trim()) { z.innerHTML = `<p class="m">${t('newSession.chooseFolder')}</p>`; return; }
-  z.innerHTML = skeleton('lines', 8);
-  try { history = await readHistory(dir); } catch (e) { z.innerHTML = `<p class="m">${esc(e.message)}</p>`; return; }
-  z.innerHTML = `<section class="block"><h3>${t('newSession.pastSessions')} <span class="m">(${history.length})</span></h3>
-    <input id="history-search" class="search" placeholder="${t('newSession.searchHistory')}" autocomplete="off">
+  z.classList.remove('mode-git');
+  if (historyDir !== d.cwd) {
+    historyDir = d.cwd; history = null;
+    z.innerHTML = bar + skeleton('lines', 8);
+    let list;
+    try { list = await readHistory(d.cwd); } catch (e) {
+      historyDir = null;
+      if (sideTarget() === d && sideTab() === 'tracker') z.innerHTML = bar + `<p class="m">${esc(e.message)}</p>`;
+      return;
+    }
+    if (historyDir !== d.cwd) return; // another folder was chosen meanwhile
+    history = list;
+    if (sideTarget() !== d || sideTab() !== 'tracker') return;
+  }
+  if (!history) return; // still being read
+  z.innerHTML = bar + `<section class="block"><h3>${t('newSession.pastSessions')} <span class="m">(${history.length})</span></h3>
+    <input id="history-search" class="search" placeholder="${t('newSession.searchHistory')}" autocomplete="off" value="${esc(historyQuery)}">
     <div id="history-list"></div>
     <p class="m">${t('newSession.resumeWarning')}</p></section>`;
-  $('#history-search').addEventListener('input', renderHistory);
+  $('#history-search').addEventListener('input', () => { historyQuery = $('#history-search').value; renderHistory(); });
   renderHistory();
 }
 function renderHistory() {
@@ -96,7 +127,7 @@ function worktreeOf(dir) {
 
 export function renderNewSession(initialCwd) {
   $('#right').classList.remove('mode-git');
-  $('#right').innerHTML = '';
+  historyDir = null; historyQuery = ''; // the history is read again at each opening
   // The folder is known at once: that of the clicked "+", otherwise that of the last displayed session, otherwise the
   // first project of the tree. Nothing waits for the server: it is only typed when clicking "change".
   const treeFolders = projects().flatMap(p => p.worktrees.map(w => w.path));
@@ -133,7 +164,7 @@ export function renderNewSession(initialCwd) {
     </form></div>`;
   if (cwd0) $('#new-session-form button[type=submit]').focus(); // Enter starts the session
   else $('#cwd').focus();
-  loadHistory(cwd0);
+  showFolder(cwd0);
   loadTrackers(cwd0);
 
   // Server mode: the workspace (DASH_WORKSPACE) is the default folder, its subfolders (cloned repositories) one click away
@@ -141,7 +172,7 @@ export function renderNewSession(initialCwd) {
     $('#cwd').value = dir;
     $('#cwd-text').textContent = `📁 ${dir}`;
     $('.fixed-folder').hidden = false; $('#cwd-input').hidden = true;
-    loadHistory(dir); loadBranches(dir); loadTrackers(dir);
+    showFolder(dir); loadBranches(dir); loadTrackers(dir);
     $('#new-session-form button[type=submit]').focus();
   };
   if (serverMode()) readWorkspace().then(ws => {
@@ -172,7 +203,7 @@ export function renderNewSession(initialCwd) {
     $('#cwd').select(); $('#cwd').focus(); loadRecent();
   });
   let pending = null;
-  $('#cwd').addEventListener('input', () => { clearTimeout(pending); pending = setTimeout(() => { loadHistory($('#cwd').value); loadBranches($('#cwd').value); loadTrackers($('#cwd').value); }, 500); });
+  $('#cwd').addEventListener('input', () => { clearTimeout(pending); pending = setTimeout(() => { showFolder($('#cwd').value); loadBranches($('#cwd').value); loadTrackers($('#cwd').value); }, 500); });
 
   // Branch, three choices (git folders only): the folder as it is (default, back at each opening), an existing branch
   // (its worktree, a new one, or `git switch` in the folder) or a new branch with its own worktree, from a base.

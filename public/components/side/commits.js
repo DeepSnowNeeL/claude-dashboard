@@ -1,5 +1,5 @@
 // Branch commits, below the modified files.
-import { detail } from '../../core/state.js';
+import { sideTarget } from '../../core/state.js';
 import { $, esc, timeAgo, skeleton } from '../../core/dom.js';
 import { readCommit, readCommits } from '../../services/git.js';
 import { openViewer } from '../editor/viewer.js';
@@ -20,7 +20,7 @@ let loadingCommits = false;
 export async function renderCommits(d) {
   const paint = r => {
     const zone = $('#commits-zone');
-    if (!zone || detail()?.slug !== d.slug) return;
+    if (!zone || sideTarget()?.slug !== d.slug) return;
     const filesOf = c => {
       const det = commitDetails.get(c.hash);
       if (!det) return skeleton('lines', 3);

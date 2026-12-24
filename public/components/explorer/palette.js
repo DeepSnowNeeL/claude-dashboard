@@ -1,5 +1,5 @@
 // Ctrl+P: find a file of the folder by its name (fuzzy search, services/explorer.js).
-import { detail, sideTab } from '../../core/state.js';
+import { sideTarget, sideTab } from '../../core/state.js';
 import { $, esc, skeleton } from '../../core/dom.js';
 import { write } from '../../core/storage.js';
 import { explorerState, loadExplorer, absolute, fuzzyScore } from '../../services/explorer.js';
@@ -7,7 +7,7 @@ import { openViewer } from '../editor/viewer.js';
 import { t } from '../../i18n/index.js';
 
 export async function filePalette() {
-  if (!detail()?.cwd) return;
+  if (!sideTarget()?.cwd) return;
   document.querySelector('.palette-backdrop')?.remove();
   const p = document.createElement('div');
   p.className = 'palette-backdrop';
@@ -44,13 +44,13 @@ export async function filePalette() {
   p.addEventListener('mousedown', e => { if (e.target === p) close(); });
   field.focus();
   filter();
-  try { await loadExplorer(detail()); filter(); } catch { /* stays empty */ }
+  try { await loadExplorer(sideTarget()); filter(); } catch { /* stays empty */ }
 }
 
 /** Ctrl+P, or the ⌕ button of the explorer ("open-palette" event), opens the palette. */
 export function mountPalette() {
   addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'p' && detail()?.cwd) { e.preventDefault(); filePalette(); }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'p' && sideTarget()?.cwd) { e.preventDefault(); filePalette(); }
   }, true);
   addEventListener('open-palette', () => filePalette());
 }

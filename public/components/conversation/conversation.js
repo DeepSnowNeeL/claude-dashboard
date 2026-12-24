@@ -1,7 +1,7 @@
 // Center of the page: open a session (header, feed, input), reread it on an "update", switch from one open session
 // to another (Ctrl+Tab).
 import { $, esc, skeleton, sessionSkeleton } from '../../core/dom.js';
-import { sessions, current, detail, activity, relativeDir } from '../../core/state.js';
+import { sessions, current, detail, activity, relativeDir, folder } from '../../core/state.js';
 import { readSession, readFeed, markSeen, keptUnread } from '../../services/sessions.js';
 import { loadList } from '../../services/projects.js';
 import { syncDraft, readDraft } from '../../services/draft.js';
@@ -100,6 +100,7 @@ export async function show(slug) {
   if ((slug || null) !== previous || !document.body.dataset.mobile) mobileView(slug ? 'conversation' : 'sessions'); // mobile: opening a session shows its conversation (not on every refresh)
   // Leaving the displayed session: nothing must rerender it anymore (10 s git poll, git read in progress)
   if (detail()?.slug !== slug) detail.set(null);
+  if (slug !== 'new' && !slug?.startsWith('new?')) folder.set(null); // the folder of a "New session" page left
   $('#right').classList.remove('mode-git');
   if (slug === 'new' || slug?.startsWith('new?')) return renderNewSession(new URLSearchParams(slug.split('?')[1] || '').get('cwd'));
   if (!slug) {

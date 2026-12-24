@@ -1,7 +1,7 @@
 // "Explorer" tab of the right panel: all the files of the session folder, text search, Ctrl+P.
 // A click opens the file in Monaco (remarks on selection included). Folders are only drawn when open:
 // a repository of 10,000 files stays instant.
-import { detail } from '../../core/state.js';
+import { sideTarget } from '../../core/state.js';
 import { $, esc, skeleton } from '../../core/dom.js';
 import { explorerState, loadExplorer, ensureOpenLoaded, absolute, searchText } from '../../services/explorer.js';
 import { openViewer } from '../editor/viewer.js';
@@ -9,7 +9,7 @@ import { pathMenu } from '../path-menu.js';
 import { t } from '../../i18n/index.js';
 
 // Windows reports a change in the folder (services/explorer.js): the displayed tree repaints.
-addEventListener('explorer-update', () => { if (detail()?.cwd === explorerState.dir) paintExplorer(detail()); });
+addEventListener('explorer-update', () => { if (sideTarget()?.cwd === explorerState.dir) paintExplorer(sideTarget()); });
 // Ctrl+P (palette.js) picks a file: it is unfolded and selected in the tree.
 addEventListener('explorer-reveal', e => reveal(e.detail));
 
@@ -34,7 +34,7 @@ function treeHtml(n, prefix = '') {
 
 function paintExplorer(d) {
   const body = $('#ex-body');
-  if (!body || detail()?.slug !== d.slug) return;
+  if (!body || sideTarget()?.slug !== d.slug) return;
   const scroll = body.scrollTop;
   if (explorerState.results && explorerState.q) {
     const r = explorerState.results;
@@ -142,6 +142,6 @@ async function reveal(rel) {
   explorerState.q = ''; explorerState.results = null;
   if ($('#ex-search')) $('#ex-search').value = '';
   await ensureOpenLoaded();
-  paintExplorer(detail());
+  paintExplorer(sideTarget());
   requestAnimationFrame(() => document.querySelector(`#ex-body [data-file="${CSS.escape(rel)}"]`)?.scrollIntoView({ block: 'center' }));
 }

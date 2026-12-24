@@ -1,5 +1,5 @@
 // Shared application state: the signals read by more than one component.
-import { signal } from './signals.js';
+import { signal, computed } from './signals.js';
 import { read } from './storage.js';
 
 export const sessions = signal([]);   // tree list
@@ -11,6 +11,10 @@ export const categories = signal({ list: [], sessions: {} }); // session categor
 export const quickReplies = signal(null); // quick replies under the input [{ label, text }] (null: the default ones)
 export const current = signal(null);  // displayed slug
 export const detail = signal(null);   // JSON of the displayed session
+/** Folder shown without a session (its "New session" page): `{ slug: 'folder:<key>', cwd, folder: true, project }`. */
+export const folder = signal(null);
+/** What the right panel tabs read: the displayed session, otherwise the folder of the "New session" page. */
+export const sideTarget = computed(() => detail() || folder());
 export const view = signal(null);     // null: main conversation; otherwise the key of the displayed subagent
 export const agents = signal(new Map());  // key → last card of the agent (wherever it appeared)
 export const shells = signal(new Map());  // task_id → last state of the background shell

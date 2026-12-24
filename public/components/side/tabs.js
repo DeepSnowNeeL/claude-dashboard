@@ -1,7 +1,7 @@
-// Right panel: "Tracker", "Modified files", "Review", "Explorer" and "Processes" (PC only) tabs. An effect redraws it when the displayed
+// Right panel: "Tracker" ("History" for a folder without a session), "Modified files", "Review", "Explorer" and "Processes" (PC only) tabs. An effect redraws it when the displayed
 // session, the tab or the git state change; the Tracker content is drawn by the function app.js passes.
 import { signal, effect } from '../../core/signals.js';
-import { current, detail, sideTab, gitStatus } from '../../core/state.js';
+import { current, sideTarget, sideTab, gitStatus } from '../../core/state.js';
 import { $ } from '../../core/dom.js';
 import { write } from '../../core/storage.js';
 import { readGitStatus } from '../../services/git.js';
@@ -41,7 +41,7 @@ const processesLabel = () => {
 function sideTabs(d) {
   if (!d.cwd) return '';
   return `<div class="right-tabs">
-    <button class="tab ${sideTab() === 'tracker' ? 'on' : ''}" data-right-tab="tracker">${t('side.tabs.tracker')}</button>
+    <button class="tab ${sideTab() === 'tracker' ? 'on' : ''}" data-right-tab="tracker">${t(d.folder ? 'side.tabs.history' : 'side.tabs.tracker')}</button>
     <button class="tab ${sideTab() === 'files' ? 'on' : ''}" data-right-tab="files">${filesLabel(d)}</button>
     <button class="tab ${sideTab() === 'review' ? 'on' : ''}" data-right-tab="review" title="${t('side.tabs.reviewTitle')}">${reviewLabel(d)}</button>
     <button class="tab ${sideTab() === 'explorer' ? 'on' : ''}" data-right-tab="explorer" title="${t('side.tabs.explorerTitle')}">${t('side.tabs.explorer')}</button>
@@ -60,11 +60,11 @@ async function countGitFiles(d) {
 /** Rereads the git state (the effect repaints the list) then the commits, except under an expanded commit. */
 async function refreshGit(d, zoneBefore) {
   try { gitStatus.set({ dir: d.cwd, ...(await readGitStatus(d.cwd)) }); } catch (e) { gitStatus.set({ dir: d.cwd, notGit: true, files: [] }); }
-  if (sideTab() !== 'files' || detail()?.slug !== d.slug) return;
+  if (sideTab() !== 'files' || sideTarget()?.slug !== d.slug) return;
   if (!expandedCommit() || !zoneBefore) renderCommits(d); // no reload under an expanded commit
 }
 
-// Git reading every 10 s, for the displayed session only: it stops when it changes
+// Git reading every 10 s, for the displayed session (or folder) only: it stops when it changes
 let pollSlug = null, timer = null;
 function stopPolling() { clearInterval(timer); pollSlug = null; }
 function followPolling(slug) {
@@ -72,8 +72,8 @@ function followPolling(slug) {
   clearInterval(timer);
   pollSlug = slug;
   timer = setInterval(() => {
-    const d = detail();
-    if (!d?.cwd || d.slug !== slug || d.slug !== current() || document.querySelector('.viewer') || document.hidden) return;
+    const d = sideTarget();
+    if (!d?.cwd || d.slug !== slug || (!d.folder && d.slug !== current()) || document.querySelector('.viewer') || document.hidden) return;
     if (sideTab() === 'processes') refreshProcesses();
     else if (sideTab() === 'review') refreshReview(d);
     else if (sideTab() === 'files') refreshGit(d, $('#commits-zone')?.dataset.slug === d.slug ? $('#commits-zone') : null);
@@ -83,9 +83,9 @@ function followPolling(slug) {
 
 /**
  * Mounts the right panel in `el`. `renderTracker(d, bar)` draws the Tracker tab (the tab bar on
- * top of what it writes in `el`).
+ * top of what it writes in `el`), `renderHistory(d, bar)` its place for a folder without a session.
  */
-export function mountSide(el, renderTracker) {
+export function mountSide(el, renderTracker, renderHistory) {
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-right-tab]');
     if (!b) return;
@@ -94,7 +94,7 @@ export function mountSide(el, renderTracker) {
     rerenderSide();
   });
   const sideEffect = effect(() => {
-    const d = detail(), tab = sideTab() === 'processes' && !onPc() ? 'tracker' : sideTab();
+    const d = sideTarget(), tab = sideTab() === 'processes' && !onPc() ? 'tracker' : sideTab();
     const git = gitStatus(), procs = processes(), rev = review(), layoutNow = filesLayout(); rerun();
     if (!d) return stopPolling();
     followPolling(d.slug);
@@ -132,7 +132,7 @@ export function mountSide(el, renderTracker) {
     else {
       el.classList.remove('mode-git');
       countGitFiles(d);
-      renderTracker(d, sideTabs(d));
+      (d.folder ? renderHistory : renderTracker)(d, sideTabs(d));
     }
   });
   return () => { sideEffect(); stopPolling(); };

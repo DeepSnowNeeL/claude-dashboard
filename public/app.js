@@ -15,6 +15,7 @@ import { mountSide } from './components/side/tabs.js';
 import { mountHandles } from './components/handles.js';
 import { mountTree, byStatus } from './components/tree/tree.js';
 import { renderTracker } from './components/tracker/panel.js';
+import { renderFolderHistory } from './components/new-session.js';
 import { mountOptions } from './components/options.js';
 import { mountAchievements } from './components/achievements.js';
 import { mountUpdating } from './components/updating.js';
@@ -68,7 +69,7 @@ mountUpstreamUpdate(); // news on GitHub: discreet line under ⚙ Options, a ses
 const onAchievement = mountAchievements(); // level badge, 🏆 window, toasts
 mountReportButton(); // 📊 activity reports (optional): opens their window, shows the session it asks for
 mountPalette(); // Ctrl+P
-mountSide($('#right'), renderTracker);
+mountSide($('#right'), renderTracker, renderFolderHistory);
 mountHandles();
 mountConversation(); // Ctrl+Tab
 mountHeader(refresh);

@@ -1,5 +1,5 @@
 // "Modified files" tab of the right panel: the git state of the session folder.
-import { detail, sideTab, gitStatus } from '../../core/state.js';
+import { sideTarget, sideTab, gitStatus } from '../../core/state.js';
 import { $, esc, skeleton } from '../../core/dom.js';
 import { write } from '../../core/storage.js';
 import { readGitStatus, revertFile } from '../../services/git.js';
@@ -49,11 +49,11 @@ async function revertClick(d, span, path) {
 /**
  * Paints the tab for session `d` (tab bar `bar` on top). `commitsZone`: the commits zone already
  * rendered for this session, kept as is from one repaint to the next (expanded commit); otherwise a new one.
- * Reads `gitStatus`, `sideTab`, `detail` and the layout mode: called inside the effect of `mountSide`, it
+ * Reads `gitStatus`, `sideTab`, `sideTarget` and the layout mode: called inside the effect of `mountSide`, it
  * repaints when one of them changes.
  */
 export function paintFiles(d, bar, commitsZone) {
-  if (sideTab() !== 'files' || detail()?.slug !== d.slug) return;
+  if (sideTab() !== 'files' || sideTarget()?.slug !== d.slug) return;
   const s = gitStatus().dir === d.cwd ? gitStatus() : null;
   const list = s?.files || [];
   if (!closedFolders.has(d.cwd)) closedFolders.set(d.cwd, new Set());

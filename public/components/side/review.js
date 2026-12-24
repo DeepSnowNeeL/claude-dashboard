@@ -3,7 +3,7 @@
 // guide of the target (in short, doubts, reading path). Read only: one link opens the forge.
 // Spec: docs/specs/2026-11-27-review-tab.md.
 import { signal } from '../../core/signals.js';
-import { detail, sideTab } from '../../core/state.js';
+import { sideTarget, sideTab } from '../../core/state.js';
 import { $, esc, skeleton } from '../../core/dom.js';
 import { read, write } from '../../core/storage.js';
 import { mrLabel, cleanMrUrls } from '../../core/mr-url.js';
@@ -85,7 +85,7 @@ export function refreshReview(d, force = false) {
     const next = { slug: d.slug, target, targets, range }, json = JSON.stringify(next), same = readings.get(d.slug)?.json === json;
     readings.set(d.slug, { reading: next, json, at: Date.now() });
     // The signal follows the displayed session only: a reading that ends after a change of session is just kept
-    if (detail()?.slug === d.slug && (!same || review()?.slug !== d.slug)) review.set(next);
+    if (sideTarget()?.slug === d.slug && (!same || review()?.slug !== d.slug)) review.set(next);
   }).finally(() => { reading = null; });
   return reading;
 }
@@ -186,6 +186,7 @@ const isPending = (d, target, guide) => {
 function guideHtml(d, target, range, guide, path, early = false) {
   const pending = early || isPending(d, target, guide);
   const askButton = label => `<button class="btn ${guide ? '' : 'primary'}" data-review-ask ${pending ? 'disabled' : ''}>${pending ? t('side.review.guide.pending') : label}</button>`;
+  if (!guide && d.folder) return ''; // a folder without a session: nobody to write the guide
   if (!guide) return `<div class="rv-empty"><p>${t('side.review.guide.offer')}</p>${askButton(t('side.review.guide.ask'))}</div>`;
   const done = readSteps(d.slug, target, guide);
   const stale = guide.fingerprint && range.fingerprint && guide.fingerprint !== range.fingerprint;
@@ -232,7 +233,7 @@ function bodyHtml(d, target, range, guide, path) {
  * `mountSide`, which reads `review` and calls `refreshReview`.
  */
 export function renderReview(d, bar) {
-  if (sideTab() !== 'review' || detail()?.slug !== d.slug) return;
+  if (sideTab() !== 'review' || sideTarget()?.slug !== d.slug) return;
   const el = $('#right'), r = readingOf(d), scroll = el.scrollTop;
   el.classList.remove('mode-git');
   const targets = r?.targets, range = r?.range, files = range?.files || [];

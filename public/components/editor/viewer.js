@@ -1,5 +1,5 @@
 // Large window on a file: diff with the last commit (or as of a commit), or read-only.
-import { detail, gitStatus, serverMode } from '../../core/state.js';
+import { sideTarget, gitStatus, serverMode } from '../../core/state.js';
 import { esc, skeleton } from '../../core/dom.js';
 import { read, write } from '../../core/storage.js';
 import { showInExplorer } from '../../services/desktop.js';
@@ -77,15 +77,15 @@ export async function openViewer(path, list = null, index = 0, options = {}) {
   const visOpen = new Set(explorerState.openDirs);
   const absKey = a => a.replace(/\//g, '\\').toLowerCase();
   async function paintTree(c, reveal = false) {
-    if (options.commit || options.range || !detail()?.cwd) return;
-    try { await loadExplorer(detail()); } catch { return; }
+    if (options.commit || options.range || !sideTarget()?.cwd) return;
+    try { await loadExplorer(sideTarget()); } catch { return; }
     const base = absKey(explorerState.dir.replace(/[\\/]+$/, '')) + '\\';
     if (!absKey(c).startsWith(base)) { treeVis.hidden = true; return layout(); } // file outside the session folder
     const rel = c.replace(/\\/g, '/').slice(base.length);
     // Its folders open when we land on the file, not on every paint: they can be folded afterwards
     if (reveal) rel.split('/').slice(0, -1).forEach((_, k, parts) => visOpen.add(rel.split('/').slice(0, k + 1).join('/')));
     await ensureOpenLoaded(visOpen);
-    if (gitStatus().dir !== detail().cwd) { try { gitStatus.set({ dir: detail().cwd, ...(await readGitStatus(detail().cwd)) }); } catch { /* no marks */ } }
+    if (gitStatus().dir !== sideTarget().cwd) { try { gitStatus.set({ dir: sideTarget().cwd, ...(await readGitStatus(sideTarget().cwd)) }); } catch { /* no marks */ } }
     const modified = new Map((gitStatus().files || []).map(f => [absKey(f.path), f.state]));
     const row = (r, name) => {
       const state = modified.get(absKey(absolute(r)));
